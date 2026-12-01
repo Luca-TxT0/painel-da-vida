@@ -10,9 +10,10 @@ export const LIMITE_HORAS = 48;
 export const MAX_NOTICIAS = 15;
 export const TAMANHO_RESUMO = 200;
 export const PRIORIDADE = ['ciencia', 'tecnologia', 'brasil-mundo', 'curiosidades', 'esportes'];
-/** Vagas em português por categoria (13) + 2 em inglês = 15. Ciência tem mais vagas. */
-export const COTAS_PT = { ciencia: 4, tecnologia: 3, 'brasil-mundo': 3, curiosidades: 2, esportes: 1 };
-export const COTA_EN = 2;
+/** Vagas por categoria (15 no total), todas em português do Brasil. Ciência tem mais vagas. */
+export const COTAS_PT = { ciencia: 5, tecnologia: 3, 'brasil-mundo': 3, curiosidades: 2, esportes: 2 };
+/** Notícias em inglês: nenhuma (o painel é todo em português do Brasil). */
+export const COTA_EN = 0;
 export const MAX_POR_FONTE = 3;
 
 const ENTIDADES = {
@@ -257,9 +258,9 @@ export function ehPromocional(item) {
 }
 
 /**
- * Escolhe até 15 notícias: 2 em inglês (de preferência 1 de ciência/espaço e 1 de
- * esportes/NBA) e o resto em português por cotas, com prioridade para ciência,
- * espaço e descobertas. No máximo 3 por fonte, para variar. Posts promocionais saem.
+ * Escolhe até 15 notícias em português por cotas, com prioridade para ciência, espaço e
+ * descobertas (e NBA em esportes). No máximo 3 por fonte, para variar. Posts promocionais
+ * saem. Itens em inglês só entram se a cota de inglês for maior que zero (hoje é zero).
  */
 export function selecionarNoticias(itens, opcoes = {}) {
   const max = opcoes.max ?? MAX_NOTICIAS;

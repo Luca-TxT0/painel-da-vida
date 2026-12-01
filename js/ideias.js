@@ -30,7 +30,7 @@
     mente: [
       ['me01', 'Explique para uma criança imaginária', 'Escolha algo que você estudou nesta semana e explique em voz alta, com palavras simples. Onde você travar é exatamente o que vale revisar.', 15],
       ['me02', 'Leia 10 páginas longe do celular', 'Deixe o celular em outro cômodo e leia 10 páginas de um livro. Anote uma frase ou ideia que chamou sua atenção.', 20],
-      ['me03', 'Colete 10 palavras novas em inglês', 'Abra uma das notícias marcadas EN aqui no painel, anote 10 palavras desconhecidas e escreva uma frase sua com cada uma.', 20],
+      ['me03', 'Colete 10 palavras novas em inglês', 'Escolha uma música ou um vídeo curto em inglês de que você goste, anote 10 palavras desconhecidas e escreva uma frase sua com cada uma.', 20],
       ['me04', 'Faça um mapa mental', 'Escreva um tema no meio de uma folha e ligue a ele tudo o que você já sabe. Os espaços vazios mostram o que estudar.', 15],
       ['me05', 'Assista a uma aula curta de algo novo', 'Procure uma aula de até 15 minutos sobre um assunto que você nunca estudou (astronomia, economia, culinária) e anote 3 aprendizados.', 20],
       ['me06', 'Resolva um desafio de lógica', 'Faça um sudoku, um enigma ou um problema de matemática sem pressa. Treinar a paciência também é treinar o raciocínio.', 20],

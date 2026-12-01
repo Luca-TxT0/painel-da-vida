@@ -141,7 +141,7 @@ function gerar(categoria, idioma, quantidade, fonte, titulo) {
   }));
 }
 
-test('selecionarNoticias: no máximo 15, exatamente 2 em inglês e ciência em primeiro', () => {
+test('selecionarNoticias: no máximo 15, todas em português e ciência em primeiro', () => {
   const itens = [
     ...gerar('ciencia', 'pt', 10), ...gerar('tecnologia', 'pt', 10), ...gerar('brasil-mundo', 'pt', 10),
     ...gerar('curiosidades', 'pt', 10), ...gerar('esportes', 'pt', 10),
@@ -149,14 +149,19 @@ test('selecionarNoticias: no máximo 15, exatamente 2 em inglês e ciência em p
   ];
   const r = selecionarNoticias(itens);
   assert.equal(r.length, MAX_NOTICIAS);
-  assert.equal(r.filter((i) => i.idioma === 'en').length, COTA_EN);
+  assert.equal(COTA_EN, 0);
+  assert.equal(r.filter((i) => i.idioma === 'en').length, 0, 'nenhuma notícia em inglês');
   assert.equal(r[0].categoria, 'ciencia');
   const ciencia = r.filter((i) => i.categoria === 'ciencia').length;
   for (const cat of ['tecnologia', 'brasil-mundo', 'curiosidades', 'esportes']) {
     assert.ok(ciencia >= r.filter((i) => i.categoria === cat).length, 'ciência tem prioridade sobre ' + cat);
   }
-  assert.ok(r.some((i) => i.idioma === 'en' && i.categoria === 'ciencia'));
-  assert.ok(r.some((i) => i.idioma === 'en' && i.categoria === 'esportes'));
+});
+
+test('selecionarNoticias: mesmo sem outras opções, não completa vagas com inglês', () => {
+  const r = selecionarNoticias([...gerar('ciencia', 'pt', 2), ...gerar('ciencia', 'en', 10)]);
+  assert.equal(r.length, 2);
+  assert.ok(r.every((i) => i.idioma === 'pt'));
 });
 
 test('selecionarNoticias: no máximo 3 por fonte e completa vagas se faltar categoria', () => {
@@ -226,5 +231,5 @@ test('o data/dia.js gerado de verdade segue as regras', async () => {
     assert.ok(Array.from(n.resumo).length <= 201);
     assert.ok(d.geradoEm - n.data <= 48 * HORA + 1, 'mais velha que 48 h: ' + n.titulo);
   }
-  assert.ok(d.noticias.filter((n) => n.idioma === 'en').length <= COTA_EN);
+  assert.equal(d.noticias.filter((n) => n.idioma === 'en').length, 0, 'todas em português');
 });

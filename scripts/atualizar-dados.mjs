@@ -37,17 +37,16 @@ const TEMPO_LIMITE_MS = 20000;
  * Mega Curioso (sem RSS), Agência FAPESP (itens sem data), g1 Ciência e Saúde, g1 Brasil,
  * g1 Planeta Bizarro, Ciência Hoje e Canaltech Espaço (sem nada nas últimas 48 h),
  * Space.com (muito entretenimento) e CBS Sports (conteúdo de apostas).
+ * Em 01/12/2026 também saíram NASA, ScienceDaily e ESPN: agora todas as notícias são em português do Brasil.
  *
  * Categoria: ciencia | tecnologia | brasil-mundo | curiosidades | esportes.
- * idioma "en" = notícia em inglês (aparece com a marca EN no painel).
+ * Todas as fontes são em português do Brasil (idioma "pt").
  */
 export const FEEDS = [
   // Ciência e Espaço
   { nome: 'Revista Pesquisa FAPESP', url: 'https://revistapesquisa.fapesp.br/feed/', categoria: 'ciencia', idioma: 'pt' },
   { nome: 'Jornal da USP', url: 'https://jornal.usp.br/editorias/ciencias/feed/', categoria: 'ciencia', idioma: 'pt' },
   { nome: 'Inovação Tecnológica', url: 'https://www.inovacaotecnologica.com.br/boletim/rss.xml', categoria: 'ciencia', idioma: 'pt' },
-  { nome: 'NASA', url: 'https://www.nasa.gov/news-release/feed/', categoria: 'ciencia', idioma: 'en' },
-  { nome: 'ScienceDaily', url: 'https://www.sciencedaily.com/rss/top/science.xml', categoria: 'ciencia', idioma: 'en' },
   // Tecnologia e IA
   { nome: 'g1 Tecnologia', url: 'https://g1.globo.com/rss/g1/tecnologia/', categoria: 'tecnologia', idioma: 'pt' },
   { nome: 'Tecnoblog', url: 'https://tecnoblog.net/feed/', categoria: 'tecnologia', idioma: 'pt' },
@@ -70,8 +69,7 @@ export const FEEDS = [
   { nome: 'ge', url: 'https://ge.globo.com/rss/ge/', categoria: 'esportes', idioma: 'pt' },
   { nome: 'ge Basquete', url: 'https://ge.globo.com/rss/ge/basquete/', categoria: 'esportes', idioma: 'pt' },
   { nome: 'Agência Brasil Esportes', url: 'https://agenciabrasil.ebc.com.br/rss/esportes/feed.xml', categoria: 'esportes', idioma: 'pt' },
-  { nome: 'Gazeta Esportiva', url: 'https://www.gazetaesportiva.com/feed/', categoria: 'esportes', idioma: 'pt' },
-  { nome: 'ESPN NBA', url: 'https://www.espn.com/espn/rss/nba/news', categoria: 'esportes', idioma: 'en' }
+  { nome: 'Gazeta Esportiva', url: 'https://www.gazetaesportiva.com/feed/', categoria: 'esportes', idioma: 'pt' }
 ];
 
 /** Decodifica respeitando o charset do feed (há feeds brasileiros em ISO-8859-1). */

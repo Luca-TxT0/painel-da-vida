@@ -1,19 +1,10 @@
 /* Gerado automaticamente por scripts/atualizar-dados.mjs. Não edite à mão. */
 window.DADOS_DO_DIA = {
   "versao": 1,
-  "geradoEm": 1796165726247,
+  "geradoEm": 1796167343699,
   "dia": "2026-12-01",
   "fusoHorario": "America/Cuiaba",
   "noticias": [
-    {
-      "titulo": "NASA Launches Foundation Model to Support Medical Research",
-      "link": "https://science.nasa.gov/science-research/biological-foundation-model-open-source/",
-      "fonte": "NASA",
-      "categoria": "ciencia",
-      "idioma": "en",
-      "data": 1796155248000,
-      "resumo": "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth."
-    },
     {
       "titulo": "Descobertas e eventos que marcaram a ciência em 2026",
       "link": "https://revistapesquisa.fapesp.br/descobertas-e-eventos-que-marcaram-a-ciencia-em-2026/",
@@ -49,6 +40,15 @@ window.DADOS_DO_DIA = {
       "idioma": "pt",
       "data": 1796094840000,
       "resumo": "É um giroscópio ultraminiaturizado, em escala de chip, o que significa que a tecnologia poderá ser integrada a qualquer dispositivo eletrônico."
+    },
+    {
+      "titulo": "Pneu reutilizável permite troca da banda de rodagem",
+      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=pneu-reutilizavel&id=010170261201",
+      "fonte": "Inovação Tecnológica",
+      "categoria": "ciencia",
+      "idioma": "pt",
+      "data": 1796094720000,
+      "resumo": "É um novo tipo de pneu modular que dispensa a troca quando se desgasta, sem remoldagem; basta substituir a parte que toca o asfalto."
     },
     {
       "titulo": "Estudo aponta que ChatGPT criou carta de suicídio após pedido apresentado como tarefa escolar",
@@ -123,15 +123,6 @@ window.DADOS_DO_DIA = {
       "resumo": "Espécies novas do animal mais resistente do mundo foram encontradas nas profundezas do Oceano Atlântico"
     },
     {
-      "titulo": "Lakers' Doncic believes his red-hot start to season is 'very sustainable'",
-      "link": "https://www.espn.com/nba/story/_/id/50655112/lakers-doncic-believes-torrid-start-very-sustainable",
-      "fonte": "ESPN NBA",
-      "categoria": "esportes",
-      "idioma": "en",
-      "data": 1796159084000,
-      "resumo": "Luka Doncic, who is averaging 35.8 points per game this season for the Lakers, believes his production and usage rate are \"very sustainable.\""
-    },
-    {
       "titulo": "Luka Doncic presenteia fã com par de tênis durante jogo da NBA",
       "link": "https://ge.globo.com/basquete/nba/noticia/2026/11/30/luka-doncic-presenteia-fa-com-par-de-tenis-durante-jogo-da-nba.ghtml",
       "fonte": "ge Basquete",
@@ -139,6 +130,15 @@ window.DADOS_DO_DIA = {
       "idioma": "pt",
       "data": 1796092968000,
       "resumo": "Initial plugin text O astro Luka Doncic deu um presente inusitado a uma fã nesta segunda-feira na partida entre Los Angeles Lakers e Houston Rockets no Toyota Center, em Houston. Ao ver que a…"
+    },
+    {
+      "titulo": "Gui Santos decide no estouro do relógio, e Warriors vencem Clippers na NBA",
+      "link": "https://ge.globo.com/basquete/nba/noticia/2026/11/30/gui-santos-decide-no-estouro-do-relogio-e-warriors-vencem-clippers-na-nba.ghtml",
+      "fonte": "ge Basquete",
+      "categoria": "esportes",
+      "idioma": "pt",
+      "data": 1796012470000,
+      "resumo": "Gui Santos foi o protagonista do lance decisivo da vitória do Golden State Warriors sobre o Los Angeles Clippers por 105 a 103, neste domingo, pela temporada regular da NBA. O brasileiro acertou a…"
     }
   ],
   "historia": {
