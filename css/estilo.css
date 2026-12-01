@@ -458,6 +458,7 @@ select.campo { cursor: pointer; }
 /* Controle segmentado (rádios) */
 .segmentado {
   display: inline-flex;
+  justify-self: start;
   flex-wrap: wrap;
   border: var(--borda) solid var(--botao-borda);
   border-radius: 10px;
@@ -716,6 +717,23 @@ select.campo { cursor: pointer; }
 }
 .bloco-titulo span { font-weight: 400; color: var(--texto-suave); letter-spacing: 0.02em; text-transform: none; }
 
+.bloco-recolhivel > summary {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding: 0 2px;
+  border-bottom: var(--borda) dashed var(--linha);
+  cursor: pointer;
+  list-style: none;
+}
+.bloco-recolhivel > summary::-webkit-details-marker { display: none; }
+.bloco-recolhivel > summary::before { content: "+"; width: 1ch; font-weight: 700; }
+.bloco-recolhivel[open] > summary { margin-bottom: 8px; }
+.bloco-recolhivel[open] > summary::before { content: "\2212"; }
+.bloco-recolhivel > summary span { margin-left: auto; }
+
 .lista-exercicios { display: grid; gap: 6px; }
 
 .exercicio > summary {
@@ -925,7 +943,7 @@ select.campo { cursor: pointer; }
   color: var(--texto-suave);
 }
 .noticia-titulo { font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.noticia-titulo a { text-decoration: none; }
+.noticia-titulo a { display: block; min-height: 44px; padding: 1px 0; text-decoration: none; }
 .noticia-titulo a:hover,
 .noticia-titulo a:focus-visible { text-decoration: underline; }
 .noticia-titulo .icone { display: inline-block; width: 12px; height: 12px; margin-left: 4px; vertical-align: baseline; }
@@ -952,7 +970,7 @@ select.campo { cursor: pointer; }
 }
 [data-tema="escuro"] .fato-ano { border-color: var(--destaque); }
 .fato-texto { font-size: 0.95rem; overflow-wrap: anywhere; }
-.fato-link { display: inline-block; margin-top: 2px; font-size: 0.84rem; }
+.fato-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 0.84rem; }
 
 /* ============================== Histórico ============================== */
 
@@ -973,6 +991,7 @@ select.campo { cursor: pointer; }
 .calendario td { width: var(--celula); height: var(--celula); padding: 0; }
 
 .dia {
+  position: relative;
   display: block;
   width: var(--celula);
   height: var(--celula);
@@ -1049,6 +1068,10 @@ select.campo { cursor: pointer; }
 .legenda i[data-nivel="4"] { background: var(--calor-4); }
 .legenda span:first-child { margin-right: 2px; }
 .legenda span:last-child { margin-left: 2px; }
+
+.historico-lado { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.historico-resumo .revisao-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.historico-resumo .numero strong { font-size: 1.35rem; }
 
 .detalhe-dia {
   min-width: 0;
@@ -1134,6 +1157,7 @@ select.campo { cursor: pointer; }
 [data-tema="escuro"] .numero { border-color: var(--botao-borda); }
 .numero strong { display: block; font-family: var(--fonte-mono); font-size: 1.6rem; line-height: 1.2; }
 .numero span { font-size: 0.84rem; color: var(--texto-suave); }
+#revisao-conteudo > * + * { margin-top: 12px; }
 .revisao-habitos { display: grid; gap: 6px; margin-top: 14px; }
 .revisao-habitos li { display: flex; justify-content: space-between; gap: 10px; }
 .revisao-habitos b { font-family: var(--fonte-mono); }
@@ -1253,6 +1277,8 @@ select.campo { cursor: pointer; }
   color: var(--texto-suave);
   font-size: 0.88rem;
 }
+/* Área de toque de 44 px sem mudar o desenho da linha */
+.rodape a { display: inline-block; padding: 13px 0; margin: -13px 0; }
 
 /* ============================== Layouts ============================== */
 

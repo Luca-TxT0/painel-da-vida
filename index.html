@@ -152,7 +152,7 @@
             <ul class="lista-tarefas" id="lista-fiz"></ul>
             <form class="nova-tarefa" data-coluna="fiz">
               <label class="sr" for="nova-fiz">Anotar algo que você já fez hoje</label>
-              <input id="nova-fiz" class="campo" type="text" maxlength="300" autocomplete="off" placeholder="Anotar algo que já fiz">
+              <input id="nova-fiz" class="campo" type="text" maxlength="300" autocomplete="off" placeholder="O que já fiz">
               <button class="botao botao-icone botao-primario" type="submit" aria-label="Adicionar em Fiz"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
             </form>
           </section>
@@ -161,7 +161,7 @@
             <ul class="lista-tarefas" id="lista-hoje"></ul>
             <form class="nova-tarefa" data-coluna="hoje">
               <label class="sr" for="nova-hoje">Nova tarefa para hoje</label>
-              <input id="nova-hoje" class="campo" type="text" maxlength="300" autocomplete="off" placeholder="Nova tarefa para hoje">
+              <input id="nova-hoje" class="campo" type="text" maxlength="300" autocomplete="off" placeholder="Nova tarefa">
               <button class="botao botao-icone botao-primario" type="submit" aria-label="Adicionar em Vou fazer hoje"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
             </form>
           </section>
@@ -190,7 +190,7 @@
         <ul class="lista-habitos" id="lista-habitos"></ul>
         <form id="form-habito" class="linha-form">
           <label class="sr" for="novo-habito">Novo hábito</label>
-          <input id="novo-habito" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="Novo hábito (ex.: ler 10 páginas)">
+          <input id="novo-habito" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="Novo hábito">
           <button class="botao botao-icone botao-primario" type="submit" aria-label="Adicionar hábito"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
         </form>
       </section>
@@ -341,7 +341,10 @@
               <span>menos</span><i data-nivel="0"></i><i data-nivel="1"></i><i data-nivel="2"></i><i data-nivel="3"></i><i data-nivel="4"></i><span>mais</span>
             </p>
           </div>
-          <div class="detalhe-dia" id="detalhe-dia"></div>
+          <div class="historico-lado">
+            <div class="detalhe-dia" id="detalhe-dia"></div>
+            <div class="historico-resumo" id="historico-resumo"></div>
+          </div>
         </div>
       </section>
 
@@ -355,7 +358,7 @@
         <ul class="lista-metas" id="lista-metas"></ul>
         <form id="form-meta" class="linha-form">
           <label class="sr" for="nova-meta">Nova meta</label>
-          <input id="nova-meta" class="campo" type="text" maxlength="120" autocomplete="off" placeholder="Nova meta (ex.: correr 5 km sem parar)">
+          <input id="nova-meta" class="campo" type="text" maxlength="120" autocomplete="off" placeholder="Nova meta">
           <button class="botao botao-icone botao-primario" type="submit" aria-label="Adicionar meta"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
         </form>
       </section>

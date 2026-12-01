@@ -341,7 +341,7 @@
   var TEXTOS_VAZIOS = {
     fiz: 'Nada marcado como feito hoje. Conclua uma tarefa ou anote aqui algo que você já fez: conta como vitória.',
     hoje: 'Nenhuma tarefa para hoje ainda. Escreva abaixo o que você quer fazer e aperte Enter.',
-    planejo: 'Sem planos por enquanto. Anote ideias para depois; com data, elas passam para "Vou fazer hoje" no dia certo.'
+    planejo: 'Sem planos por enquanto. Anote ideias para depois; com data, elas passam para “Vou fazer hoje” no dia certo.'
   };
   var NOMES_DESTINO = { fiz: 'Fiz', hoje: 'Hoje', planejo: 'Planejo' };
 
@@ -909,17 +909,26 @@
   }
 
   function blocoDoTreino(b) {
-    var detalhe = null;
-    if (b.id === 'principal') {
-      detalhe = b.voltas > 1
-        ? plural(b.voltas, 'volta', 'voltas') + ' · descanso de ' + b.descanso + ' s'
-        : '1 volta';
+    var lista = el('ul', { classe: 'lista-exercicios' }, b.itens.map(function (it) {
+      return el('li', null, [detalhesDoExercicio(it.exercicio, it.dose)]);
+    }));
+    if (b.id !== 'principal') {
+      // Aquecimento e volta à calma começam recolhidos para o cartão não ficar enorme.
+      var segundos = b.itens.reduce(function (s, it) { return s + it.segundos; }, 0);
+      return el('details', { classe: 'bloco bloco-recolhivel' }, [
+        el('summary', { classe: 'bloco-titulo' }, [
+          b.nome,
+          el('span', { texto: plural(b.itens.length, 'exercício', 'exercícios') + ' · cerca de ' + Math.max(1, Math.round(segundos / 60)) + ' min' })
+        ]),
+        lista
+      ]);
     }
+    var detalhe = b.voltas > 1
+      ? plural(b.voltas, 'volta', 'voltas') + ' · descanso de ' + b.descanso + ' s'
+      : '1 volta';
     return el('section', { classe: 'bloco', 'aria-label': b.nome }, [
-      el('h4', { classe: 'bloco-titulo' }, [b.nome, detalhe ? el('span', { texto: detalhe }) : null]),
-      el('ul', { classe: 'lista-exercicios' }, b.itens.map(function (it) {
-        return el('li', null, [detalhesDoExercicio(it.exercicio, it.dose)]);
-      }))
+      el('h4', { classe: 'bloco-titulo' }, [b.nome, el('span', { texto: detalhe })]),
+      lista
     ]);
   }
 
@@ -1442,6 +1451,7 @@
       el('span', { classe: 'etiqueta', texto: NOME_CATEGORIA[n.categoria] }),
       ingles ? el('span', { classe: 'etiqueta etiqueta-en', texto: 'EN', title: 'Notícia em inglês' }) : null,
       el('span', { texto: n.fonte }),
+      momento ? el('span', { 'aria-hidden': 'true', texto: '·' }) : null,
       momento ? el('time', { datetime: N.dataHoraLocal(new Date(momento)), texto: N.descreverMomento(momento, agora()) }) : null,
       lida ? el('span', { texto: '· lida' }) : null
     ]));
@@ -1614,8 +1624,9 @@
         }
         var a = N.atividadesDoDia(estado, dia);
         var p = N.partesDaChave(dia);
-        var quadro = el('span', { classe: 'dia-quadro', 'aria-hidden': 'true' }, [
-          p.dia === 1 ? el('span', { classe: 'dia-mes', texto: N.MESES_CURTOS[p.mes - 1] }) : null,
+        // O nome acessível começa pelo texto visível ("ago 1", "23") e o resto vai só para leitor de tela.
+        var quadro = el('span', { classe: 'dia-quadro' }, [
+          p.dia === 1 ? el('span', { classe: 'dia-mes', texto: N.MESES_CURTOS[p.mes - 1] + ' ' }) : null,
           String(p.dia)
         ]);
         td.appendChild(el('button', {
@@ -1625,9 +1636,8 @@
           'data-nivel': String(N.nivelDeCalor(a.pontos)),
           'aria-pressed': String(dia === diaSelecionado),
           'aria-current': dia === hoje ? 'date' : null,
-          'aria-label': rotuloDoDia(dia, a),
           tabindex: dia === diaSelecionado ? '0' : '-1'
-        }, [quadro]));
+        }, [quadro, el('span', { classe: 'sr', texto: ', ' + rotuloDoDia(dia, a) })]));
         tr.appendChild(td);
       });
       corpo.appendChild(tr);
@@ -1711,6 +1721,33 @@
           : 'Nada registrado neste dia.'
       }));
     }
+    renderResumoDoPeriodo();
+  }
+
+  /** Números dos últimos 4 meses, embaixo do detalhe do dia. */
+  function renderResumoDoPeriodo() {
+    var caixa = $('historico-resumo');
+    if (!caixa) return;
+    limpar(caixa);
+    var inicio = N.semanasDoHistorico(hoje, 4)[0][0];
+    var dias = 0;
+    var tarefas = 0;
+    var treinos = 0;
+    var ideias = 0;
+    for (var d = inicio; d <= hoje; d = N.adicionarDias(d, 1)) {
+      var a = N.atividadesDoDia(estado, d);
+      if (a.pontos > 0) dias += 1;
+      tarefas += a.tarefas.length;
+      treinos += a.treino ? 1 : 0;
+      ideias += a.ideias.length;
+    }
+    caixa.appendChild(el('h3', { classe: 'rotulo-campo', texto: 'Nos últimos 4 meses' }));
+    caixa.appendChild(el('div', { classe: 'revisao-numeros' }, [
+      numero(dias, dias === 1 ? 'dia com conclusões' : 'dias com conclusões'),
+      numero(tarefas, tarefas === 1 ? 'tarefa concluída' : 'tarefas concluídas'),
+      numero(treinos, treinos === 1 ? 'treino' : 'treinos'),
+      numero(ideias, ideias === 1 ? 'ideia feita' : 'ideias feitas')
+    ]));
   }
 
   /* ================================================================== */
