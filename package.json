@@ -1,0 +1,14 @@
+{
+  "name": "painel-da-vida",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel pessoal diário em HTML, CSS e JavaScript puro, sem dependências.",
+  "scripts": {
+    "test": "node --test",
+    "dados": "node scripts/atualizar-dados.mjs",
+    "testar-feeds": "node scripts/atualizar-dados.mjs --testar-feeds"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

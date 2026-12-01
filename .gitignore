@@ -1,0 +1,15 @@
+# Dependências (o projeto não usa nenhuma, mas por garantia)
+node_modules/
+
+# Configurações locais de ferramentas
+.claude/
+.vscode/
+.idea/
+
+# Backups pessoais exportados pelo painel: NUNCA envie para o repositório
+painel-da-vida-backup-*.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
