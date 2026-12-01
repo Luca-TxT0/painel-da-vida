@@ -1,5 +1,6 @@
-# Atualiza data/dia.js (notícias do dia + "Hoje na história") uma vez por dia.
-name: Atualizar notícias do dia
+# Atualiza data/dia.js (notícias do dia + "Hoje na história") uma vez por dia
+# e publica o site no GitHub Pages.
+name: Atualizar notícias e publicar
 
 on:
   schedule:
@@ -7,18 +8,21 @@ on:
     # O GitHub pode atrasar execuções agendadas em horários de muito uso.
     - cron: "0 10 * * *"
   workflow_dispatch: # permite rodar na mão pela aba Actions
-
-permissions:
-  contents: write
+  push:
+    branches: [main] # publica de novo quando você muda o código
 
 concurrency:
-  group: atualizar-dados
+  group: atualizar-e-publicar
   cancel-in-progress: false
 
 jobs:
   atualizar:
+    # No push só publica; atualizar as notícias é no agendamento ou na mão.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v7
@@ -45,3 +49,34 @@ jobs:
           git add data/dia.js
           git commit -m "Atualiza notícias do dia ($(TZ=America/Cuiaba date +%F))"
           git push
+
+  publicar:
+    needs: atualizar
+    # Roda depois da atualização ou, num push, mesmo com a atualização pulada.
+    if: ${{ always() && (needs.atualizar.result == 'success' || needs.atualizar.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Baixar a versão mais nova (com o data/dia.js de hoje)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Configurar o GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Empacotar o site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Publicar
+        id: publicacao
+        uses: actions/deploy-pages@v5
