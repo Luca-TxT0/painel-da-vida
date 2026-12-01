@@ -482,11 +482,11 @@
       dose: reps(10, 14, 18)
     },
     {
-      id: 'caminhada', nome: 'Caminhada leve', grupo: 'cardio',
+      id: 'caminhada', nome: 'Caminhada leve em casa', grupo: 'cardio',
       musculos: 'Coração, pernas e cabeça arejada',
       passos: [
-        'Calce um tênis confortável e escolha um trajeto seguro (rua tranquila, quintal ou corredor).',
-        'Caminhe num ritmo em que dá para conversar sem ficar sem fôlego.',
+        'Dentro de casa: caminhe no lugar ou ida e volta num corredor, com tênis confortável.',
+        'Mantenha um ritmo em que dá para conversar sem ficar sem fôlego, balançando os braços.',
         'Nos últimos minutos, diminua o passo aos poucos.'
       ],
       erro: 'Começar rápido demais e ter que parar logo.',
@@ -776,17 +776,17 @@
       dose: tempo(20, 30, 40)
     },
     {
-      id: 'arranque-parada', nome: 'Arranque e parada', grupo: 'basquete',
-      musculos: 'Pernas, aceleração e controle (sem bola ou com drible)',
+      id: 'drible-pernas', nome: 'Drible entre as pernas parado', grupo: 'basquete', precisaBola: true,
+      musculos: 'Coordenação, mãos rápidas e equilíbrio',
       passos: [
-        'Marque dois pontos a uns 5 passos de distância, num lugar livre e seguro.',
-        'Corra de um ponto ao outro e pare em dois tempos, com a base baixa.',
-        'Volte andando e repita.'
+        'Fique em base afastada, com uma perna à frente e os joelhos dobrados.',
+        'Quique a bola forte entre as pernas, de uma mão para a outra.',
+        'Troque a perna da frente e repita, sempre olhando para a frente.'
       ],
-      erro: 'Parar com as pernas esticadas, forçando os joelhos.',
-      facil: 'Faça trotando, em vez de correndo.',
-      dificil: 'Faça driblando a bola ou, ao parar, gire e volte correndo.',
-      dose: reps(4, 6, 8, '', 6)
+      erro: 'Ficar com as pernas esticadas e a base estreita, batendo a bola no pé.',
+      facil: 'Passe a bola entre as pernas sem quicar, de mão em mão.',
+      dificil: 'Emende entre as pernas e drible cruzado sem parar.',
+      dose: tempo(20, 30, 45)
     },
     {
       id: 'arremesso-forma', nome: 'Arremesso de forma', grupo: 'basquete', precisaBola: true,
@@ -803,8 +803,35 @@
     }
   ];
 
+  /*
+   * Vídeos do YouTube (curtos, em português) mostrando como fazer. Cada ID foi conferido em
+   * 01/12/2026 pela API oEmbed do YouTube (existe e permite ser incorporado em outros sites).
+   * A miniatura do vídeo serve de foto do exercício.
+   */
+  var VIDEOS = {
+    'agachamento': 's7i94Okznns', 'afundo': 'dZNzP4eUKdY', 'ponte': '6jS6aH-78w4', 'panturrilha': 'cklp_Xh5V8M',
+    'cadeirinha': 'p1KsWs_SNjg', 'afundo-lateral': 'zV5Vm_hWAwM', 'aviao': 'kJZGK8dYD_U', 'agachamento-sumo': 'SozaXNWVZxA',
+    'prancha': 'qNRqGqESAWU', 'prancha-lateral': 'zt7PjySXWCw', 'inseto-morto': '0loS0bRNqfs', 'perdigueiro': 'p6czwaejDY8',
+    'abdominal': 'fR_KzGyKW3w', 'elevacao-pernas': 'UL2xb7V9ELU', 'escalador': 'yXS1a84tVSw', 'flexao': '9ozLIq3Nmkw',
+    'flexao-fechada': 'PAauHMIhWKg', 'flexao-pike': 'niJaOQvRHJg', 'toque-ombro': 'Vhxyz6dSwTs', 'flexao-negativa': 'P0tqXYa0KSA',
+    'prancha-sobe-desce': 'yVc4GzNurzg', 'superman': '17ElZ1pYuJE', 'ytw': 'c4LXYPQdheA', 'nado-no-chao': '3qfOws_Cf38',
+    'anjo-invertido': '7mh2ulxn2Bc', 'prancha-invertida': 'gxz8EKgOLXs', 'flexao-escapulas': 'G_Y-40HwdmE', 'marcha': '_eFlTSa8wr0',
+    'polichinelo-sem-salto': 'tr92k9jORgo', 'joelho-ao-peito': 'MRje4Xkjqjg', 'deslocamento-lateral': 'GGFCSdpwKNs',
+    'socos-no-ar': 'Y1h7XI1Dg6Q', 'agachamento-alcance': 'VmnFwSf1LzQ', 'caminhada': 'S5pgNO8xe04', 'burpee-adaptado': 'brtAtbEHPFE',
+    'minhoca': 'nBwIVcRu3-Q', 'urso': 'ZCix5EaLTvE', 'gato-vaca': '40Y1rukJs4E', 'circulos-quadril': 'yUH4h4Z8hV0',
+    'livro-aberto': 'aqQG7FqSyp4', 'tornozelo-parede': '3pprN9t_P1o', 'agachamento-profundo': 'yV8ONhEyOp4',
+    'afundo-rotacao': 'FuHPSRIoa-M', 'circulos-braco': 'AdGIW9C4OqY', 'along-posterior': 'xkOBU-Ugrk0',
+    'along-quadriceps': 'vrrUcPM7YN8', 'along-peitoral': 'hcs-MHd1Z98', 'postura-crianca': '9Mk_tX_HbiM',
+    'along-flexor-quadril': 'efCi4JAMBkU', 'along-gluteo': 'bF6KGwoxXBM', 'along-panturrilha': 'kc2glDjeNfQ',
+    'respiracao': 'Waf3kZkpGq4', 'drible-parado': '3KTZ1gvrTrI', 'drible-cruzado': 'LdDqdQSMWg8',
+    'defesa-lateral': 'VbAp_bq8tw4', 'drible-pernas': '46wekgD8EBc', 'arremesso-forma': 'XDCr4fXRyNE'
+  };
+
   var POR_ID = {};
-  EXERCICIOS.forEach(function (e) { POR_ID[e.id] = e; });
+  EXERCICIOS.forEach(function (e) {
+    e.video = VIDEOS[e.id] || null;
+    POR_ID[e.id] = e;
+  });
 
   /* ---------------------------- plano semanal ---------------------------- */
 
@@ -869,7 +896,7 @@
           resumo: 'Drible parado, agilidade e arremesso.',
           aviso: 'Para quem tem bola. Use um espaço livre, com chão seco e sem móveis por perto.',
           aquecimento: ['marcha', 'circulos-braco', 'circulos-quadril', 'tornozelo-parede'],
-          principal: ['drible-parado', 'drible-cruzado', 'defesa-lateral', 'arranque-parada', 'arremesso-forma'],
+          principal: ['drible-parado', 'drible-cruzado', 'defesa-lateral', 'drible-pernas', 'arremesso-forma'],
           volta: ['along-panturrilha', 'along-quadriceps', 'respiracao']
         }
       }

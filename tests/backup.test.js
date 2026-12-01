@@ -25,12 +25,39 @@ test('a chave é versionada', () => {
 test('migração: dados sem versão (esquema 0) viram esquema atual com padrões preenchidos', () => {
   const antigo = { config: { nome: 'Ana' }, tarefas: [{ texto: 'ler', coluna: 'hoje', dia: '2026-11-30' }] };
   const e = A.prepararEstado(antigo);
-  assert.equal(e.versaoEsquema, 1);
+  assert.equal(e.versaoEsquema, A.VERSAO_ESQUEMA);
   assert.equal(e.config.nome, 'Ana');
   assert.equal(e.config.tema, 'claro');
   assert.equal(e.tarefas.length, 1);
   assert.ok(e.tarefas[0].id, 'ganha um id');
   assert.deepEqual(e.habitos, []);
+});
+
+test('migração 1 -> 2: dados da primeira versão ganham datas, anotações, água e bloqueio', () => {
+  const v1 = { versaoEsquema: 1, config: { nome: 'Luca', tema: 'escuro' }, tarefas: [], diario: { '2026-12-01': { aprendi: 'x', nota: '' } } };
+  const e = A.prepararEstado(v1);
+  assert.equal(e.versaoEsquema, 2);
+  assert.deepEqual(e.datas, []);
+  assert.deepEqual(e.notas, []);
+  assert.deepEqual(e.agua, { meta: 8, dias: {} });
+  assert.equal(e.config.bloqueioMin, 10);
+  assert.equal(e.config.tema, 'escuro');
+  assert.equal(e.diario['2026-12-01'].humor, null);
+});
+
+test('datas, anotações e água inválidas são descartadas', () => {
+  const e = A.normalizar({
+    datas: [{ titulo: 'ok', data: '2026-12-25', tipo: 'evento' }, { titulo: '', data: '2026-12-25' }, { titulo: 'data ruim', data: '2026-02-30' }],
+    notas: [{ titulo: '', texto: '   ' }, { titulo: 'Nota', texto: 'abc' }],
+    agua: { meta: 99, dias: { '2026-12-01': 3, lixo: 4, '2026-12-02': -1 } },
+    config: { bloqueioMin: 7 }
+  });
+  assert.equal(e.datas.length, 1);
+  assert.equal(e.datas[0].anual, false);
+  assert.equal(e.notas.length, 1);
+  assert.equal(e.agua.meta, 20);
+  assert.deepEqual(e.agua.dias, { '2026-12-01': 3 });
+  assert.equal(e.config.bloqueioMin, 10);
 });
 
 test('migração aplica os passos em sequência até a versão alvo', () => {
@@ -60,8 +87,11 @@ test('backup válido: exporta e importa de volta sem perder dados', () => {
   e.config.nome = 'Luca';
   e.tarefas.push({ id: 't-1', texto: 'estudar', coluna: 'fiz', criadaEm: '2026-12-01', dia: '2026-12-01', data: null, concluidaEm: '2026-12-01', origem: 'hoje', veioDoPlano: false });
   e.habitos.push({ id: 'h-1', nome: 'ler', criadoEm: '2026-11-01', marcas: { '2026-12-01': true } });
-  e.diario['2026-12-01'] = { aprendi: 'algo novo', nota: 'dia bom' };
+  e.diario['2026-12-01'] = { aprendi: 'algo novo', nota: 'dia bom', humor: 4 };
   e.metas.push({ id: 'm-1', titulo: 'correr 5 km', progresso: 40, criadaEm: '2026-11-01' });
+  e.datas.push({ id: 'd-1', titulo: 'Aniversário da Ana', data: '2012-03-15', tipo: 'aniversario', anual: true });
+  e.notas.push({ id: 'n-1', titulo: 'Ideias', texto: 'linha 1\nlinha 2', fixada: true, atualizadaEm: 1764633600000 });
+  e.agua.dias['2026-12-01'] = 6;
   const texto = JSON.stringify(A.criarBackup(e, 1764633600000));
   const r = A.validarBackup(texto);
   assert.equal(r.ok, true);

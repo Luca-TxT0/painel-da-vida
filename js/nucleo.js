@@ -446,7 +446,7 @@
       return h.marcas && h.marcas[dia] === true;
     }).map(function (h) { return h.nome; });
     var diario = estado.diario && estado.diario[dia];
-    if (diario && !diario.aprendi && !diario.nota) diario = null;
+    if (diario && !diario.aprendi && !diario.nota && !diario.humor) diario = null;
     return {
       dia: dia,
       tarefas: tarefas,
@@ -530,7 +530,151 @@
     return r;
   }
 
+  /* ================================================================== */
+  /* Calendário navegável, datas importantes, água e busca               */
+  /* ================================================================== */
+
+  var ANO_MAXIMO = 2035;
+
+  /** Último dia ("AAAA-MM-DD") do mês "AAAA-MM". */
+  function ultimoDiaDoMes(mes) {
+    var p = /^(\d{4})-(\d{2})$/.exec(mes);
+    return chaveDoDia(new Date(+p[1], +p[2], 0, 12));
+  }
+
+  /**
+   * Semanas (domingo a sábado) de uma janela de N meses que termina no mês "AAAA-MM".
+   * Inclui dias futuros (para marcar datas importantes); fora da janela vira null.
+   */
+  function semanasDaJanela(mesFinal, meses) {
+    var ultimo = ultimoDiaDoMes(mesFinal);
+    var primeiro = adicionarMeses(mesFinal + '-01', -((meses || 4) - 1));
+    var dia = adicionarDias(primeiro, -diaDaSemana(primeiro));
+    var semanas = [];
+    while (dia <= ultimo) {
+      var semana = [];
+      for (var i = 0; i < 7; i++) {
+        semana.push(dia >= primeiro && dia <= ultimo ? dia : null);
+        dia = adicionarDias(dia, 1);
+      }
+      semanas.push(semana);
+    }
+    return semanas;
+  }
+
+  /** Data importante acontece neste dia? (anual = repete todo ano; 29/02 cai em 28/02 nos anos comuns) */
+  function ocorreNoDia(item, dia) {
+    if (!item || !chaveValida(item.data) || !chaveValida(dia)) return false;
+    if (!item.anual) return item.data === dia;
+    if (dia < item.data) return false;
+    var a = partesDaChave(item.data);
+    var d = partesDaChave(dia);
+    if (a.mes === d.mes && a.dia === d.dia) return true;
+    return a.mes === 2 && a.dia === 29 && d.mes === 2 && d.dia === 28 && !chaveValida(d.ano + '-02-29');
+  }
+
+  function datasDoDia(datas, dia) {
+    return (datas || []).filter(function (item) { return ocorreNoDia(item, dia); });
+  }
+
+  function proximaOcorrencia(item, hoje) {
+    if (!item || !chaveValida(item.data)) return null;
+    if (!item.anual) return item.data >= hoje ? item.data : null;
+    var a = partesDaChave(item.data);
+    var inicio = Math.max(partesDaChave(hoje).ano, a.ano);
+    for (var ano = inicio; ano <= inicio + 1; ano++) {
+      var dia = a.mes === 2 && a.dia === 29 && !chaveValida(ano + '-02-29')
+        ? ano + '-02-28'
+        : ano + '-' + doisDigitos(a.mes) + '-' + doisDigitos(a.dia);
+      if (dia >= hoje && dia >= item.data) return dia;
+    }
+    return null;
+  }
+
+  /** Datas importantes dos próximos N dias (hoje incluso), da mais próxima para a mais distante. */
+  function proximasDatas(datas, hoje, dias) {
+    var limite = adicionarDias(hoje, dias == null ? 30 : dias);
+    return (datas || []).map(function (item) {
+      var dia = proximaOcorrencia(item, hoje);
+      if (!dia || dia > limite) return null;
+      var anos = item.anual && item.tipo === 'aniversario' ? partesDaChave(dia).ano - partesDaChave(item.data).ano : 0;
+      return { item: item, dia: dia, emDias: diferencaEmDias(hoje, dia), anos: anos > 0 ? anos : null };
+    }).filter(Boolean).sort(function (a, b) {
+      return a.emDias - b.emDias || compararTexto(a.item.titulo, b.item.titulo);
+    });
+  }
+
+  function quandoAcontece(emDias) {
+    return emDias === 0 ? 'hoje' : emDias === 1 ? 'amanhã' : 'em ' + emDias + ' dias';
+  }
+
+  /** Dias seguidos batendo a meta de água (hoje ainda aberto não quebra). */
+  function sequenciaAgua(agua, hoje) {
+    var meta = (agua && agua.meta) || 8;
+    var dias = (agua && agua.dias) || {};
+    function bateu(d) { return (dias[d] || 0) >= meta; }
+    var dia = bateu(hoje) ? hoje : adicionarDias(hoje, -1);
+    var n = 0;
+    while (bateu(dia) && n < 100000) {
+      n += 1;
+      dia = adicionarDias(dia, -1);
+    }
+    return n;
+  }
+
+  function semAcento(texto) {
+    return String(texto == null ? '' : texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  function trechoCom(texto, termo) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim();
+    var i = semAcento(t).indexOf(termo);
+    if (i < 0) return t.slice(0, 90);
+    var inicio = Math.max(0, i - 30);
+    return (inicio > 0 ? '…' : '') + t.slice(inicio, inicio + 90) + (inicio + 90 < t.length ? '…' : '');
+  }
+
+  /** Busca rápida em tarefas, anotações, diário, datas, hábitos e metas (sem diferenciar acentos). */
+  function buscar(estado, termo, limite) {
+    var q = semAcento(termo).trim();
+    if (q.length < 2) return [];
+    var r = [];
+    function tem(texto) { return semAcento(texto).indexOf(q) >= 0; }
+    (estado.tarefas || []).forEach(function (t) {
+      if (tem(t.texto)) r.push({ tipo: 'tarefa', titulo: t.texto, detalhe: NOMES_COLUNAS[t.coluna] + (t.concluidaEm ? ' · ' + dataCurta(t.concluidaEm) : ''), id: t.id, dia: t.concluidaEm || null });
+    });
+    (estado.notas || []).forEach(function (n) {
+      if (tem(n.titulo) || tem(n.texto)) r.push({ tipo: 'nota', titulo: n.titulo || n.texto.split('\n')[0].slice(0, 60) || 'Anotação', detalhe: trechoCom(n.texto, q), id: n.id });
+    });
+    Object.keys(estado.diario || {}).sort().reverse().forEach(function (dia) {
+      var d = estado.diario[dia];
+      if (tem(d.aprendi) || tem(d.nota)) r.push({ tipo: 'diario', titulo: 'Diário de ' + dataPorExtenso(dia), detalhe: trechoCom((d.aprendi || '') + ' ' + (d.nota || ''), q), dia: dia });
+    });
+    (estado.datas || []).forEach(function (x) {
+      if (tem(x.titulo)) r.push({ tipo: 'data', titulo: x.titulo, detalhe: dataCurta(x.data) + (x.anual ? ' · todo ano' : '/' + partesDaChave(x.data).ano), id: x.id, dia: x.data });
+    });
+    (estado.habitos || []).forEach(function (h) {
+      if (tem(h.nome)) r.push({ tipo: 'habito', titulo: h.nome, detalhe: 'Hábito', id: h.id });
+    });
+    (estado.metas || []).forEach(function (m) {
+      if (tem(m.titulo)) r.push({ tipo: 'meta', titulo: m.titulo, detalhe: 'Meta · ' + m.progresso + '%', id: m.id });
+    });
+    return r.slice(0, limite || 30);
+  }
+
   return {
+    // calendário, datas importantes, água e busca
+    ANO_MAXIMO: ANO_MAXIMO,
+    ultimoDiaDoMes: ultimoDiaDoMes,
+    semanasDaJanela: semanasDaJanela,
+    ocorreNoDia: ocorreNoDia,
+    datasDoDia: datasDoDia,
+    proximaOcorrencia: proximaOcorrencia,
+    proximasDatas: proximasDatas,
+    quandoAcontece: quandoAcontece,
+    sequenciaAgua: sequenciaAgua,
+    semAcento: semAcento,
+    buscar: buscar,
     // datas
     DIAS_SEMANA: DIAS_SEMANA,
     DIAS_CURTOS: DIAS_CURTOS,

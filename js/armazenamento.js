@@ -24,20 +24,22 @@
   'use strict';
 
   var CHAVE = 'painel.v1';
-  var VERSAO_ESQUEMA = 1;
+  var VERSAO_ESQUEMA = 2;
   var APP_ID = 'painel-da-vida';
   var TAMANHO_MAXIMO_BACKUP = 5 * 1024 * 1024; // 5 MB
   var SUFIXOS_DE_COPIA = ['.antes-da-importacao', '.copia-corrompida'];
 
   var LIMITES = {
     nome: 40, frase: 200, prioridade: 120, tarefa: 300, habito: 60, meta: 120,
-    diario: 5000, titulo: 300, fonte: 80, resumo: 400
+    diario: 5000, titulo: 300, fonte: 80, resumo: 400, data: 80, notaTitulo: 80, nota: 10000
   };
+  var TIPOS_DE_DATA = ['aniversario', 'lembrete', 'evento'];
+  var BLOQUEIOS = [1, 5, 10, 30, 60];
 
   function estadoPadrao() {
     return {
       versaoEsquema: VERSAO_ESQUEMA,
-      config: { nome: 'Luca', tema: 'claro', som: true, opcaoSabado: 'livre' },
+      config: { nome: 'Luca', tema: 'claro', som: true, opcaoSabado: 'livre', bloqueioMin: 10 },
       foco: {},
       tarefas: [],
       habitos: [],
@@ -46,7 +48,10 @@
       ideias: { feitas: {}, trocas: {} },
       noticias: { lidas: {}, salvas: [] },
       diario: {},
-      metas: []
+      metas: [],
+      datas: [],
+      notas: [],
+      agua: { meta: 8, dias: {} }
     };
   }
 
@@ -113,6 +118,7 @@
     e.config.tema = c.tema === 'escuro' ? 'escuro' : 'claro';
     e.config.som = c.som !== false;
     e.config.opcaoSabado = c.opcaoSabado === 'basquete' ? 'basquete' : 'livre';
+    e.config.bloqueioMin = BLOQUEIOS.indexOf(c.bloqueioMin) >= 0 ? c.bloqueioMin : 10;
 
     // Foco do dia
     cadaChave(d.foco, function (dia, valor) {
@@ -222,7 +228,8 @@
       if (!N.chaveValida(dia) || !ehObjeto(v)) return ignorar();
       var aprendi = txt(v.aprendi, LIMITES.diario);
       var nota = txt(v.nota, LIMITES.diario);
-      if (aprendi.trim() || nota.trim()) e.diario[dia] = { aprendi: aprendi, nota: nota };
+      var humor = inteiro(v.humor, 0, 5, 0);
+      if (aprendi.trim() || nota.trim() || humor) e.diario[dia] = { aprendi: aprendi, nota: nota, humor: humor || null };
     });
 
     // Metas
@@ -240,6 +247,48 @@
     });
     if (e.metas.length > 50) e.metas = e.metas.slice(0, 50);
 
+    // Datas importantes (aniversários, lembretes)
+    var idsDatas = {};
+    arr(d.datas).forEach(function (x) {
+      if (!ehObjeto(x)) return ignorar();
+      var titulo = N.limparTextoCurto(x.titulo, LIMITES.data);
+      if (!titulo || !N.chaveValida(x.data)) return ignorar();
+      e.datas.push({
+        id: idValido(x.id, 'd', idsDatas),
+        titulo: titulo,
+        data: x.data,
+        tipo: TIPOS_DE_DATA.indexOf(x.tipo) >= 0 ? x.tipo : 'lembrete',
+        anual: x.anual === true
+      });
+    });
+    if (e.datas.length > 500) e.datas = e.datas.slice(0, 500);
+
+    // Anotações
+    var idsNotas = {};
+    arr(d.notas).forEach(function (x) {
+      if (!ehObjeto(x)) return ignorar();
+      var titulo = N.limparTextoCurto(x.titulo, LIMITES.notaTitulo);
+      var texto = txt(x.texto, LIMITES.nota);
+      if (!titulo && !texto.trim()) return ignorar();
+      e.notas.push({
+        id: idValido(x.id, 'n', idsNotas),
+        titulo: titulo,
+        texto: texto,
+        fixada: x.fixada === true,
+        atualizadaEm: numeroOuNull(x.atualizadaEm) || 0
+      });
+    });
+    if (e.notas.length > 300) e.notas = e.notas.slice(0, 300);
+
+    // Água
+    var agua = obj(d.agua);
+    e.agua.meta = inteiro(agua.meta, 1, 20, 8);
+    cadaChave(agua.dias, function (dia, v) {
+      var n = inteiro(v, 0, 30, 0);
+      if (!N.chaveValida(dia)) return ignorar();
+      if (n > 0) e.agua.dias[dia] = n;
+    });
+
     return e;
   }
 
@@ -253,6 +302,15 @@
   var MIGRACOES = {
     0: function (dados) {
       return Object.assign({}, dados, { versaoEsquema: 1 });
+    },
+    // 1 -> 2: chegam datas importantes, anotações, água, humor e tempo de bloqueio.
+    1: function (dados) {
+      var novo = Object.assign({}, dados);
+      if (!Array.isArray(novo.datas)) novo.datas = [];
+      if (!Array.isArray(novo.notas)) novo.notas = [];
+      if (!ehObjeto(novo.agua)) novo.agua = { meta: 8, dias: {} };
+      novo.config = Object.assign({ bloqueioMin: 10 }, obj(novo.config));
+      return novo;
     }
   };
 
@@ -392,7 +450,9 @@
       diasDeDiario: Object.keys(e.diario).length,
       metas: e.metas.length,
       ideiasFeitas: ideiasFeitas,
-      noticiasSalvas: e.noticias.salvas.length
+      noticiasSalvas: e.noticias.salvas.length,
+      datas: e.datas.length,
+      notas: e.notas.length
     };
   }
 
@@ -421,10 +481,10 @@
     if (!ehObjeto(conteudo.dados)) return falha('O backup não tem a parte de dados.');
     var d = conteudo.dados;
     var danificadas = [];
-    ['tarefas', 'habitos', 'metas'].forEach(function (k) {
+    ['tarefas', 'habitos', 'metas', 'datas', 'notas'].forEach(function (k) {
       if (d[k] !== undefined && !Array.isArray(d[k])) danificadas.push(k);
     });
-    ['config', 'foco', 'treinos', 'progressao', 'ideias', 'noticias', 'diario'].forEach(function (k) {
+    ['config', 'foco', 'treinos', 'progressao', 'ideias', 'noticias', 'diario', 'agua'].forEach(function (k) {
       if (d[k] !== undefined && !ehObjeto(d[k])) danificadas.push(k);
     });
     if (danificadas.length) {
