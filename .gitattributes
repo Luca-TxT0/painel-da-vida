@@ -1,0 +1,4 @@
+# Finais de linha iguais no Windows, no celular e no GitHub Actions
+* text=auto eol=lf
+*.png binary
+*.ico binary
