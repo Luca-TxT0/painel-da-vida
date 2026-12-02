@@ -14,6 +14,7 @@
   var A = PDV.armazenamento;
   var EX = PDV.exercicios;
   var ID = PDV.ideias;
+  var C = PDV.cofre;
   var SVGNS = 'http://www.w3.org/2000/svg';
   var XLINK = 'http://www.w3.org/1999/xlink';
 
@@ -85,7 +86,11 @@
   var semArmazenamento = !armazenamento;
   if (!armazenamento) armazenamento = memoria;
 
-  var carga = A.carregar(armazenamento, CHAVE);
+  // Modo cofre: os dados ficam criptografados e só abrem com usuário + PIN.
+  // O modo simulação (só para testes) usa dados separados, sem cofre.
+  var modoCofre = !simulando && !semArmazenamento && !!C && C.disponivel();
+  var sessao = null;
+  var carga = modoCofre ? { estado: A.estadoPadrao(), situacao: 'ok' } : A.carregar(armazenamento, CHAVE);
   var estado = carga.estado;
   var gravacaoBloqueada = !!carga.bloquearGravacao;
   var hoje = N.chaveDoDia(agora());
@@ -93,17 +98,32 @@
 
   var temporizadorSalvar = null;
   var avisouFalha = false;
+  var filaDeGravacao = Promise.resolve();
+
+  function falhaAoSalvar() {
+    if (avisouFalha) return;
+    avisouFalha = true;
+    avisar('Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado. Exporte um backup em Configurações.', { tipo: 'erro', duracao: 12000 });
+  }
 
   function salvarAgora() {
     if (temporizadorSalvar) {
       clearTimeout(temporizadorSalvar);
       temporizadorSalvar = null;
     }
-    if (gravacaoBloqueada) return;
-    if (!A.salvar(armazenamento, estado, CHAVE) && !avisouFalha) {
-      avisouFalha = true;
-      avisar('Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado. Exporte um backup em Configurações.', { tipo: 'erro', duracao: 12000 });
+    if (gravacaoBloqueada) return filaDeGravacao;
+    if (modoCofre) {
+      if (!sessao) return filaDeGravacao;
+      var copia = JSON.parse(JSON.stringify(estado));
+      filaDeGravacao = filaDeGravacao.then(function () {
+        return C.regravar(sessao, copia);
+      }).then(function (registro) {
+        try { armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(registro)); } catch (e) { falhaAoSalvar(); }
+      }).catch(falhaAoSalvar);
+      return filaDeGravacao;
     }
+    if (!A.salvar(armazenamento, estado, CHAVE)) falhaAoSalvar();
+    return filaDeGravacao;
   }
 
   function persistir() {
@@ -257,6 +277,8 @@
     if (meta) meta.setAttribute('content', escuro ? '#0E0F12' : '#FBF4EC');
     var radios = document.querySelectorAll('input[name="config-tema"]');
     for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === estado.config.tema;
+    // O tema (claro/escuro) não é dado pessoal: fica fora do cofre para a tela de entrada usá-lo.
+    try { armazenamento.setItem('painel.tema', estado.config.tema); } catch (e) { /* sem problema */ }
     if (PDV.globo) PDV.globo.atualizarCores();
   }
 
@@ -945,8 +967,54 @@
       el('div', null, [el('dt', { texto: 'Mais fácil' }), el('dd', { texto: ex.facil })]),
       el('div', null, [el('dt', { texto: 'Mais difícil' }), el('dd', { texto: ex.dificil })])
     ]);
-    detalhes.appendChild(el('div', { classe: 'exercicio-detalhe' }, [lista]));
+    detalhes.appendChild(el('div', { classe: 'exercicio-detalhe' }, [midiaDoExercicio(ex), lista]));
     return detalhes;
+  }
+
+  var PODE_INCORPORAR = window.location.protocol === 'https:' || window.location.protocol === 'http:';
+
+  /**
+   * Foto (miniatura do vídeo) e vídeo do YouTube. No site publicado o vídeo toca aqui mesmo,
+   * pelo youtube-nocookie.com; aberto do arquivo (file://) o YouTube não deixa incorporar,
+   * então a foto vira um link que abre o vídeo numa aba nova.
+   */
+  function midiaDoExercicio(ex) {
+    if (!ex.video || !/^[\w-]{11}$/.test(ex.video)) return null;
+    var endereco = 'https://www.youtube.com/watch?v=' + ex.video;
+    var foto = el('img', {
+      src: 'https://i.ytimg.com/vi/' + ex.video + '/mqdefault.jpg',
+      alt: 'Foto do exercício ' + ex.nome + ' (vídeo de como fazer)',
+      loading: 'lazy',
+      width: 320,
+      height: 180
+    });
+    var play = el('span', { classe: 'midia-play', 'aria-hidden': 'true' }, [el('span', null, [icone('play')])]);
+    var caixa = el('div', { classe: 'midia' });
+    var capa;
+    if (PODE_INCORPORAR) {
+      capa = el('button', { type: 'button', classe: 'midia-capa', 'aria-label': 'Ver o vídeo: como fazer ' + ex.nome }, [foto, play]);
+      capa.addEventListener('click', function () {
+        var quadro = el('iframe', {
+          src: 'https://www.youtube-nocookie.com/embed/' + ex.video + '?autoplay=1&rel=0',
+          title: 'Vídeo: como fazer ' + ex.nome,
+          allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+          allowfullscreen: true,
+          referrerpolicy: 'strict-origin-when-cross-origin',
+          loading: 'lazy'
+        });
+        caixa.replaceChild(quadro, capa);
+        quadro.focus();
+      });
+    } else {
+      capa = el('a', { classe: 'midia-capa', href: endereco, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Ver o vídeo no YouTube: como fazer ' + ex.nome + ' (abre em nova aba)' }, [foto, play]);
+    }
+    caixa.appendChild(capa);
+    caixa.appendChild(el('a', { classe: 'midia-link', href: endereco, target: '_blank', rel: 'noopener noreferrer' }, [
+      icone('link'),
+      el('span', { texto: 'Abrir no YouTube' }),
+      el('span', { classe: 'sr', texto: ' (abre em nova aba)' })
+    ]));
+    return caixa;
   }
 
   function renderConclusaoTreino() {
@@ -1567,18 +1635,24 @@
 
   var temporizadorDiario = null;
 
+  var NOMES_HUMOR = { 1: 'muito mal', 2: 'mal', 3: 'mais ou menos', 4: 'bem', 5: 'muito bem' };
+
   function renderDiario() {
-    var d = estado.diario[hoje] || { aprendi: '', nota: '' };
+    var d = estado.diario[hoje] || { aprendi: '', nota: '', humor: null };
     var aprendi = $('diario-aprendi');
     var nota = $('diario-nota');
     if (document.activeElement !== aprendi) aprendi.value = d.aprendi;
     if (document.activeElement !== nota) nota.value = d.nota;
+    var radios = document.querySelectorAll('input[name="humor"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = Number(radios[i].value) === d.humor;
   }
 
   function salvarDiario() {
     var aprendi = $('diario-aprendi').value.slice(0, 5000);
     var nota = $('diario-nota').value.slice(0, 5000);
-    if (aprendi.trim() || nota.trim()) estado.diario[hoje] = { aprendi: aprendi, nota: nota };
+    var marcado = document.querySelector('input[name="humor"]:checked');
+    var humor = marcado ? Number(marcado.value) : null;
+    if (aprendi.trim() || nota.trim() || humor) estado.diario[hoje] = { aprendi: aprendi, nota: nota, humor: humor };
     else delete estado.diario[hoje];
     persistir();
     $('diario-status').textContent = 'Salvo às ' + N.horaCurta(agora()) + '. Um registro por dia.';
@@ -1591,6 +1665,8 @@
 
   $('diario-aprendi').addEventListener('input', salvarDiario);
   $('diario-nota').addEventListener('input', salvarDiario);
+  var radiosHumor = document.querySelectorAll('input[name="humor"]');
+  for (var rh = 0; rh < radiosHumor.length; rh++) radiosHumor[rh].addEventListener('change', salvarDiario);
 
   /* ================================================================== */
   /* Histórico (mapa de calor)                                           */
@@ -1598,21 +1674,74 @@
 
   var diaSelecionado = null;
 
-  function rotuloDoDia(dia, a) {
+  var mesFinal = null; // "AAAA-MM": último dos 4 meses mostrados
+  var ANO_MINIMO = Math.min(2025, N.partesDaChave(hoje).ano - 1);
+  var TIPOS_DE_DATA = { aniversario: 'Aniversário', lembrete: 'Lembrete', evento: 'Evento' };
+
+  function mesDe(dia) { return dia.slice(0, 7); }
+  function primeiroMesFinal() { return ANO_MINIMO + '-04'; }
+  function ultimoMesFinal() { return N.ANO_MAXIMO + '-12'; }
+  function somarMeses(mes, n) { return mesDe(N.adicionarMeses(mes + '-01', n)); }
+
+  function rotuloDoDia(dia, a, datas) {
     var partes = [];
     if (a.tarefas.length) partes.push(plural(a.tarefas.length, 'tarefa', 'tarefas'));
     if (a.treino) partes.push('treino');
     if (a.ideias.length) partes.push(a.ideias.length === 1 ? 'ideia do dia' : a.ideias.length + ' ideias');
     if (a.habitos.length) partes.push(plural(a.habitos.length, 'hábito', 'hábitos'));
     if (a.diario) partes.push('diário');
-    return N.dataPorExtenso(dia, true) + (dia === hoje ? ' (hoje)' : '') + ': ' + (partes.length ? partes.join(', ') : 'nada registrado');
+    if (datas.length) partes.push('data importante: ' + datas.map(function (d) { return d.titulo; }).join(', '));
+    return N.dataPorExtenso(dia) + (dia === hoje ? ' (hoje)' : '') + ': ' + (partes.length ? partes.join(', ') : 'nada registrado');
   }
+
+  function preencherNavegacaoDoCalendario() {
+    var mes = $('cal-mes');
+    var ano = $('cal-ano');
+    if (!mes.options.length) {
+      N.MESES.forEach(function (nome, i) {
+        mes.appendChild(el('option', { value: (i < 9 ? '0' : '') + (i + 1), texto: nome.charAt(0).toUpperCase() + nome.slice(1) }));
+      });
+    }
+    if (!ano.options.length) {
+      for (var a = ANO_MINIMO; a <= N.ANO_MAXIMO; a++) ano.appendChild(el('option', { value: String(a), texto: String(a) }));
+    }
+    mes.value = mesFinal.slice(5);
+    ano.value = mesFinal.slice(0, 4);
+    $('cal-anterior').disabled = mesFinal <= primeiroMesFinal();
+    $('cal-proximo').disabled = mesFinal >= ultimoMesFinal();
+    var inicio = somarMeses(mesFinal, -3);
+    $('cal-periodo').textContent = 'De ' + N.MESES[+inicio.slice(5) - 1] + ' de ' + inicio.slice(0, 4) +
+      ' a ' + N.MESES[+mesFinal.slice(5) - 1] + ' de ' + mesFinal.slice(0, 4);
+  }
+
+  function irParaMes(mes) {
+    if (mes < primeiroMesFinal()) mes = primeiroMesFinal();
+    if (mes > ultimoMesFinal()) mes = ultimoMesFinal();
+    mesFinal = mes;
+    renderHistorico();
+  }
+
+  $('cal-anterior').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, -1)); });
+  $('cal-proximo').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, 1)); });
+  $('cal-mes').addEventListener('change', function (e) { irParaMes(mesFinal.slice(0, 4) + '-' + e.target.value); });
+  $('cal-ano').addEventListener('change', function (e) { irParaMes(e.target.value + '-' + mesFinal.slice(5)); });
+  $('cal-hoje').addEventListener('click', function () {
+    diaSelecionado = hoje;
+    irParaMes(mesDe(hoje));
+    focar('.dia' + seletorAtributo('data-dia', hoje));
+  });
 
   function renderHistorico() {
     var corpo = $('calendario-corpo');
     limpar(corpo);
-    var semanas = N.semanasDoHistorico(hoje, 4);
-    if (!diaSelecionado || diaSelecionado > hoje || diaSelecionado < semanas[0][0]) diaSelecionado = hoje;
+    if (!mesFinal) mesFinal = mesDe(hoje);
+    preencherNavegacaoDoCalendario();
+    var semanas = N.semanasDaJanela(mesFinal, 4);
+    var primeiro = somarMeses(mesFinal, -3) + '-01';
+    var ultimo = N.ultimoDiaDoMes(mesFinal);
+    if (!diaSelecionado || diaSelecionado < primeiro || diaSelecionado > ultimo) {
+      diaSelecionado = hoje >= primeiro && hoje <= ultimo ? hoje : mesFinal + '-01';
+    }
     semanas.forEach(function (semana) {
       var tr = el('tr');
       semana.forEach(function (dia) {
@@ -1623,6 +1752,7 @@
           return;
         }
         var a = N.atividadesDoDia(estado, dia);
+        var datas = N.datasDoDia(estado.datas, dia);
         var p = N.partesDaChave(dia);
         // O nome acessível começa pelo texto visível ("ago 1", "23") e o resto vai só para leitor de tela.
         var quadro = el('span', { classe: 'dia-quadro' }, [
@@ -1634,15 +1764,17 @@
           classe: 'dia',
           'data-dia': dia,
           'data-nivel': String(N.nivelDeCalor(a.pontos)),
+          'data-importante': datas.length ? 'true' : null,
           'aria-pressed': String(dia === diaSelecionado),
           'aria-current': dia === hoje ? 'date' : null,
           tabindex: dia === diaSelecionado ? '0' : '-1'
-        }, [quadro, el('span', { classe: 'sr', texto: ', ' + rotuloDoDia(dia, a) })]));
+        }, [quadro, el('span', { classe: 'sr', texto: ', ' + rotuloDoDia(dia, a, datas) })]));
         tr.appendChild(td);
       });
       corpo.appendChild(tr);
     });
     renderDetalheDoDia();
+    renderProximasDatas();
   }
 
   function selecionarDia(dia, focarBotao) {
@@ -1679,8 +1811,14 @@
       default: return;
     }
     e.preventDefault();
-    if (alvo > hoje) alvo = hoje;
-    if (!$('calendario-corpo').querySelector('.dia' + seletorAtributo('data-dia', alvo))) return;
+    if (alvo < ANO_MINIMO + '-01-01' || alvo > N.ANO_MAXIMO + '-12-31') return;
+    if (!$('calendario-corpo').querySelector('.dia' + seletorAtributo('data-dia', alvo))) {
+      // Saiu da janela: anda os meses junto com o foco.
+      diaSelecionado = alvo;
+      irParaMes(alvo > dia ? mesDe(alvo) : somarMeses(mesDe(alvo), 3));
+      focar('.dia' + seletorAtributo('data-dia', alvo));
+      return;
+    }
     selecionarDia(alvo, true);
   });
 
@@ -1710,18 +1848,123 @@
     if (a.diario) {
       algo = true;
       painel.appendChild(el('h4', { texto: 'Diário' }));
+      if (a.diario.humor) painel.appendChild(el('p', { classe: 'texto-diario', texto: 'Humor: ' + NOMES_HUMOR[a.diario.humor] }));
       if (a.diario.aprendi.trim()) painel.appendChild(el('p', { classe: 'texto-diario', texto: 'Aprendi: ' + a.diario.aprendi.trim() }));
       if (a.diario.nota.trim()) painel.appendChild(el('p', { classe: 'texto-diario', texto: a.diario.nota.trim() }));
+    }
+    var datas = N.datasDoDia(estado.datas, dia);
+    if (datas.length) {
+      algo = true;
+      painel.appendChild(el('h4', { texto: 'Datas importantes' }));
+      painel.appendChild(el('ul', { classe: 'datas-do-dia' }, datas.map(function (d) {
+        var anos = d.anual && d.tipo === 'aniversario' ? N.partesDaChave(dia).ano - N.partesDaChave(d.data).ano : 0;
+        return el('li', null, [
+          el('span', { texto: TIPOS_DE_DATA[d.tipo] + ': ' + d.titulo + (anos > 0 ? ' (faz ' + anos + (anos === 1 ? ' ano)' : ' anos)') : '') + (d.anual ? ' · todo ano' : '') }),
+          botao('Excluir', { classe: 'botao-pequeno botao-perigo', icone: 'lixeira', ariaLabel: 'Excluir data: ' + d.titulo, clique: function () { excluirData(d.id); } })
+        ]);
+      })));
     }
     if (!algo) {
       painel.appendChild(el('p', {
         classe: 'vazio',
         texto: dia === hoje
           ? 'Nada registrado ainda hoje. Conclua uma tarefa, o treino ou a ideia do dia e este quadradinho ganha cor.'
-          : 'Nada registrado neste dia.'
+          : dia > hoje ? 'Nada marcado para este dia ainda.' : 'Nada registrado neste dia.'
       }));
     }
+    painel.appendChild(formularioDeData(dia));
     renderResumoDoPeriodo();
+  }
+
+  function formularioDeData(dia) {
+    var titulo = el('input', { id: 'data-titulo', classe: 'campo', type: 'text', maxlength: 80, autocomplete: 'off', placeholder: 'Ex.: aniversário da Ana' });
+    var tipo = el('select', { id: 'data-tipo', classe: 'campo' }, Object.keys(TIPOS_DE_DATA).map(function (k) {
+      return el('option', { value: k, texto: TIPOS_DE_DATA[k] });
+    }));
+    var anual = el('input', { id: 'data-anual', classe: 'caixa', type: 'checkbox' });
+    anual.checked = true;
+    tipo.addEventListener('change', function () { if (tipo.value === 'aniversario') anual.checked = true; });
+    var form = el('form', { classe: 'form-data', novalidate: true }, [
+      el('label', { classe: 'rotulo-campo', for: 'data-titulo', texto: 'Anotar data importante em ' + N.dataCurta(dia) + '/' + N.partesDaChave(dia).ano }),
+      titulo,
+      el('label', { classe: 'sr', for: 'data-tipo', texto: 'Tipo de data' }),
+      tipo,
+      el('label', { classe: 'linha-check' }, [el('span', { classe: 'alvo-caixa' }, [anual]), el('span', { texto: 'Repetir todo ano (aniversários)' })]),
+      el('div', { classe: 'linha-botoes' }, [el('button', { type: 'submit', classe: 'botao botao-primario botao-pequeno' }, [icone('estrela'), el('span', { texto: 'Adicionar data' })])])
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var texto = N.limparTextoCurto(titulo.value, 80);
+      if (!texto) {
+        titulo.focus();
+        return;
+      }
+      if (estado.datas.length >= 500) {
+        avisar('Limite de 500 datas importantes.');
+        return;
+      }
+      estado.datas.push({ id: N.gerarId('d'), titulo: texto, data: dia, tipo: tipo.value, anual: anual.checked });
+      persistir();
+      renderHistorico();
+      renderAvisoDatas();
+      focar($('data-titulo'));
+      avisar('Data anotada: ' + citar(texto) + (anual.checked ? ', todo ano.' : '.'));
+    });
+    return form;
+  }
+
+  function excluirData(id) {
+    var i = indicePorId(estado.datas, id);
+    if (i < 0) return;
+    var removida = estado.datas.splice(i, 1)[0];
+    persistir();
+    renderHistorico();
+    renderAvisoDatas();
+    focar($('data-titulo'));
+    avisar('Data excluída: ' + citar(removida.titulo) + '.', {
+      acao: {
+        rotulo: 'Desfazer',
+        executar: function () {
+          estado.datas.splice(Math.min(i, estado.datas.length), 0, removida);
+          persistir();
+          renderHistorico();
+          renderAvisoDatas();
+        }
+      }
+    });
+  }
+
+  function descreverProxima(p) {
+    var anos = p.anos ? ' (faz ' + p.anos + (p.anos === 1 ? ' ano)' : ' anos)') : '';
+    return { texto: p.item.titulo + anos, quando: N.quandoAcontece(p.emDias) + (p.emDias > 1 ? ' · ' + N.dataCurta(p.dia) : '') };
+  }
+
+  function renderProximasDatas() {
+    var caixa = $('proximas-datas');
+    limpar(caixa);
+    var lista = N.proximasDatas(estado.datas, hoje, 60);
+    caixa.appendChild(el('h3', { classe: 'rotulo-campo', texto: 'Próximas datas importantes' }));
+    if (!lista.length) {
+      caixa.appendChild(el('p', { classe: 'vazio', texto: 'Nenhuma data nos próximos 60 dias. Toque num dia do calendário para anotar um aniversário ou lembrete.' }));
+      return;
+    }
+    caixa.appendChild(el('ul', null, lista.slice(0, 8).map(function (p) {
+      var d = descreverProxima(p);
+      return el('li', null, [el('span', { texto: d.texto }), el('span', { texto: d.quando })]);
+    })));
+  }
+
+  /** Faixa no topo: datas de hoje e dos próximos 7 dias. */
+  function renderAvisoDatas() {
+    var lista = N.proximasDatas(estado.datas, hoje, 7);
+    var caixa = $('aviso-datas');
+    var ul = $('lista-aviso-datas');
+    limpar(ul);
+    caixa.hidden = !lista.length;
+    lista.slice(0, 4).forEach(function (p) {
+      var d = descreverProxima(p);
+      ul.appendChild(el('li', { texto: (p.emDias === 0 ? 'Hoje: ' : d.quando.charAt(0).toUpperCase() + d.quando.slice(1) + ': ') + d.texto }));
+    });
   }
 
   /** Números dos últimos 4 meses, embaixo do detalhe do dia. */
@@ -1902,6 +2145,7 @@
   function renderRevisao() {
     var domingo = N.diaDaSemana(hoje) === 0;
     document.body.classList.toggle('domingo', domingo);
+    $('barra-revisao').hidden = !domingo;
     $('revisao').hidden = !domingo;
     if (!domingo) return;
     var r = N.revisaoDaSemana(estado, hoje);
@@ -1916,6 +2160,11 @@
     ]));
     if (r.treinos) {
       conteudo.appendChild(el('p', { classe: 'dica', texto: 'Como foram os treinos: ' + r.avaliacoes.facil + ' fácil, ' + r.avaliacoes.ok + ' ok, ' + r.avaliacoes.dificil + ' difícil.' }));
+    }
+    var humores = N.semanaDe(hoje).map(function (d) { return estado.diario[d] && estado.diario[d].humor; }).filter(Boolean);
+    if (humores.length) {
+      var media = Math.round(humores.reduce(function (s, h) { return s + h; }, 0) / humores.length);
+      conteudo.appendChild(el('p', { classe: 'dica', texto: 'Humor na semana: em média ' + NOMES_HUMOR[media] + ' (' + plural(humores.length, 'dia marcado', 'dias marcados') + ').' }));
     }
     if (r.habitos.length) {
       conteudo.appendChild(el('h3', { classe: 'rotulo-campo', texto: 'Hábitos na semana' }));
@@ -2036,22 +2285,45 @@
     abrirDialogo($('dialogo-biblioteca'), e.currentTarget);
   });
 
+  function baixarArquivo(texto) {
+    var blob = new Blob([texto], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var link = el('a', { href: url, download: A.nomeDoArquivoDeBackup(hoje) });
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
   $('botao-exportar').addEventListener('click', function () {
     salvarAgora();
-    try {
-      var backup = A.criarBackup(estado, agora().getTime());
-      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var link = el('a', { href: url, download: A.nomeDoArquivoDeBackup(hoje) });
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      avisar('Backup exportado. Guarde o arquivo num lugar seguro e não o publique: ele tem seus dados pessoais.');
-    } catch (erro) {
+    var texto = JSON.stringify(A.criarBackup(estado, agora().getTime()), null, 2);
+    // No modo cofre o arquivo sai criptografado com o mesmo usuário + PIN.
+    var pronto = modoCofre && sessao
+      ? C.protegerTexto(sessao.usuario, sessao.pin, texto).then(function (p) {
+        return JSON.stringify({ app: A.APP_ID, formatoBackup: 2, protegido: true, exportadoEm: agora().getTime(), iteracoes: p.iteracoes, sal: p.sal, iv: p.iv, dados: p.dados }, null, 2);
+      })
+      : Promise.resolve(texto);
+    pronto.then(function (conteudo) {
+      baixarArquivo(conteudo);
+      avisar(modoCofre
+        ? 'Backup exportado e protegido com o seu usuário e PIN. Para importar em outro aparelho, entre lá com o mesmo usuário e PIN.'
+        : 'Backup exportado. Guarde o arquivo num lugar seguro e não o publique: ele tem seus dados pessoais.');
+    }).catch(function () {
       avisar('Não foi possível exportar o backup neste navegador.', { tipo: 'erro' });
-    }
+    });
   });
+
+  /** Backup protegido: abre com o usuário + PIN de quem está usando agora. */
+  function textoDoBackup(texto) {
+    var conteudo;
+    try { conteudo = JSON.parse(texto); } catch (e) { return Promise.resolve(texto); }
+    if (!conteudo || conteudo.protegido !== true) return Promise.resolve(texto);
+    if (!sessao) return Promise.reject(new Error('Entre com seu usuário e PIN para importar um backup protegido.'));
+    return C.abrirTexto(conteudo, sessao.usuario, sessao.pin).catch(function () {
+      throw new Error('este backup foi protegido com outro usuário ou PIN. Entre com o mesmo usuário e PIN usados ao exportar.');
+    });
+  }
 
   var backupPendente = null;
 
@@ -2069,14 +2341,18 @@
     }
     var leitor = new FileReader();
     leitor.onload = function () {
-      var resultado = A.validarBackup(String(leitor.result || ''));
-      if (!resultado.ok) {
-        avisar('Não foi possível importar: ' + resultado.erro, { tipo: 'erro', duracao: 10000 });
-        return;
-      }
-      backupPendente = resultado;
-      mostrarResumoImportacao(resultado);
-      abrirDialogo($('dialogo-importar'), $('botao-importar'));
+      textoDoBackup(String(leitor.result || '')).then(function (texto) {
+        var resultado = A.validarBackup(texto);
+        if (!resultado.ok) {
+          avisar('Não foi possível importar: ' + resultado.erro, { tipo: 'erro', duracao: 10000 });
+          return;
+        }
+        backupPendente = resultado;
+        mostrarResumoImportacao(resultado);
+        abrirDialogo($('dialogo-importar'), $('botao-importar'));
+      }).catch(function (erro) {
+        avisar('Não foi possível importar: ' + erro.message, { tipo: 'erro', duracao: 10000 });
+      });
     };
     leitor.onerror = function () {
       avisar('Não foi possível ler o arquivo.', { tipo: 'erro' });
@@ -2109,7 +2385,9 @@
 
   $('importar-confirmar').addEventListener('click', function () {
     if (!backupPendente) return;
-    A.guardarCopia(armazenamento, CHAVE + '.antes-da-importacao', JSON.stringify(estado));
+    // A cópia de segurança fica criptografada no modo cofre (nunca em texto claro).
+    if (modoCofre && sessao) A.guardarCopia(armazenamento, C.CHAVE_COFRE + '.antes-da-importacao', JSON.stringify(sessao.registro));
+    else A.guardarCopia(armazenamento, CHAVE + '.antes-da-importacao', JSON.stringify(estado));
     estado = backupPendente.estado;
     backupPendente = null;
     gravacaoBloqueada = false;
@@ -2144,6 +2422,15 @@
   $('apagar-confirmar').addEventListener('click', function () {
     if ($('apagar-confirmacao').value.trim().toUpperCase() !== 'APAGAR') return;
     A.apagarTudo(armazenamento, CHAVE);
+    if (modoCofre) {
+      // Apaga o cofre e volta para a tela de criar acesso.
+      try {
+        [C.CHAVE_COFRE, C.CHAVE_COFRE + '.antes-da-importacao', C.CHAVE_TENTATIVAS, A.CHAVE].forEach(function (k) { armazenamento.removeItem(k); });
+      } catch (e) { /* segue */ }
+      sessao = null;
+      window.location.reload();
+      return;
+    }
     estado = A.estadoPadrao();
     gravacaoBloqueada = false;
     pilhaDesfazer = [];
@@ -2161,8 +2448,10 @@
     perguntandoAvaliacao = false;
     mensagemTreino = '';
     diaSelecionado = null;
+    mesFinal = null;
     filtroNoticias = 'todas';
     treinoAtual = null;
+    notaAtual = null;
   }
 
   /* ================================================================== */
@@ -2191,9 +2480,14 @@
     renderMetas();
     renderRevisao();
     renderConfig();
+    renderAvisoDatas();
+    renderAgua();
+    renderNotas();
+    renderSeguranca();
   }
 
   function verificarRelogio() {
+    if (modoCofre && !sessao) return;
     var d = agora();
     var chave = N.chaveDoDia(d);
     if (chave !== hoje) {
@@ -2220,9 +2514,475 @@
   window.addEventListener('focus', verificarRelogio);
   setInterval(verificarRelogio, 30000);
 
-  aplicarTema();
-  podarDados();
-  aplicarVirada();
-  renderTudo();
-  if (PDV.globo) PDV.globo.iniciar($('globo'));
+  /* ================================================================== */
+  /* Água                                                                */
+  /* ================================================================== */
+
+  function renderAgua() {
+    var meta = estado.agua.meta;
+    var copos = estado.agua.dias[hoje] || 0;
+    var caixa = $('agua-copos');
+    limpar(caixa);
+    var total = Math.max(meta, copos);
+    caixa.style.setProperty('--copos', String(total));
+    for (var i = 0; i < total; i++) caixa.appendChild(el('i', { classe: i < copos ? 'cheio' : null }));
+    var seq = N.sequenciaAgua(estado.agua, hoje);
+    $('agua-resumo').textContent = copos + ' de ' + meta + ' copos' + (seq ? ' · meta batida ' + plural(seq, 'dia', 'dias') + ' seguidos' : '');
+    $('agua-menos').disabled = copos === 0;
+  }
+
+  function mudarAgua(delta) {
+    var atual = estado.agua.dias[hoje] || 0;
+    var novo = Math.max(0, Math.min(30, atual + delta));
+    if (novo) estado.agua.dias[hoje] = novo;
+    else delete estado.agua.dias[hoje];
+    persistir();
+    renderAgua();
+    $('agua-anuncio').textContent = novo + ' de ' + estado.agua.meta + ' copos de água hoje.' +
+      (novo === estado.agua.meta && delta > 0 ? ' Meta batida!' : '');
+  }
+
+  $('agua-mais').addEventListener('click', function () { mudarAgua(1); });
+  $('agua-menos').addEventListener('click', function () { mudarAgua(-1); });
+
+  /* ================================================================== */
+  /* Anotações (gaveta lateral)                                          */
+  /* ================================================================== */
+
+  var notaAtual = null;
+
+  function notaPorId(id) {
+    var i = indicePorId(estado.notas, id);
+    return i < 0 ? null : estado.notas[i];
+  }
+
+  function abrirNotas() {
+    $('painel-notas').hidden = false;
+    $('barra-notas').setAttribute('aria-expanded', 'true');
+    fecharMenu();
+    renderNotas();
+    focar(notaAtual ? $('nota-texto') : $('nova-nota'));
+  }
+
+  function fecharNotas() {
+    $('painel-notas').hidden = true;
+    $('barra-notas').setAttribute('aria-expanded', 'false');
+    focar($('barra-notas'));
+  }
+
+  function renderNotas() {
+    var ul = $('lista-notas');
+    limpar(ul);
+    var filtro = N.semAcento($('filtro-notas').value).trim();
+    var lista = estado.notas.filter(function (n) {
+      return !filtro || N.semAcento(n.titulo + ' ' + n.texto).indexOf(filtro) >= 0;
+    }).sort(function (a, b) {
+      return (b.fixada ? 1 : 0) - (a.fixada ? 1 : 0) || b.atualizadaEm - a.atualizadaEm;
+    });
+    if (!lista.length) {
+      ul.appendChild(el('li', { classe: 'vazio', texto: estado.notas.length ? 'Nenhuma anotação com esse texto.' : 'Nenhuma anotação ainda. Toque em "Nova" para escrever o que quiser lembrar.' }));
+    }
+    lista.forEach(function (n) {
+      var quando = n.atualizadaEm ? N.descreverMomento(n.atualizadaEm, agora()) : '';
+      var b = el('button', { type: 'button', classe: 'nota-item', 'aria-current': n.id === notaAtual ? 'true' : null }, [
+        el('b', { texto: (n.fixada ? '★ ' : '') + (n.titulo || n.texto.split('\n')[0].slice(0, 50) || 'Sem título') }),
+        el('small', { texto: quando })
+      ]);
+      b.addEventListener('click', function () {
+        notaAtual = n.id;
+        renderNotas();
+        focar($('nota-texto'));
+      });
+      ul.appendChild(el('li', null, [b]));
+    });
+    var nota = notaAtual ? notaPorId(notaAtual) : null;
+    if (!nota) notaAtual = null;
+    $('editor-nota').hidden = !nota;
+    if (nota) {
+      if (document.activeElement !== $('nota-titulo')) $('nota-titulo').value = nota.titulo;
+      if (document.activeElement !== $('nota-texto')) $('nota-texto').value = nota.texto;
+      $('nota-fixar').setAttribute('aria-pressed', String(!!nota.fixada));
+    }
+  }
+
+  function salvarNota() {
+    var nota = notaPorId(notaAtual);
+    if (!nota) return;
+    nota.titulo = N.limparTextoCurto($('nota-titulo').value, 80);
+    nota.texto = $('nota-texto').value.slice(0, 10000);
+    nota.atualizadaEm = agora().getTime();
+    persistir();
+    $('nota-status').textContent = 'Salva às ' + N.horaCurta(agora()) + '.';
+    var botaoAtual = $('lista-notas').querySelector('[aria-current="true"] b');
+    if (botaoAtual) botaoAtual.textContent = (nota.fixada ? '★ ' : '') + (nota.titulo || nota.texto.split('\n')[0].slice(0, 50) || 'Sem título');
+  }
+
+  $('nova-nota').addEventListener('click', function () {
+    if (estado.notas.length >= 300) {
+      avisar('Limite de 300 anotações.');
+      return;
+    }
+    var nota = { id: N.gerarId('n'), titulo: '', texto: '', fixada: false, atualizadaEm: agora().getTime() };
+    estado.notas.push(nota);
+    notaAtual = nota.id;
+    $('filtro-notas').value = '';
+    renderNotas();
+    focar($('nota-titulo'));
+  });
+  $('nota-titulo').addEventListener('input', salvarNota);
+  $('nota-texto').addEventListener('input', salvarNota);
+  $('filtro-notas').addEventListener('input', renderNotas);
+  $('nota-fixar').addEventListener('click', function () {
+    var nota = notaPorId(notaAtual);
+    if (!nota) return;
+    nota.fixada = !nota.fixada;
+    persistir();
+    renderNotas();
+  });
+  $('nota-excluir').addEventListener('click', function () {
+    var i = indicePorId(estado.notas, notaAtual);
+    if (i < 0) return;
+    var removida = estado.notas.splice(i, 1)[0];
+    notaAtual = null;
+    persistir();
+    renderNotas();
+    focar($('nova-nota'));
+    avisar('Anotação excluída.', {
+      acao: {
+        rotulo: 'Desfazer',
+        executar: function () {
+          estado.notas.splice(Math.min(i, estado.notas.length), 0, removida);
+          notaAtual = removida.id;
+          persistir();
+          renderNotas();
+        }
+      }
+    });
+  });
+  $('barra-notas').addEventListener('click', function () {
+    if ($('painel-notas').hidden) abrirNotas();
+    else fecharNotas();
+  });
+  $('fechar-notas').addEventListener('click', fecharNotas);
+  $('painel-notas').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') fecharNotas();
+  });
+
+  /* ================================================================== */
+  /* Busca rápida (Ctrl+K)                                               */
+  /* ================================================================== */
+
+  var NOMES_RESULTADO = { tarefa: 'Tarefa', nota: 'Anotação', diario: 'Diário', data: 'Data importante', habito: 'Hábito', meta: 'Meta' };
+
+  function abrirBusca() {
+    if (modoCofre && !sessao) return;
+    fecharMenu();
+    $('campo-busca').value = '';
+    renderBusca();
+    abrirDialogo($('dialogo-busca'), document.activeElement);
+    focar($('campo-busca'));
+  }
+
+  function irParaResultado(r) {
+    fecharDialogo($('dialogo-busca'));
+    if (r.tipo === 'nota') {
+      notaAtual = r.id;
+      abrirNotas();
+      return;
+    }
+    if (r.tipo === 'diario' || r.tipo === 'data') {
+      var dia = r.tipo === 'data' ? N.proximaOcorrencia(notaPorIdDeData(r.id), hoje) || r.dia : r.dia;
+      diaSelecionado = dia;
+      mesFinal = mesDe(dia) < primeiroMesFinal() ? primeiroMesFinal() : mesDe(dia);
+      renderHistorico();
+      $('historico').scrollIntoView({ block: 'start', behavior: prefereMenosMovimento ? 'auto' : 'smooth' });
+      focar('.dia' + seletorAtributo('data-dia', dia));
+      return;
+    }
+    var secao = { tarefa: 'tarefas', habito: 'habitos', meta: 'metas' }[r.tipo];
+    var alvo = r.tipo === 'tarefa' ? document.querySelector(seletorTarefa(r.id)) : null;
+    $(secao).scrollIntoView({ block: 'start', behavior: prefereMenosMovimento ? 'auto' : 'smooth' });
+    focar(alvo ? alvo.querySelector('.caixa, .botao-acoes') : $(secao));
+  }
+
+  function notaPorIdDeData(id) {
+    var i = indicePorId(estado.datas, id);
+    return i < 0 ? null : estado.datas[i];
+  }
+
+  function renderBusca() {
+    var termo = $('campo-busca').value;
+    var ul = $('resultados-busca');
+    limpar(ul);
+    var resultados = N.buscar(estado, termo, 30);
+    $('busca-resumo').textContent = termo.trim().length < 2
+      ? 'Digite pelo menos 2 letras.'
+      : resultados.length ? plural(resultados.length, 'resultado', 'resultados') + '.' : 'Nada encontrado.';
+    resultados.forEach(function (r) {
+      var b = el('button', { type: 'button', classe: 'resultado' }, [
+        el('small', { texto: NOMES_RESULTADO[r.tipo] }),
+        el('b', { texto: r.titulo }),
+        r.detalhe ? el('small', { texto: r.detalhe }) : null
+      ]);
+      b.addEventListener('click', function () { irParaResultado(r); });
+      ul.appendChild(el('li', null, [b]));
+    });
+  }
+
+  $('campo-busca').addEventListener('input', renderBusca);
+  $('barra-busca').addEventListener('click', abrirBusca);
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      abrirBusca();
+    }
+  });
+
+  /* ================================================================== */
+  /* Barra lateral                                                       */
+  /* ================================================================== */
+
+  function fecharMenu() {
+    var nav = $('barra-lateral');
+    if (!nav.classList.contains('aberta')) return;
+    nav.classList.remove('aberta');
+    $('abrir-menu').setAttribute('aria-expanded', 'false');
+  }
+
+  $('abrir-menu').addEventListener('click', function () {
+    var nav = $('barra-lateral');
+    var abrir = !nav.classList.contains('aberta');
+    nav.classList.toggle('aberta', abrir);
+    $('abrir-menu').setAttribute('aria-expanded', String(abrir));
+    if (abrir) focar(nav.querySelector('.barra-item'));
+  });
+  $('barra-lateral').addEventListener('click', function (e) {
+    var link = e.target.closest ? e.target.closest('a.barra-item') : null;
+    if (!link) return;
+    fecharMenu();
+    var alvo = document.getElementById(link.getAttribute('href').slice(1));
+    if (!alvo) return;
+    if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+    setTimeout(function () { focar(alvo); }, 0);
+  });
+  $('barra-lateral').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('barra-lateral').classList.contains('aberta')) {
+      fecharMenu();
+      focar($('abrir-menu'));
+    }
+  });
+
+  // Marca na barra a seção que está na tela.
+  if ('IntersectionObserver' in window) {
+    var itensDaBarra = document.querySelectorAll('a.barra-item');
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (!entrada.isIntersecting) return;
+        for (var i = 0; i < itensDaBarra.length; i++) {
+          var atual = itensDaBarra[i].getAttribute('href') === '#' + entrada.target.id;
+          if (atual) itensDaBarra[i].setAttribute('aria-current', 'true');
+          else itensDaBarra[i].removeAttribute('aria-current');
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    for (var ib = 0; ib < itensDaBarra.length; ib++) {
+      var secaoObservada = document.getElementById(itensDaBarra[ib].getAttribute('href').slice(1));
+      if (secaoObservada) observador.observe(secaoObservada);
+    }
+  }
+
+  /* ================================================================== */
+  /* Segurança: entrada, trava automática e troca de PIN                 */
+  /* ================================================================== */
+
+  function renderSeguranca() {
+    $('config-seguranca').hidden = !modoCofre;
+    $('barra-bloquear-item').hidden = !modoCofre;
+    $('backup-explicacao').textContent = modoCofre
+      ? 'Para levar do PC para o celular, exporte aqui e importe lá. O arquivo sai protegido com o seu usuário e PIN.'
+      : 'Seus dados ficam só neste navegador. Para levar do PC para o celular, exporte aqui e importe lá.';
+    $('config-bloqueio').value = String(estado.config.bloqueioMin);
+    var agua = $('config-agua');
+    if (!agua.options.length) {
+      for (var n = 4; n <= 15; n++) agua.appendChild(el('option', { value: String(n), texto: n + ' copos' }));
+    }
+    agua.value = String(estado.agua.meta);
+  }
+
+  $('config-agua').addEventListener('change', function (e) {
+    estado.agua.meta = Math.max(1, Math.min(20, Number(e.target.value) || 8));
+    persistir();
+    renderAgua();
+  });
+  $('config-bloqueio').addEventListener('change', function (e) {
+    estado.config.bloqueioMin = Number(e.target.value) || 10;
+    persistir();
+  });
+
+  function trancar() {
+    if (!modoCofre || !sessao) return;
+    var recarregar = function () { window.location.reload(); };
+    salvarAgora().then(recarregar, recarregar);
+  }
+
+  $('botao-bloquear').addEventListener('click', trancar);
+  $('barra-bloquear').addEventListener('click', trancar);
+
+  var ultimaAtividade = Date.now();
+  function iniciarVigiaDeBloqueio() {
+    if (!modoCofre) return;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input'].forEach(function (evento) {
+      document.addEventListener(evento, function () { ultimaAtividade = Date.now(); }, { passive: true, capture: true });
+    });
+    setInterval(function () {
+      // Não tranca no meio de um treino com o cronômetro rodando.
+      if (!crono.rodando && Date.now() - ultimaAtividade > estado.config.bloqueioMin * 60000) trancar();
+    }, 15000);
+  }
+
+  $('form-trocar-pin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var erro = $('trocar-pin-erro');
+    var atual = $('pin-atual').value;
+    var novo = $('pin-novo').value;
+    if (!sessao || atual !== sessao.pin) { erro.textContent = 'O PIN atual não confere.'; return; }
+    if (!C.pinValido(novo)) { erro.textContent = 'O PIN novo precisa ter de 4 a 6 números.'; return; }
+    if (novo !== $('pin-novo-repetir').value) { erro.textContent = 'Os dois PINs novos não são iguais.'; return; }
+    erro.textContent = 'Trocando…';
+    var copia = JSON.parse(JSON.stringify(estado));
+    filaDeGravacao = filaDeGravacao.then(function () {
+      return C.criar(sessao.usuario, novo, copia);
+    }).then(function (r) {
+      armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(r.registro));
+      sessao = r.sessao;
+      ['pin-atual', 'pin-novo', 'pin-novo-repetir'].forEach(function (id) { $(id).value = ''; });
+      erro.textContent = '';
+      avisar('PIN trocado. Use o PIN novo na próxima entrada.');
+    }).catch(function () {
+      erro.textContent = 'Não foi possível trocar o PIN agora.';
+    });
+  });
+
+  function lerRegistroDoCofre() {
+    var bruto = null;
+    try { bruto = armazenamento.getItem(C.CHAVE_COFRE); } catch (e) { return null; }
+    if (!bruto) return null;
+    try {
+      var r = JSON.parse(bruto);
+      if (C.registroValido(r)) return r;
+    } catch (e) { /* danificado */ }
+    A.guardarCopia(armazenamento, C.CHAVE_COFRE + '.danificado', bruto);
+    return null;
+  }
+
+  function lerTentativas() {
+    try {
+      var t = JSON.parse(armazenamento.getItem(C.CHAVE_TENTATIVAS) || 'null');
+      return t && typeof t.falhas === 'number' ? t : { falhas: 0, ate: 0 };
+    } catch (e) {
+      return { falhas: 0, ate: 0 };
+    }
+  }
+
+  function gravarTentativas(t) {
+    try { armazenamento.setItem(C.CHAVE_TENTATIVAS, JSON.stringify(t)); } catch (e) { /* segue */ }
+  }
+
+  function mostrarEntrada() {
+    document.body.classList.add('trancado');
+    $('tela-entrada').hidden = false;
+    var registro = lerRegistroDoCofre();
+    var criando = !registro;
+    var legado = criando ? A.carregar(armazenamento, A.CHAVE) : null;
+    var textoBotao = criando ? 'Criar acesso' : 'Entrar';
+    $('grupo-pin-repetir').hidden = !criando;
+    $('entrada-ajuda').hidden = criando;
+    $('entrada-botao').textContent = textoBotao;
+    $('entrada-pin').setAttribute('autocomplete', criando ? 'new-password' : 'current-password');
+    $('entrada-explicacao').textContent = criando
+      ? 'Primeira vez aqui: escolha um nome de usuário e um PIN de 4 a 6 números. Seus dados ficam criptografados neste navegador e só abrem com eles. Guarde bem: não dá para recuperar o PIN.' +
+        (legado && legado.situacao === 'ok' ? ' O que você já tinha anotado neste navegador vem junto.' : '')
+      : 'Digite seu nome de usuário e o PIN para abrir o painel.';
+    focar($('entrada-usuario'));
+
+    function ocupado(sim, texto) {
+      $('entrada-botao').disabled = sim;
+      $('entrada-botao').textContent = sim ? texto : textoBotao;
+    }
+    function falhar(msg) {
+      $('entrada-erro').textContent = msg;
+      $('entrada-pin').value = '';
+      ocupado(false);
+      focar($('entrada-pin'));
+    }
+
+    $('form-entrada').onsubmit = function (e) {
+      e.preventDefault();
+      var usuario = $('entrada-usuario').value;
+      var pin = $('entrada-pin').value;
+      $('entrada-erro').textContent = '';
+      if (!C.usuarioValido(usuario)) { falhar('O nome de usuário precisa ter de 2 a 40 caracteres.'); focar($('entrada-usuario')); return; }
+      if (!C.pinValido(pin)) { falhar('O PIN precisa ter de 4 a 6 números.'); return; }
+      if (criando) {
+        if (pin !== $('entrada-pin-repetir').value) { falhar('Os dois PINs não são iguais.'); $('entrada-pin-repetir').value = ''; return; }
+        var inicial = legado && legado.situacao === 'ok' ? legado.estado : A.estadoPadrao();
+        ocupado(true, 'Criando…');
+        C.criar(usuario, pin, inicial).then(function (r) {
+          armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(r.registro));
+          A.apagarTudo(armazenamento, A.CHAVE); // não deixa cópia em texto claro
+          sessao = r.sessao;
+          estado = inicial;
+          $('entrada-pin').value = '';
+          $('entrada-pin-repetir').value = '';
+          iniciarPainel();
+          avisar('Acesso criado. Seus dados agora ficam criptografados neste navegador.');
+        }).catch(function (erro) { falhar(erro.message || 'Não foi possível criar o acesso.'); });
+        return;
+      }
+      var t = lerTentativas();
+      var falta = t.ate - Date.now();
+      if (falta > 0) { falhar('Muitas tentativas erradas. Espere ' + Math.ceil(falta / 1000) + ' s para tentar de novo.'); return; }
+      ocupado(true, 'Abrindo…');
+      C.abrir(registro, usuario, pin).then(function (r) {
+        gravarTentativas({ falhas: 0, ate: 0 });
+        sessao = r.sessao;
+        estado = A.prepararEstado(r.estado);
+        $('entrada-pin').value = '';
+        iniciarPainel();
+        salvarAgora(); // regrava já no esquema novo, se houve migração
+      }).catch(function (erro) {
+        if (erro.codigo !== 'credenciais') { falhar(erro.message || 'Não foi possível abrir os dados.'); return; }
+        var falhas = t.falhas + 1;
+        var espera = C.esperaAposFalhas(falhas);
+        gravarTentativas({ falhas: falhas, ate: espera ? Date.now() + espera : 0 });
+        falhar('Usuário ou PIN incorretos.' + (espera ? ' Por segurança, espere ' + Math.round(espera / 1000) + ' s para tentar de novo.' : ''));
+      });
+    };
+  }
+
+  $('entrada-apagar').addEventListener('click', function (e) {
+    $('apagar-passo-1').hidden = false;
+    $('apagar-passo-2').hidden = true;
+    $('apagar-confirmacao').value = '';
+    $('apagar-confirmar').disabled = true;
+    abrirDialogo($('dialogo-apagar'), e.currentTarget);
+  });
+
+  var painelIniciado = false;
+  function iniciarPainel() {
+    document.body.classList.remove('trancado');
+    $('tela-entrada').hidden = true;
+    hoje = N.chaveDoDia(agora());
+    aplicarTema();
+    podarDados();
+    aplicarVirada();
+    renderTudo();
+    if (painelIniciado) return;
+    painelIniciado = true;
+    if (PDV.globo) PDV.globo.iniciar($('globo'));
+    iniciarVigiaDeBloqueio();
+  }
+
+  if (modoCofre) mostrarEntrada();
+  else iniciarPainel();
 })();

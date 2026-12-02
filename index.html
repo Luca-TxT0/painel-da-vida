@@ -7,21 +7,12 @@
   <meta name="description" content="Painel pessoal do dia: foco, tarefas, hábitos, treino em casa, uma ideia para ser melhor e notícias verdadeiras.">
   <meta name="theme-color" content="#FBF4EC">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%23111111'/%3E%3Cpath fill='%23FFD84D' d='M7 2h2v3H7z M6 5h4v2H6z M2 7h12v2H2z M4 9h8v2H4z M4 11h3v2H4z M9 11h3v2H9z M3 13h2v1H3z M11 13h2v1h-2z'/%3E%3C/svg%3E">
-  <script>
-    // Aplica o tema salvo antes de desenhar a página, para não piscar.
-    (function () {
-      try {
-        var chave = /[?&]simular=/.test(location.search) ? 'painel.v1.simulacao' : 'painel.v1';
-        var dados = JSON.parse(localStorage.getItem(chave) || 'null');
-        if (dados && dados.config && dados.config.tema === 'escuro') {
-          document.documentElement.setAttribute('data-tema', 'escuro');
-        }
-      } catch (e) { /* sem localStorage: fica no tema claro */ }
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <!-- Segurança: só carrega arquivos do próprio site; vídeos só do YouTube sem cookies. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <script src="js/tema.js"></script>
+  <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -64,10 +55,81 @@
     <symbol id="i-aviso" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7 1h2v2H7z M6 3h4v2H6z M5 5h6v2H5z M4 7h8v2H4z M3 9h10v2H3z M2 11h12v3H2z M7 5h2v4H7z M7 10h2v2H7z"/></symbol>
     <symbol id="i-link" viewBox="0 0 16 16"><path d="M9 1h6v2H9z M13 3h2v4h-2z M11 5h2v2h-2z M9 7h2v2H9z M7 9h2v2H7z M1 3h6v2H3v8h8V9h2v6H1z"/></symbol>
     <symbol id="i-salvar" viewBox="0 0 16 16"><path d="M3 1h10v11H3z M3 12h3v1H3z M10 12h3v1h-3z M3 13h2v1H3z M11 13h2v1h-2z M3 14h1v1H3z M12 14h1v1h-1z"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 1h6v1H5z M4 2h1v4H4z M11 2h1v4h-1z M2 6h12v9H2z M7 9h2v3H7z"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 16 16"><path d="M4 1h5v1H4z M2 2h2v1H2z M9 2h2v1H9z M1 3h1v5H1z M11 3h1v5h-1z M2 8h2v1H2z M9 8h2v1H9z M4 9h5v1H4z M10 9h2v2h-2z M12 11h2v2h-2z M13 13h2v2h-2z"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 16 16"><path d="M2 1h9v1H2z M2 2h1v13H2z M2 14h12v1H2z M13 5h1v9h-1z M11 1h1v1h-1z M12 2h1v1h-1z M13 3h1v2h-1z M5 5h6v1H5z M5 8h6v1H5z M5 11h4v1H5z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M1 3h14v2H1z M1 7h14v2H1z M1 11h14v2H1z"/></symbol>
+    <symbol id="i-copo" viewBox="0 0 16 16"><path d="M2 2h12v2H2z M3 4h1v8H3z M12 4h1v8h-1z M4 12h1v2H4z M11 12h1v2h-1z M5 14h6v1H5z M4 7h8v5H4z"/></symbol>
+    <symbol id="i-esq" viewBox="0 0 16 16"><path d="M9 3h2v2H9z M7 5h2v2H7z M5 7h2v2H5z M7 9h2v2H7z M9 11h2v2H9z"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 16 16"><path d="M5 3h2v2H5z M7 5h2v2H7z M9 7h2v2H9z M7 9h2v2H7z M5 11h2v2H5z"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 16 16"><path d="M7 1h2v1H7z M5 2h6v1H5z M3 3h10v2H3z M1 5h14v1H1z M3 6h1v9H3z M12 6h1v9h-1z M3 14h10v1H3z M7 10h2v4H7z"/></symbol>
+    <symbol id="i-humor1" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M6 9h4v1H6z M5 10h1v1H5z M10 10h1v1h-1z M4 11h1v1H4z M11 11h1v1h-1z"/></symbol>
+    <symbol id="i-humor2" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M6 10h4v1H6z M5 11h1v1H5z M10 11h1v1h-1z"/></symbol>
+    <symbol id="i-humor3" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M5 10h6v1H5z"/></symbol>
+    <symbol id="i-humor4" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M5 9h1v1H5z M10 9h1v1h-1z M6 10h4v1H6z"/></symbol>
+    <symbol id="i-humor5" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M4 8h1v1H4z M11 8h1v1h-1z M5 9h6v1H5z M6 10h4v1H6z"/></symbol>
   </svg>
 
+  <!-- Tela de entrada: nome de usuário + PIN (os dados ficam criptografados no navegador) -->
+  <div id="tela-entrada" class="tela-entrada" hidden>
+    <section class="cartao entrada-cartao" data-cor="lilas" aria-labelledby="titulo-entrada">
+      <div class="cartao-cabeca">
+        <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-cadeado"></use></svg></span>
+        <h1 id="titulo-entrada" class="entrada-titulo">Painel da Vida</h1>
+      </div>
+      <p class="dica" id="entrada-explicacao"></p>
+      <form id="form-entrada" class="entrada-form" novalidate>
+        <div class="campo-grupo">
+          <label class="rotulo-campo" for="entrada-usuario">Nome de usuário</label>
+          <input id="entrada-usuario" class="campo" type="text" autocomplete="username" maxlength="40" spellcheck="false" autocapitalize="off" required>
+        </div>
+        <div class="campo-grupo">
+          <label class="rotulo-campo" for="entrada-pin">PIN (4 a 6 números)</label>
+          <input id="entrada-pin" class="campo campo-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" required>
+        </div>
+        <div class="campo-grupo" id="grupo-pin-repetir" hidden>
+          <label class="rotulo-campo" for="entrada-pin-repetir">Repita o PIN</label>
+          <input id="entrada-pin-repetir" class="campo campo-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password">
+        </div>
+        <p class="entrada-erro" id="entrada-erro" role="alert"></p>
+        <button id="entrada-botao" class="botao botao-primario botao-largo" type="submit">Entrar</button>
+      </form>
+      <details class="entrada-ajuda" id="entrada-ajuda" hidden>
+        <summary>Esqueci meu PIN</summary>
+        <p class="dica">Por segurança, ninguém consegue recuperar o PIN: os dados só abrem com ele. Se você tem um backup, pode apagar tudo, criar um acesso novo e importar o backup.</p>
+        <button id="entrada-apagar" class="botao botao-perigo" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lixeira"></use></svg><span>Apagar tudo e começar de novo</span></button>
+      </details>
+    </section>
+  </div>
+
+  <!-- Barra lateral para ir direto a cada parte -->
+  <button id="abrir-menu" class="botao botao-icone botao-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" title="Menu">
+    <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg><span class="sr">Menu das seções</span>
+  </button>
+  <nav id="barra-lateral" class="barra-lateral" aria-label="Seções do painel">
+    <ul class="barra-lista">
+      <li><a href="#topo" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-casa"></use></svg><span>Início</span></a></li>
+      <li><a href="#foco" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-alvo"></use></svg><span>Foco</span></a></li>
+      <li><a href="#tarefas" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lista"></use></svg><span>Tarefas</span></a></li>
+      <li><a href="#habitos" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-chama"></use></svg><span>Hábitos e água</span></a></li>
+      <li><a href="#treino" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-haltere"></use></svg><span>Treino</span></a></li>
+      <li><a href="#ideia" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lampada"></use></svg><span>Ideia do dia</span></a></li>
+      <li><a href="#noticias" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-jornal"></use></svg><span>Notícias</span></a></li>
+      <li><a href="#historia" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-ampulheta"></use></svg><span>Na história</span></a></li>
+      <li><a href="#diario" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-livro"></use></svg><span>Diário</span></a></li>
+      <li><a href="#historico" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-calendario"></use></svg><span>Calendário</span></a></li>
+      <li><a href="#metas" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-bandeira"></use></svg><span>Metas</span></a></li>
+      <li id="barra-revisao" hidden><a href="#revisao" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-grafico"></use></svg><span>Revisão</span></a></li>
+      <li><a href="#configuracoes" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg><span>Configurações</span></a></li>
+      <li class="barra-separador" aria-hidden="true"></li>
+      <li><button id="barra-notas" class="barra-item" type="button" aria-expanded="false" aria-controls="painel-notas"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-nota"></use></svg><span>Anotações</span></button></li>
+      <li><button id="barra-busca" class="barra-item" type="button" aria-keyshortcuts="Control+K"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-busca"></use></svg><span>Buscar (Ctrl+K)</span></button></li>
+      <li id="barra-bloquear-item"><button id="barra-bloquear" class="barra-item" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Bloquear</span></button></li>
+    </ul>
+  </nav>
+
   <div class="pagina">
-    <header class="topo">
+    <header class="topo" id="topo" tabindex="-1">
       <div class="topo-texto">
         <p class="topo-rotulo">
           <svg class="decoracao" viewBox="0 0 40 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
@@ -97,6 +159,10 @@
       <p class="faixa-aviso">O Painel da Vida precisa do JavaScript ligado para funcionar.</p>
     </noscript>
     <div id="faixa-aviso" class="faixa-aviso" role="status" hidden></div>
+    <section id="aviso-datas" class="faixa-datas" aria-label="Datas importantes chegando" hidden>
+      <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-estrela"></use></svg>
+      <ul id="lista-aviso-datas" class="lista-aviso-datas"></ul>
+    </section>
 
     <main id="conteudo" class="grade" tabindex="-1">
 
@@ -186,6 +252,18 @@
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-chama"></use></svg></span>
           <h2 id="titulo-habitos">Hábitos</h2>
           <span class="cabeca-extra etiqueta-mono" id="habitos-resumo"></span>
+        </div>
+        <div class="agua" role="group" aria-labelledby="agua-titulo">
+          <div class="agua-topo">
+            <p class="rotulo-campo" id="agua-titulo"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-copo"></use></svg> Água hoje</p>
+            <p class="etiqueta-mono" id="agua-resumo"></p>
+          </div>
+          <div class="agua-linha">
+            <button id="agua-menos" class="botao botao-icone" type="button" aria-label="Tirar um copo de água"><span aria-hidden="true">−</span></button>
+            <div class="agua-copos" id="agua-copos" aria-hidden="true"></div>
+            <button id="agua-mais" class="botao botao-icone botao-primario" type="button" aria-label="Adicionar um copo de água"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
+          </div>
+          <p class="sr" id="agua-anuncio" aria-live="polite"></p>
         </div>
         <ul class="lista-habitos" id="lista-habitos"></ul>
         <form id="form-habito" class="linha-form">
@@ -301,6 +379,16 @@
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-livro"></use></svg></span>
           <h2 id="titulo-diario">Diário rápido</h2>
         </div>
+        <fieldset class="campo-grupo humor">
+          <legend class="rotulo-campo">Como você está hoje?</legend>
+          <div class="humor-opcoes">
+            <label class="humor-opcao"><input type="radio" name="humor" value="1"><span title="Muito mal"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-humor1"></use></svg><span class="sr">Muito mal</span></span></label>
+            <label class="humor-opcao"><input type="radio" name="humor" value="2"><span title="Mal"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-humor2"></use></svg><span class="sr">Mal</span></span></label>
+            <label class="humor-opcao"><input type="radio" name="humor" value="3"><span title="Mais ou menos"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-humor3"></use></svg><span class="sr">Mais ou menos</span></span></label>
+            <label class="humor-opcao"><input type="radio" name="humor" value="4"><span title="Bem"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-humor4"></use></svg><span class="sr">Bem</span></span></label>
+            <label class="humor-opcao"><input type="radio" name="humor" value="5"><span title="Muito bem"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-humor5"></use></svg><span class="sr">Muito bem</span></span></label>
+          </div>
+        </fieldset>
         <div class="campo-grupo">
           <label class="rotulo-campo" for="diario-aprendi">O que aprendi hoje</label>
           <textarea id="diario-aprendi" class="campo" rows="3" maxlength="5000" placeholder="Uma coisa nova, mesmo que pequena."></textarea>
@@ -317,13 +405,23 @@
         <p class="rotulo-secao" aria-hidden="true">09 / histórico</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-calendario"></use></svg></span>
-          <h2 id="titulo-historico">Histórico</h2>
+          <h2 id="titulo-historico">Calendário e histórico</h2>
         </div>
-        <p class="descricao" id="historico-descricao">Últimos 4 meses. Cada quadradinho é um dia: quanto mais cor, mais tarefas, treinos e ideias você concluiu. Toque num dia para ver o que fez.</p>
+        <p class="descricao" id="historico-descricao">Cada quadradinho é um dia: quanto mais cor, mais tarefas, treinos e ideias você concluiu. A estrelinha marca datas importantes. Toque num dia para ver o que fez ou anotar um aniversário.</p>
+        <div class="calendario-nav" role="group" aria-label="Escolher meses do calendário">
+          <button id="cal-anterior" class="botao botao-icone" type="button" aria-label="Mês anterior"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-esq"></use></svg></button>
+          <label class="sr" for="cal-mes">Mês</label>
+          <select id="cal-mes" class="campo campo-compacto"></select>
+          <label class="sr" for="cal-ano">Ano</label>
+          <select id="cal-ano" class="campo campo-compacto"></select>
+          <button id="cal-proximo" class="botao botao-icone" type="button" aria-label="Próximo mês"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-dir"></use></svg></button>
+          <button id="cal-hoje" class="botao botao-pequeno" type="button">Hoje</button>
+          <p class="etiqueta-mono cal-periodo" id="cal-periodo" aria-live="polite"></p>
+        </div>
         <div class="historico-corpo">
           <div class="calendario-caixa">
             <table class="calendario" aria-describedby="historico-descricao">
-              <caption class="sr">Calendário dos últimos 4 meses. Use as setas para mudar de dia.</caption>
+              <caption class="sr">Calendário de 4 meses. Use as setas para mudar de dia.</caption>
               <thead>
                 <tr>
                   <th scope="col"><abbr title="domingo">D</abbr></th>
@@ -343,6 +441,7 @@
           </div>
           <div class="historico-lado">
             <div class="detalhe-dia" id="detalhe-dia"></div>
+            <div class="proximas-datas" id="proximas-datas"></div>
             <div class="historico-resumo" id="historico-resumo"></div>
           </div>
         </div>
@@ -408,10 +507,53 @@
             <span class="rotulo-campo" aria-hidden="true">Som</span>
             <label class="linha-check"><span class="alvo-caixa"><input id="config-som" class="caixa" type="checkbox"></span><span>Bipe nas trocas do cronômetro</span></label>
           </div>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="config-agua">Copos de água por dia</label>
+            <select id="config-agua" class="campo"></select>
+          </div>
+        </div>
+        <div class="config-secao" id="config-seguranca">
+          <h3>Segurança</h3>
+          <p class="dica" id="seguranca-explicacao">Seus dados ficam criptografados neste navegador e só abrem com o seu nome de usuário e PIN. Ninguém na internet tem acesso a eles.</p>
+          <div class="config-grade">
+            <div class="campo-grupo">
+              <label class="rotulo-campo" for="config-bloqueio">Trancar sozinho depois de</label>
+              <select id="config-bloqueio" class="campo">
+                <option value="1">1 minuto parado</option>
+                <option value="5">5 minutos parado</option>
+                <option value="10">10 minutos parado</option>
+                <option value="30">30 minutos parado</option>
+                <option value="60">1 hora parado</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <span class="rotulo-campo" aria-hidden="true">Agora</span>
+              <button id="botao-bloquear" class="botao" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Trancar o painel</span></button>
+            </div>
+          </div>
+          <form id="form-trocar-pin" class="trocar-pin" novalidate>
+            <p class="rotulo-campo">Trocar o PIN</p>
+            <div class="config-grade">
+              <div class="campo-grupo">
+                <label class="rotulo-campo" for="pin-atual">PIN atual</label>
+                <input id="pin-atual" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+              </div>
+              <div class="campo-grupo">
+                <label class="rotulo-campo" for="pin-novo">PIN novo (4 a 6 números)</label>
+                <input id="pin-novo" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+              </div>
+              <div class="campo-grupo">
+                <label class="rotulo-campo" for="pin-novo-repetir">Repita o PIN novo</label>
+                <input id="pin-novo-repetir" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+              </div>
+            </div>
+            <p class="entrada-erro" id="trocar-pin-erro" role="alert"></p>
+            <button class="botao" type="submit"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Trocar PIN</span></button>
+          </form>
         </div>
         <div class="config-secao">
           <h3>Backup</h3>
-          <p class="dica">Seus dados ficam só neste navegador. Para levar do PC para o celular, exporte aqui e importe lá.</p>
+          <p class="dica" id="backup-explicacao">Para levar do PC para o celular, exporte aqui e importe lá. O arquivo sai protegido com o seu usuário e PIN.</p>
           <div class="linha-botoes">
             <button id="botao-exportar" class="botao" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-baixar"></use></svg><span>Exportar backup</span></button>
             <button id="botao-importar" class="botao" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-subir"></use></svg><span>Importar backup</span></button>
@@ -475,9 +617,46 @@
     </div>
   </dialog>
 
+  <!-- Barra de anotações (abre do lado direito) -->
+  <aside id="painel-notas" class="gaveta" aria-labelledby="titulo-notas" hidden>
+    <div class="gaveta-cabeca">
+      <h2 id="titulo-notas"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-nota"></use></svg> Anotações</h2>
+      <button id="fechar-notas" class="botao botao-icone" type="button" aria-label="Fechar anotações"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-fechar"></use></svg></button>
+    </div>
+    <div class="gaveta-ferramentas">
+      <label class="sr" for="filtro-notas">Procurar nas anotações</label>
+      <input id="filtro-notas" class="campo" type="search" placeholder="Procurar" autocomplete="off">
+      <button id="nova-nota" class="botao botao-primario" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg><span>Nova</span></button>
+    </div>
+    <ul id="lista-notas" class="lista-notas"></ul>
+    <div id="editor-nota" class="editor-nota" hidden>
+      <label class="rotulo-campo" for="nota-titulo">Título</label>
+      <input id="nota-titulo" class="campo" type="text" maxlength="80" autocomplete="off">
+      <label class="rotulo-campo" for="nota-texto">Anotação</label>
+      <textarea id="nota-texto" class="campo nota-texto" maxlength="10000"></textarea>
+      <div class="linha-botoes">
+        <button id="nota-fixar" class="botao botao-pequeno" type="button" aria-pressed="false"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-estrela"></use></svg><span>Fixar no topo</span></button>
+        <button id="nota-excluir" class="botao botao-pequeno botao-perigo" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lixeira"></use></svg><span>Excluir</span></button>
+      </div>
+      <p class="etiqueta-mono" id="nota-status">Salva sozinha enquanto você escreve.</p>
+    </div>
+  </aside>
+
+  <dialog id="dialogo-busca" class="dialogo dialogo-largo" aria-labelledby="titulo-busca">
+    <div class="dialogo-cabeca">
+      <h2 id="titulo-busca">Buscar no painel</h2>
+      <button class="botao botao-icone" type="button" data-fechar aria-label="Fechar busca"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-fechar"></use></svg></button>
+    </div>
+    <label class="sr" for="campo-busca">O que você procura?</label>
+    <input id="campo-busca" class="campo" type="search" placeholder="Tarefas, anotações, diário, datas, hábitos, metas…" autocomplete="off">
+    <p class="dica" id="busca-resumo" aria-live="polite"></p>
+    <ul id="resultados-busca" class="resultados-busca"></ul>
+  </dialog>
+
   <script src="data/dia.js"></script>
   <script src="js/nucleo.js"></script>
   <script src="js/armazenamento.js"></script>
+  <script src="js/cofre.js"></script>
   <script src="js/exercicios.js"></script>
   <script src="js/ideias.js"></script>
   <script src="js/globo.js"></script>
