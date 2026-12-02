@@ -7,6 +7,40 @@ metas de longo prazo e revisão da semana aos domingos.
 
 Feito em HTML, CSS e JavaScript puro: sem framework, sem dependências e sem etapa de build.
 
+## Entrada com usuário e PIN (segurança)
+
+Na primeira vez, o painel pede um **nome de usuário** e um **PIN de 4 a 6 números**. Depois disso:
+
+- os dados pessoais ficam **criptografados** no navegador (AES-GCM de 256 bits, chave derivada
+  do usuário + PIN com PBKDF2-SHA-256 e 600 mil iterações). O usuário e o PIN não são gravados;
+- usuário ou PIN errado não abre nada; depois de 5 erros seguidos há uma espera que cresce
+  (30 s, 1 min, 2 min... até 15 min);
+- o painel **se tranca sozinho** depois de alguns minutos parado (você escolhe em Configurações)
+  e tem o botão **Trancar** na barra lateral; dá para **trocar o PIN** em Configurações;
+- **não existe recuperação de PIN**: guarde-o bem e faça backup. O backup exportado sai
+  protegido com o mesmo usuário e PIN;
+- o site só carrega arquivos dele mesmo (política de segurança de conteúdo), não manda o
+  endereço de origem para outros sites, pede para não aparecer em buscadores e não abre dentro
+  de páginas de terceiros. As fontes vêm da própria pasta (nada é pedido ao Google).
+
+Limite honesto: um PIN curto protege bem contra quem pega o aparelho e tenta adivinhar na tela,
+mas alguém com acesso direto aos arquivos do navegador e muito poder de computação poderia
+testar todos os PINs. Por isso, não use um PIN óbvio (1234, data de nascimento) e mantenha o
+aparelho com bloqueio de tela. O código do site é público no GitHub, mas os seus dados nunca vão
+para lá.
+
+## O que tem no painel
+
+Foco do dia, tarefas (Fiz / Vou fazer hoje / Planejo), hábitos e **meta de água**, treino em casa
+com cronômetro e **foto + vídeo do YouTube** de como fazer cada um dos 57 exercícios (todos
+funcionais e possíveis em casa), ideia do dia, notícias em português, Hoje na história, diário
+com **humor do dia**, **calendário até 2035** com **datas importantes** (aniversários que se
+repetem todo ano, lembretes) e aviso no topo quando estão chegando, metas, revisão de domingo,
+**barra lateral** para ir a cada parte, **anotações** numa gaveta lateral e **busca** (Ctrl+K).
+
+No site publicado os vídeos tocam dentro do painel (pelo youtube-nocookie.com). Aberto direto do
+arquivo no PC, o YouTube não deixa incorporar o vídeo, então a foto abre o vídeo numa aba nova.
+
 ## Como abrir no PC
 
 1. Baixe ou clone esta pasta.
@@ -72,17 +106,17 @@ veículos jornalísticos e gera `data/dia.js`, que o site carrega com
 
 - Categorias: Ciência e Espaço, Tecnologia e IA, Brasil e Mundo, Curiosidades e Esportes
   (com NBA). Ciência, espaço e descobertas têm prioridade.
-- Regras: só itens das últimas 48 horas, sem duplicadas, no máximo 15, sendo 2 em inglês
-  (marcados **EN**). Cada item traz título, fonte, data, link e um resumo tirado do próprio
+- Regras: só itens das últimas 48 horas, sem duplicadas, no máximo 15, todas em português do
+  Brasil. Cada item traz título, fonte, data, link e um resumo tirado do próprio
   feed, sem HTML e cortado em cerca de 200 caracteres. Nada é reescrito ou inventado.
   Posts de oferta, cupom e apostas são descartados.
 - "Hoje na história" vem da API pública da Wikimedia (feed `onthisday`), em português; se
   não houver, em inglês.
 - Fontes usadas (todas testadas em 01/12/2026): Revista Pesquisa FAPESP, Jornal da USP,
-  Inovação Tecnológica, NASA, ScienceDaily, g1 Tecnologia, Tecnoblog, Canaltech,
+  Inovação Tecnológica, g1 Tecnologia, Tecnoblog, Canaltech,
   Olhar Digital, TecMundo, Agência Brasil, BBC News Brasil, g1 Mundo, DW Brasil, ONU News,
-  Folha, Superinteressante, Revista Galileu, Aventuras na História, ge, Gazeta Esportiva e
-  ESPN (NBA). A lista fica no começo do script.
+  Folha, Superinteressante, Revista Galileu, Aventuras na História, ge (com ge Basquete, para a
+  NBA), Agência Brasil Esportes e Gazeta Esportiva. A lista fica no começo do script.
 
 No site aparece "atualizado em [data e hora]". Se os dados tiverem mais de 36 horas, um
 aviso discreto aparece. Se não houver dados, o painel explica como gerar, sem notícias de exemplo.
@@ -140,9 +174,10 @@ ignora esses arquivos).
 node --test
 ```
 
-79 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
+99 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
 o UTC já virou o dia), virada do dia, sequência de hábitos, sorteio da ideia do dia, progressão
-do treino, migração e validação do backup, e leitura, limpeza e filtragem das notícias.
+do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, cofre
+criptografado (usuário + PIN), calendário até 2035, datas importantes, água, busca e vídeos.
 
 ## Detalhes úteis
 
