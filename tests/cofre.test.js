@@ -122,6 +122,33 @@ test('backup protegido novo: abre no mesmo cofre, com usuário + PIN ou com o c�
   assert.equal(await C.abrirBackup(velho, { usuario: 'Luca', pin: '4821' }), texto);
 });
 
+test('duas abas: a outra aba lê o registro novo com a mesma chave e não desfaz a troca de PIN', async () => {
+  const { registro, sessao } = await C.criar('Luca', '4821', { n: 1 }, RAPIDO);
+  // A aba B abre o mesmo cofre.
+  const abaB = (await C.abrir(registro, 'Luca', '4821')).sessao;
+  // A aba A troca o PIN e grava.
+  const comPinNovo = await C.definirAcesso(sessao, 'Luca', '739215', RAPIDO);
+  // A aba B recebe o registro novo, lê com a própria chave e adota as fechaduras.
+  assert.deepEqual(await C.lerComSessao(abaB, comPinNovo), { n: 1 });
+  abaB.registro = comPinNovo;
+  const gravadoPelaB = await C.regravar(abaB, { n: 2 });
+  assert.deepEqual((await C.abrir(gravadoPelaB, 'Luca', '739215')).estado, { n: 2 });
+  await assert.rejects(C.abrir(gravadoPelaB, 'Luca', '4821'), (e) => e.codigo === 'credenciais');
+  // Um cofre diferente não abre com a chave desta sessão.
+  const outro = await C.criar('Outra', '582913', {}, RAPIDO);
+  await assert.rejects(C.lerComSessao(abaB, outro.registro), (e) => e.codigo === 'outro-cofre');
+});
+
+test('conferirPin confere com o que está gravado', async () => {
+  const { registro } = await C.criar('Luca', '4821', {}, RAPIDO);
+  assert.equal(await C.conferirPin(registro, 'luca', '4821'), true);
+  assert.equal(await C.conferirPin(registro, 'luca', '4822'), false);
+  assert.equal(await C.conferirPin(registro, 'luca', 'abc'), false);
+  const antigo = Object.assign({ versao: 1 }, await C.protegerTexto('Luca', '4821', '{}', RAPIDO));
+  assert.equal(await C.conferirPin(antigo, 'Luca', '4821'), true);
+  assert.equal(await C.conferirPin(antigo, 'Luca', '0000'), false);
+});
+
 test('PINs fáceis de adivinhar são reconhecidos', () => {
   ['0000', '1111', '999999', '1234', '4567', '7890', '9876', '3210', '123456', '654321', '1212', '4545',
     '123123', '121212', '112233', '1990', '2008', '2580', '147258'].forEach((pin) => {

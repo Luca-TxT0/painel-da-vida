@@ -2904,13 +2904,19 @@
     var erro = $('trocar-pin-erro');
     var atual = $('pin-atual').value;
     var novo = $('pin-novo').value;
-    if (!sessao || atual !== sessao.pin) { erro.textContent = 'O PIN atual não confere.'; return; }
+    if (!sessao) return;
     if (!C.pinValido(novo)) { erro.textContent = 'O PIN novo precisa ter de 4 a 6 números.'; return; }
     var fraco = C.motivoPinFraco(novo);
     if (fraco) { erro.textContent = avisoPinFraco(fraco); return; }
     if (novo !== $('pin-novo-repetir').value) { erro.textContent = 'Os dois PINs novos não são iguais.'; return; }
-    erro.textContent = 'Trocando…';
+    erro.textContent = 'Conferindo…';
+    var naoConfere = {};
     filaDeGravacao = filaDeGravacao.then(function () {
+      // Confere com o que está gravado (vale mesmo se o PIN foi trocado em outra aba).
+      return C.conferirPin(sessao.registro, sessao.usuario, atual);
+    }).then(function (ok) {
+      if (!ok) throw naoConfere;
+      erro.textContent = 'Trocando…';
       // Só a "fechadura" do PIN muda: os dados e o código de recuperação continuam os mesmos.
       return C.definirAcesso(sessao, sessao.usuario, novo);
     }).then(function (registro) {
@@ -2918,26 +2924,60 @@
       ['pin-atual', 'pin-novo', 'pin-novo-repetir'].forEach(function (id) { $(id).value = ''; });
       erro.textContent = '';
       avisar('PIN trocado. Use o PIN novo na próxima entrada. O código de recuperação continua o mesmo.');
-    }).catch(function () {
-      erro.textContent = 'Não foi possível trocar o PIN agora.';
+    }).catch(function (falha) {
+      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.' : 'Não foi possível trocar o PIN agora.';
     });
   });
 
   $('form-novo-codigo').addEventListener('submit', function (e) {
     e.preventDefault();
     var erro = $('novo-codigo-erro');
-    if (!sessao || $('codigo-pin-atual').value !== sessao.pin) { erro.textContent = 'O PIN atual não confere.'; return; }
-    erro.textContent = 'Gerando…';
+    var atual = $('codigo-pin-atual').value;
+    if (!sessao) return;
+    erro.textContent = 'Conferindo…';
+    var naoConfere = {};
     filaDeGravacao = filaDeGravacao.then(function () {
+      return C.conferirPin(sessao.registro, sessao.usuario, atual);
+    }).then(function (ok) {
+      if (!ok) throw naoConfere;
+      sessao.pin = atual;
+      erro.textContent = 'Gerando…';
       return C.novoCodigoDeRecuperacao(sessao);
     }).then(function (r) {
       armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(r.registro));
       $('codigo-pin-atual').value = '';
       erro.textContent = '';
       mostrarCodigo(r.codigo, 'Este é o seu código novo. O anterior não funciona mais.', $('codigo-pin-atual'));
-    }).catch(function () {
-      erro.textContent = 'Não foi possível gerar o código agora.';
+    }).catch(function (falha) {
+      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.' : 'Não foi possível gerar o código agora.';
     });
+  });
+
+  /*
+   * Duas abas abertas: quando a outra aba grava, esta adota os dados e as "fechaduras" novas
+   * (PIN e código). Assim uma aba nunca desfaz a troca de PIN nem apaga o que a outra salvou.
+   * Se o cofre foi apagado ou trocado por outro, esta aba se tranca sem gravar nada.
+   */
+  function recarregarSemGravar() {
+    gravacaoBloqueada = true;
+    if (temporizadorSalvar) { clearTimeout(temporizadorSalvar); temporizadorSalvar = null; }
+    window.location.reload();
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (!modoCofre || !sessao) return;
+    if (e.key !== null && e.key !== C.CHAVE_COFRE) return;
+    var bruto = e.key === null ? null : e.newValue;
+    if (!bruto) { recarregarSemGravar(); return; }
+    var novo;
+    try { novo = JSON.parse(bruto); } catch (x) { return; }
+    C.lerComSessao(sessao, novo).then(function (dados) {
+      sessao.registro = novo;
+      if (temporizadorSalvar) return; // esta aba ainda vai gravar: grava por cima já com as fechaduras novas
+      if (JSON.stringify(dados) === JSON.stringify(estado)) return;
+      estado = A.prepararEstado(dados);
+      renderTudo();
+    }, recarregarSemGravar);
   });
 
   function avisoPinFraco(motivo) {

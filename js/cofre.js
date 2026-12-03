@@ -346,6 +346,32 @@
     });
   }
 
+  /**
+   * Lê um registro gravado por outra aba usando a chave da sessão atual (sem pedir PIN).
+   * Só funciona se for o mesmo cofre; senão rejeita com codigo "outro-cofre".
+   */
+  function lerComSessao(sessao, registro) {
+    if (!sessao || !sessao.chave || !registroValido(registro)) {
+      return Promise.reject(Object.assign(new Error('Outro cofre.'), { codigo: 'outro-cofre' }));
+    }
+    return decifrarTexto(sessao.chave, registro).then(function (texto) {
+      return JSON.parse(texto);
+    }, function () {
+      throw Object.assign(new Error('Outro cofre.'), { codigo: 'outro-cofre' });
+    });
+  }
+
+  /** Confere usuário + PIN contra o registro gravado (sem guardar nada). */
+  function conferirPin(registro, usuario, pin) {
+    if (!pinValido(pin) || !registroValido(registro)) return Promise.resolve(false);
+    if (registro.versao === 1) {
+      return derivarChave(usuario, pin, deBase64(registro.sal), registro.iteracoes).then(function (chave) {
+        return decifrarTexto(chave, registro).then(function () { return true; }, function () { return false; });
+      });
+    }
+    return desembrulhar(segredoDoPin(usuario, pin), registro.pin).then(function () { return true; }, function () { return false; });
+  }
+
   /** Grava o estado de novo, com a mesma chave e um IV novo. */
   function regravar(sessao, estado) {
     return cifrarTexto(sessao.chave, JSON.stringify(estado)).then(function (pacote) {
@@ -450,6 +476,8 @@
     abrirComCodigo: abrirComCodigo,
     definirAcesso: definirAcesso,
     novoCodigoDeRecuperacao: novoCodigoDeRecuperacao,
+    lerComSessao: lerComSessao,
+    conferirPin: conferirPin,
     regravar: regravar,
     protegerBackup: protegerBackup,
     abrirBackup: abrirBackup,
