@@ -998,7 +998,6 @@
           src: 'https://www.youtube-nocookie.com/embed/' + ex.video + '?autoplay=1&rel=0',
           title: 'Vídeo: como fazer ' + ex.nome,
           allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
-          allowfullscreen: true,
           referrerpolicy: 'strict-origin-when-cross-origin',
           loading: 'lazy'
         });
