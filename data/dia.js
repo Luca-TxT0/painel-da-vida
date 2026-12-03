@@ -1,10 +1,28 @@
 /* Gerado automaticamente por scripts/atualizar-dados.mjs. Não edite à mão. */
 window.DADOS_DO_DIA = {
   "versao": 1,
-  "geradoEm": 1796259441127,
-  "dia": "2026-12-02",
+  "geradoEm": 1796297531365,
+  "dia": "2026-12-03",
   "fusoHorario": "America/Cuiaba",
   "noticias": [
+    {
+      "titulo": "Antigravidade? Força da gravidade pode ser invertida no reino quântico",
+      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=forca-gravidade-invertida&id=010130261203",
+      "fonte": "Inovação Tecnológica",
+      "categoria": "ciencia",
+      "idioma": "pt",
+      "data": 1796289826000,
+      "resumo": "Será que a força da gravidade poderia ser invertida, repelindo em vez de atrair? Um brasileiro demonstrou que isso é possível no reino quântico."
+    },
+    {
+      "titulo": "Mudanças climáticas brecaram uma nova Era do Gelo",
+      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=mudancas-climaticas-brecaram-era-do-gelo&id=010125261203",
+      "fonte": "Inovação Tecnológica",
+      "categoria": "ciencia",
+      "idioma": "pt",
+      "data": 1796289815000,
+      "resumo": "O aquecimento global pôs fim a um período de glaciação que já havia começado e estava em pleno andamento."
+    },
     {
       "titulo": "L-BAIBA: a substância produzida pelo músculo que potencializa os efeitos do treino",
       "link": "https://jornal.usp.br/ciencias/l-baiba-a-substancia-produzida-pelo-musculo-que-potencializa-os-efeitos-do-treino/",
@@ -33,67 +51,40 @@ window.DADOS_DO_DIA = {
       "resumo": "Experimentos com projéteis expansivos e gelatina balística desenvolvida na USP indicam que desempenho depende de interação entre tipo de munição, comprimento do cano e resistência do material…"
     },
     {
-      "titulo": "Matéria ativa rasteja, anda e cava como criaturas vivas",
-      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=materia-ativa&id=010180261202",
-      "fonte": "Inovação Tecnológica",
-      "categoria": "ciencia",
+      "titulo": "Codiguin Free Fire dezembro de 2026: veja a lista de códigos para resgatar",
+      "link": "https://www.estadao.com.br/tecmundo/voxel/codiguin-free-fire-dezembro-de-2026-veja-a-lista-de-codigos-para-resgatar/",
+      "fonte": "TecMundo",
+      "categoria": "tecnologia",
       "idioma": "pt",
-      "data": 1796206208000,
-      "resumo": "A maioria dos materiais reage de modo característico quando algo os empurra, puxa ou dobra. Mas a matéria ativa é muito mais interessante."
+      "data": 1796296500000,
+      "resumo": "Codiguin Free Fire de dezembro já estão disponíveis."
     },
     {
-      "titulo": "Tela reflexiva apresenta imagens por meses sem gastar energia",
-      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=tela-reflexiva-sem-gastar-energia&id=010150261202",
-      "fonte": "Inovação Tecnológica",
-      "categoria": "ciencia",
-      "idioma": "pt",
-      "data": 1796204728000,
-      "resumo": "As telas do nosso dia a dia, como as do celular, notebook ou televisão, exigem um suprimento constante de eletricidade para manter as imagens."
-    },
-    {
-      "titulo": "NASA transforma 30 anos de observações de uma supernova em vídeo de 30 segundos",
-      "link": "https://olhardigital.com.br/2026/12/02/ciencia-e-espaco/nasa-transforma-30-anos-de-observacoes-de-uma-supernova-em-video-de-30-segundos/",
+      "titulo": "Jogos de hoje (03/12/26): onde assistir futebol ao vivo e horários das partidas",
+      "link": "https://olhardigital.com.br/2026/12/03/internet-e-redes-sociais/jogos-de-hoje-03-12-26-onde-assistir-futebol-ao-vivo-e-horarios-das-partidas/",
       "fonte": "Olhar Digital",
       "categoria": "tecnologia",
       "idioma": "pt",
-      "data": 1796251575000,
-      "resumo": "Animação reúne três décadas de observações da supernova de Tycho, também conhecida como SN 1572, feitas pelo telescópio de raios X Chandra, da NASA O post NASA transforma 30 anos de observações de…"
+      "data": 1796295600000,
+      "resumo": "Quer saber quem joga hoje? Confira horários e onde assistir ao vivo aos jogos de hoje (03/12/26) do futebol do Brasil e do mundo na TV e no streaming O post Jogos de hoje (03/12/26): onde assistir…"
     },
     {
-      "titulo": "2,8 bilhões de objetos: sonda aposentada revela mapa mais complexo já feito da Via Láctea",
-      "link": "https://canaltech.com.br/ciencia-e-espaco/28-bilhoes-de-objetos-sonda-aposentada-revela-mapa-mais-complexo-ja-feito-da-via-lactea/",
-      "fonte": "Canaltech",
+      "titulo": "Estrela gigante engole sua companheira em evento observado por astrônomos",
+      "link": "https://olhardigital.com.br/2026/12/03/ciencia-e-espaco/estrela-gigante-engole-sua-companheira-em-evento-observado-por-astronomos/",
+      "fonte": "Olhar Digital",
       "categoria": "tecnologia",
       "idioma": "pt",
-      "data": 1796248800000,
-      "resumo": "A Agência Espacial Europeia (ESA) divulgou a quarta leva de dados da já aposentada sonda espacial Gaia (DR4) . Com 400 terabytes de dados, o novo levantamento revela o mapa mais complexo já produzido…"
+      "data": 1796285400000,
+      "resumo": "Observações feitas por vários anos permitiram acompanhar diferentes etapas da fusão estelar, registrada na galáxia de Andrômeda em 2025 O post Estrela gigante engole sua companheira em evento…"
     },
     {
-      "titulo": "Para presentear: Galaxy Buds Core com ANC aparece baratinho na Amazon",
-      "link": "https://tecnoblog.net/achados/para-presentear-galaxy-buds-core-com-anc-aparece-baratinho-na-amazon/",
-      "fonte": "Tecnoblog",
-      "categoria": "tecnologia",
-      "idioma": "pt",
-      "data": 1796246638000,
-      "resumo": "Fones de ouvido acessíveis da Samsung com ANC e até 35 horas de bateria estão com 50% de desconto. Amazon promete entrega bem antes do Natal Para presentear: Galaxy Buds Core com ANC aparece…"
-    },
-    {
-      "titulo": "Trump concede perdão presidencial a boxeador que morreu há 45 anos",
-      "link": "https://g1.globo.com/mundo/noticia/2026/12/02/trump-concede-perdao-presidencial-a-boxeador-que-morreu-ha-45-anos-1.ghtml",
-      "fonte": "g1 Mundo",
-      "categoria": "brasil-mundo",
-      "idioma": "pt",
-      "data": 1796258838000,
-      "resumo": "O boxeador Joe Louis Carl Van Vechten/Library of Congress O presidente dos Estados Unidos, Donald Trump, concedeu nesta quarta-feira (2) um perdão presidencial póstumo ao boxeador Joe Louis…"
-    },
-    {
-      "titulo": "Spotify Wrapped: o que os campeões (e surpresas) dos rankings de streamings revelam sobre nosso gosto musical",
-      "link": "https://www.bbc.com/portuguese/articles/cmkgdk4z48pxo?at_medium=RSS&at_campaign=rss",
+      "titulo": "Por que cientistas estão mudando a forma como medimos o tempo — e querem redefinir o segundo",
+      "link": "https://www.bbc.com/portuguese/articles/cw3dg10er42lo?at_medium=RSS&at_campaign=rss",
       "fonte": "BBC News Brasil",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1796251185000,
-      "resumo": "Taylor Swift e Bad Bunny ficaram entre os artistas mais ouvidos no planeta neste ano, mas as estatísticas reveladas nos últimos dias revelam surpresas como a banda japonesa MGA, o ator…"
+      "data": 1796296000000,
+      "resumo": "Especialistas decidiram acabar com o conceito de segundos intercalares. E a chegada de novos relógios ainda mais precisos pode revolucionar diversas áreas."
     },
     {
       "titulo": "Warren Buffett deixou fortuna de R$ 877 bilhões, mas só 1% ficará com os filhos. Por quê?",
@@ -101,26 +92,44 @@ window.DADOS_DO_DIA = {
       "fonte": "BBC News Brasil",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1796237707000,
+      "data": 1796292950000,
       "resumo": "Nas últimas décadas, investidor considerado mais bem-sucedido do planeta integrou série de plataformas de doações para filantropia e causas beneficentes, como o The Giving Pledge, que ele fundou ao…"
     },
     {
-      "titulo": "Asteroide Bennu revela como componentes essenciais à vida podem ter surgido no espaço",
-      "link": "https://aventurasnahistoria.com.br/noticias/historia-hoje/asteroide-bennu-revela-como-componentes-essenciais-a-vida-podem-ter-surgido-no-espaco.phtml",
-      "fonte": "Aventuras na História",
-      "categoria": "curiosidades",
+      "titulo": "Mega-Sena sorteia prêmio de R$ 96 milhões nesta quinta-feira",
+      "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/mega-sena-sorteia-premio-de-r-96-milhoes-nesta-quinta-feira",
+      "fonte": "Agência Brasil",
+      "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1796251954000,
-      "resumo": "Estudo publicado na revista Nature identificou compostos de fósforo em Bennu que podem se formar naturalmente"
+      "data": 1796292120000,
+      "resumo": "A Mega-Sena sorteia nesta quinta-feira (3) prêmio estimado em R$ 96 milhões. As seis dezenas do concurso 3.094 serão sorteadas a partir das 21h (horário de Brasília) no Espaço da Sorte, em São Paulo…"
     },
     {
-      "titulo": "Comida ultraprocessada pode alterar resposta do cérebro de jovens em apenas duas semanas",
-      "link": "https://revistagalileu.globo.com/saude/noticia/2026/12/comida-ultraprocessada-pode-alterar-resposta-do-cerebro-de-jovens-em-apenas-duas-semanas.ghtml",
-      "fonte": "Revista Galileu",
+      "titulo": "Prefeito de Nova York cita Curitiba como inspiração de planejamento urbano",
+      "link": "https://super.abril.com.br/sociedade/prefeito-de-nova-york-cita-curitiba-como-inspiracao-de-planejamento-urbano/",
+      "fonte": "Superinteressante",
       "categoria": "curiosidades",
       "idioma": "pt",
-      "data": 1796247864000,
-      "resumo": "Duas semanas comendo alimentos ultraprocessados já podem ser suficientes para mudar a maneira como seu cérebro reage à comida. Foi o que descobriram pesquisadores da Virginia Tech, nos Estados…"
+      "data": 1796292001000,
+      "resumo": "Capital paranaense aparece ao lado de Paris, Londres e Bogotá entre as dez cidades referências do novo Plano de Ruas apresentado por Zohran Mamdani."
+    },
+    {
+      "titulo": "Estudo revela nova espécie de morcego-cara-de-cachorro na Mata Atlântica",
+      "link": "https://super.abril.com.br/ciencia/estudo-revela-nova-especie-de-morcego-cara-de-cachorro-na-mata-atlantica/",
+      "fonte": "Superinteressante",
+      "categoria": "curiosidades",
+      "idioma": "pt",
+      "data": 1796288451000,
+      "resumo": "Comparação genética e morfológica de 54 animais quatro países separou as populações do sul, agora Molossops olrogi, das amazônicas"
+    },
+    {
+      "titulo": "Nem precisou pular: gigante de 2,29m dá toco em Jokic e impressiona na NBA",
+      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/03/nem-precisou-pular-gigante-de-229m-da-toco-em-jokic-e-impressiona-na-nba.ghtml",
+      "fonte": "ge",
+      "categoria": "esportes",
+      "idioma": "pt",
+      "data": 1796279261000,
+      "resumo": "NBA: LeBron James foi para o Philadelphia em busca de mais um anel, Pedro Maia analisa Um bloqueio em Nikola Jokic sem precisar sair do chão colocou Tacko Fall no centro das atenções na NBA. Com 2,29…"
     },
     {
       "titulo": "Jogadores dos Knicks recusam convite de Trump para visita à Casa Branca, diz jornal",
@@ -130,39 +139,30 @@ window.DADOS_DO_DIA = {
       "idioma": "pt",
       "data": 1796212475000,
       "resumo": "New York Knicks volta a ser campeão da NBA depois de 53 anos Os jogadores do New York Knicks recusaram o convite de Donald Trump para visitar a Casa Branca. O tradicional encontro dos atuais campeões…"
-    },
-    {
-      "titulo": "Enterrada de costas de armador dos Warriors choca Steph Curry na NBA",
-      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/02/enterrada-de-costas-de-armador-dos-warriors-choca-steph-curry-na-nba.ghtml",
-      "fonte": "ge Basquete",
-      "categoria": "esportes",
-      "idioma": "pt",
-      "data": 1796212058000,
-      "resumo": "Armador dos Warriors enterra de costas e surpreende Curry Os Warriors perderam seu duelo contra o Utah Jazz na última terça-feira na NBA, por 114 a 110. No entanto, o armador do time de San…"
     }
   ],
   "historia": {
-    "dia": "2026-12-02",
+    "dia": "2026-12-03",
     "idioma": "pt",
     "fonte": "Wikipédia",
     "itens": [
       {
-        "ano": 1512,
-        "texto": "A Criação de Adão (imagem), de Michelangelo, é mostrada pela primeira vez ao público, juntamente com a sua restante obra de arte na Capela Sistina.",
-        "link": "https://pt.wikipedia.org/wiki/A_Cria%C3%A7%C3%A3o_de_Ad%C3%A3o",
-        "titulo": "A Criação de Adão"
+        "ano": 1904,
+        "texto": "É descoberto o Himalia, um satélite de Júpiter.",
+        "link": "https://pt.wikipedia.org/wiki/Himalia_(sat%C3%A9lite)",
+        "titulo": "Himalia (satélite)"
       },
       {
-        "ano": 1804,
-        "texto": "Napoleão Bonaparte autoproclama-se imperador de França, na presença do papa Pio VII.",
-        "link": "https://pt.wikipedia.org/wiki/Napole%C3%A3o_Bonaparte",
-        "titulo": "Napoleão Bonaparte"
+        "ano": 1976,
+        "texto": "Fidel Castro assume o poder em Cuba.",
+        "link": "https://pt.wikipedia.org/wiki/Fidel_Castro",
+        "titulo": "Fidel Castro"
       },
       {
-        "ano": 1957,
-        "texto": "É adotada a Resolução 126 do Conselho de Segurança das Nações Unidas, relativa ao conflito na Caxemira.",
-        "link": "https://pt.wikipedia.org/wiki/Resolu%C3%A7%C3%A3o_126_do_Conselho_de_Seguran%C3%A7a_das_Na%C3%A7%C3%B5es_Unidas",
-        "titulo": "Resolução 126 do Conselho de Segurança das Nações Unidas"
+        "ano": 1994,
+        "texto": "A Sony lança o PlayStation, console de jogos eletrônicos.",
+        "link": "https://pt.wikipedia.org/wiki/Sony_Interactive_Entertainment",
+        "titulo": "Sony Interactive Entertainment"
       }
     ]
   }
