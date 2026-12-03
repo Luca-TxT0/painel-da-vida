@@ -1,7 +1,7 @@
 /* Gerado automaticamente por scripts/atualizar-dados.mjs. Não edite à mão. */
 window.DADOS_DO_DIA = {
   "versao": 1,
-  "geradoEm": 1796258080192,
+  "geradoEm": 1796259441127,
   "dia": "2026-12-02",
   "fusoHorario": "America/Cuiaba",
   "noticias": [
@@ -79,12 +79,12 @@ window.DADOS_DO_DIA = {
     },
     {
       "titulo": "Trump concede perdão presidencial a boxeador que morreu há 45 anos",
-      "link": "https://g1.globo.com/mundo/noticia/2026/12/02/trump-concede-perdao-presidencial-a-boxeador-que-morreu-ha-45-anos.ghtml",
+      "link": "https://g1.globo.com/mundo/noticia/2026/12/02/trump-concede-perdao-presidencial-a-boxeador-que-morreu-ha-45-anos-1.ghtml",
       "fonte": "g1 Mundo",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1796257943000,
-      "resumo": "O presidente dos Estados Unidos, Donald Trump, concedeu nesta quarta-feira (2) um perdão presidencial póstumo ao boxeador Joe Louis, considerado um dos maiores pesos-pesados da história do esporte. O…"
+      "data": 1796258838000,
+      "resumo": "O boxeador Joe Louis Carl Van Vechten/Library of Congress O presidente dos Estados Unidos, Donald Trump, concedeu nesta quarta-feira (2) um perdão presidencial póstumo ao boxeador Joe Louis…"
     },
     {
       "titulo": "Spotify Wrapped: o que os campeões (e surpresas) dos rankings de streamings revelam sobre nosso gosto musical",
