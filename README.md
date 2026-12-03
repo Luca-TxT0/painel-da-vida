@@ -7,6 +7,8 @@ metas de longo prazo e revisão da semana aos domingos.
 
 Feito em HTML, CSS e JavaScript puro: sem framework, sem dependências e sem etapa de build.
 
+**Site publicado:** <https://luca-txt0.github.io/painel-da-vida/>
+
 ## Entrada com usuário e PIN (segurança)
 
 Na primeira vez, o painel pede um **nome de usuário** e um **PIN de 4 a 6 números**. Depois disso:
