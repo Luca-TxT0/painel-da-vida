@@ -33,10 +33,15 @@ test('migração: dados sem versão (esquema 0) viram esquema atual com padrões
   assert.deepEqual(e.habitos, []);
 });
 
-test('migração 1 -> 2: dados da primeira versão ganham datas, anotações, água e bloqueio', () => {
+test('migração 1 -> 2 -> 3: dados da primeira versão ganham datas, anotações, água, bloqueio, lembretes, basquete e assistente', () => {
   const v1 = { versaoEsquema: 1, config: { nome: 'Luca', tema: 'escuro' }, tarefas: [], diario: { '2026-12-01': { aprendi: 'x', nota: '' } } };
   const e = A.prepararEstado(v1);
-  assert.equal(e.versaoEsquema, 2);
+  assert.equal(e.versaoEsquema, 3);
+  assert.deepEqual(e.lembretes, { itens: [], resumo: { ligado: false, hora: '08:00' }, avisados: {}, feitos: {} });
+  assert.deepEqual(e.basquete, { time: null, trocas: {}, quiz: {}, arremesso: { recorde: 0, dias: {} } });
+  assert.equal(e.assistente.provedor, 'groq');
+  assert.equal(e.assistente.chave, '');
+  assert.equal(e.assistente.lerDiario, false, 'o diário fica fora da IA até você ligar');
   assert.deepEqual(e.datas, []);
   assert.deepEqual(e.notas, []);
   assert.deepEqual(e.agua, { meta: 8, dias: {} });

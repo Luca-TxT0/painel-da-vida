@@ -2486,6 +2486,7 @@
   $('apagar-confirmar').addEventListener('click', function () {
     if ($('apagar-confirmacao').value.trim().toUpperCase() !== 'APAGAR') return;
     A.apagarTudo(armazenamento, CHAVE);
+    chamarExtras('aoApagar'); // lembretes gerais (fora do cofre) e conversas em andamento
     if (modoCofre) {
       // Apaga o cofre e volta para a tela de criar acesso.
       try {
@@ -2516,6 +2517,7 @@
     filtroNoticias = 'todas';
     treinoAtual = null;
     notaAtual = null;
+    chamarExtras('reiniciar');
   }
 
   /* ================================================================== */
@@ -2548,6 +2550,7 @@
     renderAgua();
     renderNotas();
     renderSeguranca();
+    chamarExtras('renderizar');
   }
 
   function verificarRelogio() {
@@ -3342,6 +3345,54 @@
     $('apagar-confirmacao').value = '';
     $('apagar-confirmar').disabled = true;
     abrirDialogo($('dialogo-apagar'), e.currentTarget);
+  });
+
+  /* ================================================================== */
+  /* Extensões: clima, lembretes, basquete e assistente (painel-*.js)    */
+  /* ================================================================== */
+
+  /*
+   * Os cartões novos ficam em arquivos próprios, que se registram em PDV.extras antes
+   * deste arquivo. Cada um recebe só estas funções (o estado não fica exposto na página).
+   */
+  function chamarExtras(gancho) {
+    var lista = Array.isArray(PDV.extras) ? PDV.extras : [];
+    lista.forEach(function (x) {
+      if (!x || typeof x[gancho] !== 'function') return;
+      try { x[gancho](); } catch (e) { if (window.console) console.error(e); }
+    });
+  }
+
+  function resumoDoTreino() {
+    var t = EX.montarTreino(N.diaDaSemana(hoje), estado.progressao.nivel, estado.config.opcaoSabado);
+    return (t.subtitulo ? t.titulo + ': ' + t.subtitulo.toLowerCase() : t.titulo) +
+      ', cerca de ' + t.duracaoMin + ' min' + (estado.treinos[hoje] ? ', já feito hoje' : ', ainda não feito');
+  }
+
+  var apiDosExtras = {
+    estado: function () { return estado; },
+    hoje: function () { return hoje; },
+    agora: agora,
+    aberto: function () { return !modoCofre || !!sessao; },
+    armazenamento: armazenamento,
+    persistir: persistir,
+    avisar: avisar,
+    el: el,
+    icone: icone,
+    botao: botao,
+    limpar: limpar,
+    focar: focar,
+    plural: plural,
+    renderTudo: renderTudo,
+    mudarAgua: mudarAgua,
+    resumoDoTreino: resumoDoTreino,
+    fecharMenu: fecharMenu,
+    menosMovimento: prefereMenosMovimento,
+    somLigado: function () { return !!estado.config.som; }
+  };
+  (Array.isArray(PDV.extras) ? PDV.extras : []).forEach(function (x) {
+    if (!x || typeof x.preparar !== 'function') return;
+    try { x.preparar(apiDosExtras); } catch (e) { if (window.console) console.error(e); }
   });
 
   var painelIniciado = false;

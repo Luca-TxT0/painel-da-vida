@@ -24,7 +24,7 @@
   'use strict';
 
   var CHAVE = 'painel.v1';
-  var VERSAO_ESQUEMA = 2;
+  var VERSAO_ESQUEMA = 3;
   var APP_ID = 'painel-da-vida';
   var TAMANHO_MAXIMO_BACKUP = 5 * 1024 * 1024; // 5 MB
   var SUFIXOS_DE_COPIA = ['.antes-da-importacao', '.copia-corrompida'];
@@ -35,6 +35,22 @@
   };
   var TIPOS_DE_DATA = ['aniversario', 'lembrete', 'evento'];
   var BLOQUEIOS = [1, 5, 10, 30, 60];
+  var REPETICOES = ['diario', 'uteis', 'semana', 'uma-vez'];
+  var ESTILOS_IA = ['equilibrado', 'curto', 'detalhado', 'animado'];
+  var HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  function lembretesPadrao() {
+    return { itens: [], resumo: { ligado: false, hora: '08:00' }, avisados: {}, feitos: {} };
+  }
+  function basquetePadrao() {
+    return { time: null, trocas: {}, quiz: {}, arremesso: { recorde: 0, dias: {} } };
+  }
+  function assistentePadrao() {
+    return {
+      provedor: 'groq', modelo: '', chave: '', estilo: 'equilibrado',
+      compartilharDia: true, lerDiario: false, memorias: [], conversa: []
+    };
+  }
 
   function estadoPadrao() {
     return {
@@ -51,7 +67,10 @@
       metas: [],
       datas: [],
       notas: [],
-      agua: { meta: 8, dias: {} }
+      agua: { meta: 8, dias: {} },
+      lembretes: lembretesPadrao(),
+      basquete: basquetePadrao(),
+      assistente: assistentePadrao()
     };
   }
 
@@ -289,7 +308,91 @@
       if (n > 0) e.agua.dias[dia] = n;
     });
 
+    normalizarLembretes(obj(d.lembretes), e.lembretes, ignorar);
+    normalizarBasquete(obj(d.basquete), e.basquete, ignorar);
+    normalizarAssistente(obj(d.assistente), e.assistente, ignorar);
+
     return e;
+  }
+
+  /** Lista de ids por dia ({ "AAAA-MM-DD": ["id", ...] }), usada para avisados e feitos. */
+  function idsPorDia(origem, destino) {
+    cadaChave(origem, function (dia, lista) {
+      if (!N.chaveValida(dia) || !Array.isArray(lista)) return;
+      var ids = lista.filter(function (x, i, todos) {
+        return typeof x === 'string' && /^[\w-]{1,64}$/.test(x) && todos.indexOf(x) === i;
+      }).slice(0, 120);
+      if (ids.length) destino[dia] = ids;
+    });
+  }
+
+  function normalizarLembretes(l, e, ignorar) {
+    var ids = {};
+    arr(l.itens).forEach(function (x) {
+      if (!ehObjeto(x)) return ignorar();
+      var texto = N.limparTextoCurto(x.texto, 120);
+      var repetir = REPETICOES.indexOf(x.repetir) >= 0 ? x.repetir : 'diario';
+      if (!texto || !HORA.test(x.hora)) return ignorar();
+      if (repetir === 'uma-vez' && !N.chaveValida(x.data)) return ignorar();
+      e.itens.push({
+        id: idValido(x.id, 'l', ids),
+        texto: texto,
+        hora: x.hora,
+        repetir: repetir,
+        diaSemana: repetir === 'semana' ? inteiro(x.diaSemana, 0, 6, 1) : null,
+        data: repetir === 'uma-vez' ? x.data : null
+      });
+    });
+    if (e.itens.length > 100) e.itens = e.itens.slice(0, 100);
+    var r = obj(l.resumo);
+    e.resumo = { ligado: r.ligado === true, hora: HORA.test(r.hora) ? r.hora : '08:00' };
+    idsPorDia(l.avisados, e.avisados);
+    idsPorDia(l.feitos, e.feitos);
+  }
+
+  function normalizarBasquete(b, e, ignorar) {
+    e.time = typeof b.time === 'string' && /^[A-Z]{2,4}$/.test(b.time) ? b.time : null;
+    cadaChave(b.trocas, function (dia, v) {
+      var n = inteiro(v, 0, 999, 0);
+      if (!N.chaveValida(dia)) return ignorar();
+      if (n > 0) e.trocas[dia] = n;
+    });
+    cadaChave(b.quiz, function (dia, v) {
+      if (!N.chaveValida(dia) || !Array.isArray(v)) return ignorar();
+      e.quiz[dia] = v.slice(0, 5).map(function (x) { return inteiro(x, -1, 3, -1); });
+    });
+    var a = obj(b.arremesso);
+    e.arremesso.recorde = inteiro(a.recorde, 0, 60, 0);
+    cadaChave(a.dias, function (dia, v) {
+      if (!N.chaveValida(dia)) return ignorar();
+      var n = inteiro(v, 0, 60, 0);
+      e.arremesso.dias[dia] = n;
+      if (n > e.arremesso.recorde) e.arremesso.recorde = n;
+    });
+  }
+
+  function normalizarAssistente(a, e, ignorar) {
+    e.provedor = a.provedor === 'gemini' ? 'gemini' : 'groq';
+    e.modelo = typeof a.modelo === 'string' && /^[\w.\/:-]{1,100}$/.test(a.modelo) ? a.modelo : '';
+    e.chave = typeof a.chave === 'string' && /^[\w.-]{20,200}$/.test(a.chave) ? a.chave : '';
+    e.estilo = ESTILOS_IA.indexOf(a.estilo) >= 0 ? a.estilo : 'equilibrado';
+    e.compartilharDia = a.compartilharDia !== false;
+    e.lerDiario = a.lerDiario === true;
+    var ids = {};
+    arr(a.memorias).forEach(function (m) {
+      if (!ehObjeto(m)) return ignorar();
+      var texto = N.limparTextoCurto(m.texto, 200);
+      if (!texto) return ignorar();
+      e.memorias.push({ id: idValido(m.id, 'mem', ids), texto: texto, criadaEm: dataOuNull(m.criadaEm) });
+    });
+    if (e.memorias.length > 80) e.memorias = e.memorias.slice(-80);
+    arr(a.conversa).forEach(function (m) {
+      if (!ehObjeto(m) || (m.papel !== 'eu' && m.papel !== 'ia')) return ignorar();
+      var texto = txt(m.texto, 8000);
+      if (!texto.trim()) return ignorar();
+      e.conversa.push({ papel: m.papel, texto: texto, em: numeroOuNull(m.em) });
+    });
+    if (e.conversa.length > 40) e.conversa = e.conversa.slice(-40);
   }
 
   /* ---------------------------- migração ---------------------------- */
@@ -310,6 +413,14 @@
       if (!Array.isArray(novo.notas)) novo.notas = [];
       if (!ehObjeto(novo.agua)) novo.agua = { meta: 8, dias: {} };
       novo.config = Object.assign({ bloqueioMin: 10 }, obj(novo.config));
+      return novo;
+    },
+    // 2 -> 3: chegam lembretes com hora, basquete (quiz, arremesso, time) e a assistente com IA.
+    2: function (dados) {
+      var novo = Object.assign({}, dados);
+      if (!ehObjeto(novo.lembretes)) novo.lembretes = lembretesPadrao();
+      if (!ehObjeto(novo.basquete)) novo.basquete = basquetePadrao();
+      if (!ehObjeto(novo.assistente)) novo.assistente = assistentePadrao();
       return novo;
     }
   };
@@ -452,7 +563,9 @@
       ideiasFeitas: ideiasFeitas,
       noticiasSalvas: e.noticias.salvas.length,
       datas: e.datas.length,
-      notas: e.notas.length
+      notas: e.notas.length,
+      lembretes: e.lembretes.itens.length,
+      memoriasDaAssistente: e.assistente.memorias.length
     };
   }
 
@@ -484,7 +597,7 @@
     ['tarefas', 'habitos', 'metas', 'datas', 'notas'].forEach(function (k) {
       if (d[k] !== undefined && !Array.isArray(d[k])) danificadas.push(k);
     });
-    ['config', 'foco', 'treinos', 'progressao', 'ideias', 'noticias', 'diario', 'agua'].forEach(function (k) {
+    ['config', 'foco', 'treinos', 'progressao', 'ideias', 'noticias', 'diario', 'agua', 'lembretes', 'basquete', 'assistente'].forEach(function (k) {
       if (d[k] !== undefined && !ehObjeto(d[k])) danificadas.push(k);
     });
     if (danificadas.length) {

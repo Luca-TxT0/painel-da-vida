@@ -7,8 +7,9 @@
   <meta name="description" content="Painel pessoal do dia: foco, tarefas, hábitos, treino em casa, uma ideia para ser melhor e notícias verdadeiras.">
   <meta name="theme-color" content="#FBF4EC">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%23111111'/%3E%3Cpath fill='%23FFD84D' d='M7 2h2v3H7z M6 5h4v2H6z M2 7h12v2H2z M4 9h8v2H4z M4 11h3v2H4z M9 11h3v2H9z M3 13h2v1H3z M11 13h2v1h-2z'/%3E%3C/svg%3E">
-  <!-- Segurança: só carrega arquivos do próprio site; vídeos só do YouTube sem cookies. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- Segurança: só carrega arquivos do próprio site; vídeos só do YouTube sem cookies.
+       Conexões só com: clima (Open-Meteo), placar da NBA (ESPN) e a IA que você escolher (Groq ou Gemini). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src https://api.open-meteo.com https://site.api.espn.com https://api.groq.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <script src="js/tema.js"></script>
@@ -68,6 +69,18 @@
     <symbol id="i-humor3" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M5 10h6v1H5z"/></symbol>
     <symbol id="i-humor4" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M5 9h1v1H5z M10 9h1v1h-1z M6 10h4v1H6z"/></symbol>
     <symbol id="i-humor5" viewBox="0 0 16 16"><path d="M5 1h6v1H5z M3 2h2v1H3z M11 2h2v1h-2z M2 3h1v2H2z M13 3h1v2h-1z M1 5h1v6H1z M14 5h1v6h-1z M2 11h1v2H2z M13 11h1v2h-1z M3 13h2v1H3z M11 13h2v1h-2z M5 14h6v1H5z M5 5h2v2H5z M9 5h2v2H9z M4 8h1v1H4z M11 8h1v1h-1z M5 9h6v1H5z M6 10h4v1H6z"/></symbol>
+    <symbol id="i-nuvem" viewBox="0 0 16 16"><path d="M6 5h3v1H6z M5 6h5v1H5z M11 6h2v1h-2z M4 7h10v1H4z M2 8h13v1H2z M1 9h14v3H1z M2 12h12v1H2z"/></symbol>
+    <symbol id="i-sol-nuvem" viewBox="0 0 16 16"><path d="M4 0h2v2H4z M1 1h1v1H1z M8 1h1v1H8z M0 4h2v2H0z M1 8h1v1H1z M3 3h4v4H3z M9 7h3v1H9z M8 8h5v1H8z M6 9h9v1H6z M5 10h11v3H5z M6 13h9v1H6z"/></symbol>
+    <symbol id="i-chuva" viewBox="0 0 16 16"><path d="M6 1h3v1H6z M5 2h5v1H5z M11 2h2v1h-2z M4 3h10v1H4z M2 4h13v1H2z M1 5h14v2H1z M2 7h12v1H2z M4 10h1v2H4z M8 10h1v2H8z M12 10h1v2h-1z M6 13h1v2H6z M10 13h1v2h-1z"/></symbol>
+    <symbol id="i-garoa" viewBox="0 0 16 16"><path d="M6 1h3v1H6z M5 2h5v1H5z M11 2h2v1h-2z M4 3h10v1H4z M2 4h13v1H2z M1 5h14v2H1z M2 7h12v1H2z M4 10h1v1H4z M8 10h1v1H8z M12 10h1v1h-1z M6 13h1v1H6z M10 13h1v1h-1z"/></symbol>
+    <symbol id="i-trovao" viewBox="0 0 16 16"><path d="M6 1h3v1H6z M5 2h5v1H5z M11 2h2v1h-2z M4 3h10v1H4z M2 4h13v1H2z M1 5h14v2H1z M2 7h12v1H2z M8 9h3v1H8z M7 10h3v1H7z M6 11h5v1H6z M8 12h2v1H8z M7 13h2v1H7z M7 14h1v1H7z"/></symbol>
+    <symbol id="i-neblina" viewBox="0 0 16 16"><path d="M2 3h9v2H2z M12 3h2v2h-2z M1 7h4v2H1z M6 7h9v2H6z M3 11h10v2H3z"/></symbol>
+    <symbol id="i-sino" viewBox="0 0 16 16"><path d="M7 1h2v1H7z M6 2h4v1H6z M5 3h6v1H5z M4 4h8v6H4z M3 10h10v1H3z M2 11h12v2H2z M6 14h4v1H6z"/></symbol>
+    <symbol id="i-bola" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 1h6v1H5z M3 2h10v1H3z M2 3h12v2H2z M1 5h14v6H1z M2 11h12v2H2z M3 13h10v1H3z M5 14h6v1H5z M7 1h2v6H7z M7 9h2v6H7z M1 7h14v2H1z M3 3h1v1H3z M4 4h1v2H4z M5 6h1v1H5z M5 9h1v1H5z M4 10h1v2H4z M3 12h1v1H3z M12 3h1v1h-1z M11 4h1v2h-1z M10 6h1v1h-1z M10 9h1v1h-1z M11 10h1v2h-1z M12 12h1v1h-1z"/></symbol>
+    <symbol id="i-cesta" viewBox="0 0 16 16"><path d="M1 1h14v1H1z M1 2h1v4H1z M14 2h1v4h-1z M1 6h14v1H1z M6 3h4v1H6z M6 4h1v2H6z M9 4h1v2H9z M3 7h10v2H3z M4 9h1v2H4z M11 9h1v2h-1z M7 9h2v5H7z M5 11h6v1H5z M5 12h1v2H5z M10 12h1v2h-1z M6 14h4v1H6z"/></symbol>
+    <symbol id="i-trofeu" viewBox="0 0 16 16"><path d="M1 1h14v1H1z M4 2h8v4H4z M1 2h2v3H1z M2 5h2v1H2z M13 2h2v3h-2z M12 5h2v1h-2z M5 6h6v1H5z M6 7h4v1H6z M7 8h2v3H7z M5 11h6v1H5z M4 12h8v2H4z"/></symbol>
+    <symbol id="i-robo" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 0h4v1H6z M7 1h2v2H7z M2 3h12v10H2z M5 6h2v2H5z M9 6h2v2H9z M5 10h6v1H5z M0 6h2v4H0z M14 6h2v4h-2z M4 13h8v2H4z"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2 2h2v12H2z M4 3h2v10H4z M6 4h2v8H6z M8 5h2v6H8z M10 6h2v4h-2z M12 7h2v2h-2z M2 7h5v2H2z"/></symbol>
   </svg>
 
   <!-- Tela de entrada: nome de usuário + PIN (os dados ficam criptografados no navegador) -->
@@ -132,9 +145,13 @@
       <li><a href="#topo" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-casa"></use></svg><span>Início</span></a></li>
       <li><a href="#foco" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-alvo"></use></svg><span>Foco</span></a></li>
       <li><a href="#tarefas" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lista"></use></svg><span>Tarefas</span></a></li>
+      <li><a href="#clima" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sol-nuvem"></use></svg><span>Clima</span></a></li>
+      <li><a href="#lembretes" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-sino"></use></svg><span>Lembretes</span></a></li>
       <li><a href="#habitos" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-chama"></use></svg><span>Hábitos e água</span></a></li>
       <li><a href="#treino" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-haltere"></use></svg><span>Treino</span></a></li>
       <li><a href="#ideia" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lampada"></use></svg><span>Ideia do dia</span></a></li>
+      <li><a href="#basquete" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-bola"></use></svg><span>Basquete</span></a></li>
+      <li><a href="#quadra" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cesta"></use></svg><span>Arremesso e quiz</span></a></li>
       <li><a href="#noticias" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-jornal"></use></svg><span>Notícias</span></a></li>
       <li><a href="#historia" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-ampulheta"></use></svg><span>Na história</span></a></li>
       <li><a href="#diario" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-livro"></use></svg><span>Diário</span></a></li>
@@ -143,6 +160,7 @@
       <li id="barra-revisao" hidden><a href="#revisao" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-grafico"></use></svg><span>Revisão</span></a></li>
       <li><a href="#configuracoes" class="barra-item"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg><span>Configurações</span></a></li>
       <li class="barra-separador" aria-hidden="true"></li>
+      <li><button id="barra-ia" class="barra-item" type="button" aria-expanded="false" aria-controls="painel-ia"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-robo"></use></svg><span>Assistente (IA)</span></button></li>
       <li><button id="barra-notas" class="barra-item" type="button" aria-expanded="false" aria-controls="painel-notas"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-nota"></use></svg><span>Anotações</span></button></li>
       <li><button id="barra-busca" class="barra-item" type="button" aria-keyshortcuts="Control+K"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-busca"></use></svg><span>Buscar (Ctrl+K)</span></button></li>
       <li id="barra-bloquear-item"><button id="barra-bloquear" class="barra-item" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Bloquear</span></button></li>
@@ -165,6 +183,10 @@
         <p id="data-hoje" class="data-hoje"></p>
       </div>
       <div class="topo-acoes">
+        <button id="botao-ia" class="botao botao-ia" type="button" aria-expanded="false" aria-controls="painel-ia" title="Assistente (IA)">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-robo"></use></svg>
+          <span class="botao-ia-texto">Assistente</span>
+        </button>
         <a class="botao botao-icone" href="#configuracoes" title="Configurações">
           <svg class="icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg>
           <span class="sr">Configurações</span>
@@ -266,9 +288,101 @@
         </div>
       </section>
 
-      <!-- 3. Hábitos -->
+      <!-- 3. Clima de Nova Mutum (Open-Meteo, ao vivo; data/dia.js como reserva) -->
+      <section id="clima" class="cartao" data-cor="turquesa" aria-labelledby="titulo-clima">
+        <p class="rotulo-secao" aria-hidden="true">03 / clima</p>
+        <div class="cartao-cabeca">
+          <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-sol-nuvem"></use></svg></span>
+          <div class="cabeca-texto">
+            <h2 id="titulo-clima">Clima em Nova Mutum</h2>
+            <p class="etiqueta-mono" id="clima-atualizacao"></p>
+          </div>
+          <button id="clima-atualizar" class="botao botao-icone cabeca-extra" type="button" aria-label="Atualizar o clima" title="Atualizar o clima"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-reiniciar"></use></svg></button>
+        </div>
+        <div id="clima-conteudo" class="clima-corpo"></div>
+        <p class="sr" id="clima-anuncio" aria-live="polite"></p>
+      </section>
+
+      <!-- 4. Lembretes com hora -->
+      <section id="lembretes" class="cartao" data-cor="rosa" aria-labelledby="titulo-lembretes">
+        <p class="rotulo-secao" aria-hidden="true">04 / lembretes</p>
+        <div class="cartao-cabeca">
+          <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-sino"></use></svg></span>
+          <h2 id="titulo-lembretes">Lembretes</h2>
+          <span class="cabeca-extra etiqueta-mono" id="lembretes-resumo"></span>
+        </div>
+        <div id="lembretes-permissao" class="aviso-discreto lembretes-permissao" hidden></div>
+        <ul id="lista-lembretes" class="lista-lembretes"></ul>
+        <form id="form-lembrete" class="form-lembrete" novalidate>
+          <div class="linha-form">
+            <label class="sr" for="lembrete-texto">Novo lembrete</label>
+            <input id="lembrete-texto" class="campo" type="text" maxlength="120" autocomplete="off" placeholder="Novo lembrete">
+            <label class="sr" for="lembrete-hora">Horário do lembrete</label>
+            <input id="lembrete-hora" class="campo campo-hora" type="time" value="08:00">
+          </div>
+          <div class="linha-form">
+            <label class="sr" for="lembrete-repetir">Repetir</label>
+            <select id="lembrete-repetir" class="campo">
+              <option value="diario">Todo dia</option>
+              <option value="uteis">Seg a sex</option>
+              <option value="semana">Toda semana</option>
+              <option value="uma-vez">Uma vez</option>
+            </select>
+            <label class="sr" for="lembrete-dia-semana">Dia da semana</label>
+            <select id="lembrete-dia-semana" class="campo" hidden>
+              <option value="1">Segunda</option>
+              <option value="2">Terça</option>
+              <option value="3">Quarta</option>
+              <option value="4">Quinta</option>
+              <option value="5">Sexta</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+            <label class="sr" for="lembrete-data">Data do lembrete</label>
+            <input id="lembrete-data" class="campo campo-data" type="date" hidden>
+            <button class="botao botao-icone botao-primario" type="submit" aria-label="Adicionar lembrete"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
+          </div>
+        </form>
+        <details class="bloco bloco-recolhivel" id="lembretes-todos">
+          <summary class="bloco-titulo">Todos os lembretes <span id="lembretes-total"></span></summary>
+          <ul id="lista-lembretes-todos" class="lista-lembretes"></ul>
+        </details>
+        <details class="bloco bloco-recolhivel" id="lembretes-automaticos">
+          <summary class="bloco-titulo">Água, treino e resumo <span id="lembretes-auto-resumo"></span></summary>
+          <div class="lembretes-auto">
+            <div class="auto-item">
+              <label class="linha-check"><span class="alvo-caixa"><input id="auto-agua" class="caixa" type="checkbox"></span><span>Beber água</span></label>
+              <div class="auto-campos">
+                <label for="auto-agua-intervalo">a cada</label>
+                <select id="auto-agua-intervalo" class="campo campo-compacto"></select>
+                <label for="auto-agua-inicio">das</label>
+                <input id="auto-agua-inicio" class="campo campo-compacto campo-hora" type="time">
+                <label for="auto-agua-fim">às</label>
+                <input id="auto-agua-fim" class="campo campo-compacto campo-hora" type="time">
+              </div>
+            </div>
+            <div class="auto-item">
+              <label class="linha-check"><span class="alvo-caixa"><input id="auto-treino" class="caixa" type="checkbox"></span><span>Hora do treino</span></label>
+              <div class="auto-campos">
+                <label for="auto-treino-hora">às</label>
+                <input id="auto-treino-hora" class="campo campo-compacto campo-hora" type="time">
+              </div>
+            </div>
+            <div class="auto-item">
+              <label class="linha-check"><span class="alvo-caixa"><input id="auto-resumo" class="caixa" type="checkbox"></span><span>Resumo da manhã</span></label>
+              <div class="auto-campos">
+                <label for="auto-resumo-hora">às</label>
+                <input id="auto-resumo-hora" class="campo campo-compacto campo-hora" type="time">
+              </div>
+            </div>
+            <p class="dica">Água e treino avisam até com o painel trancado, desde que a aba esteja aberta. Os seus lembretes e o resumo da manhã avisam com o painel aberto. Com o site fechado, nada toca.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5. Hábitos -->
       <section id="habitos" class="cartao" data-cor="lilas" aria-labelledby="titulo-habitos">
-        <p class="rotulo-secao" aria-hidden="true">03 / hábitos</p>
+        <p class="rotulo-secao" aria-hidden="true">05 / hábitos</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-chama"></use></svg></span>
           <h2 id="titulo-habitos">Hábitos</h2>
@@ -294,9 +408,9 @@
         </form>
       </section>
 
-      <!-- 4. Treino do dia -->
+      <!-- 6. Treino do dia -->
       <section id="treino" class="cartao" data-cor="turquesa" aria-labelledby="titulo-treino">
-        <p class="rotulo-secao" aria-hidden="true">04 / treino</p>
+        <p class="rotulo-secao" aria-hidden="true">06 / treino</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-haltere"></use></svg></span>
           <h2 id="titulo-treino">Treino do dia</h2>
@@ -339,9 +453,9 @@
         </button>
       </section>
 
-      <!-- 5. Ideia do dia -->
+      <!-- 7. Ideia do dia -->
       <section id="ideia" class="cartao" data-cor="rosa" aria-labelledby="titulo-ideia">
-        <p class="rotulo-secao" aria-hidden="true">05 / ideia</p>
+        <p class="rotulo-secao" aria-hidden="true">07 / ideia</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-lampada"></use></svg></span>
           <h2 id="titulo-ideia">Ideia do dia</h2>
@@ -364,9 +478,65 @@
         </div>
       </section>
 
-      <!-- 6. Notícias -->
+      <!-- 8. Basquete: jogos reais da NBA e curiosidade do dia -->
+      <section id="basquete" class="cartao" data-cor="coral" aria-labelledby="titulo-basquete">
+        <p class="rotulo-secao" aria-hidden="true">08 / basquete</p>
+        <div class="cartao-cabeca">
+          <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-bola"></use></svg></span>
+          <div class="cabeca-texto">
+            <h2 id="titulo-basquete">Basquete</h2>
+            <p class="etiqueta-mono" id="nba-atualizacao"></p>
+          </div>
+          <div class="cabeca-extra bq-ferramentas">
+            <label class="sr" for="nba-time">Seu time na NBA</label>
+            <select id="nba-time" class="campo campo-compacto"></select>
+            <button id="nba-atualizar" class="botao botao-icone" type="button" aria-label="Atualizar os jogos" title="Atualizar os jogos"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-reiniciar"></use></svg></button>
+          </div>
+        </div>
+        <div class="bq-corpo">
+          <div class="bq-jogos">
+            <div id="nba-destaque" class="placar-destaque"></div>
+            <div class="filtros" id="nba-dias" role="group" aria-label="Dia dos jogos"></div>
+            <ul id="lista-jogos" class="lista-jogos"></ul>
+            <p class="dica">Placar real da NBA, da ESPN. Horários no relógio deste aparelho.</p>
+          </div>
+          <div class="curiosidade" role="group" aria-labelledby="titulo-curiosidade">
+            <h3 id="titulo-curiosidade" class="curiosidade-titulo"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-brilho"></use></svg> Curiosidade do dia</h3>
+            <p id="curiosidade-texto" class="curiosidade-texto" aria-live="polite"></p>
+            <button id="curiosidade-outra" class="botao botao-pequeno" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-setas"></use></svg><span>Outra curiosidade</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Quadra: desafio de arremesso e quiz -->
+      <section id="quadra" class="cartao" data-cor="amarelo" aria-labelledby="titulo-quadra">
+        <p class="rotulo-secao" aria-hidden="true">09 / quadra</p>
+        <div class="cartao-cabeca">
+          <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-cesta"></use></svg></span>
+          <h2 id="titulo-quadra">Quadra</h2>
+          <span class="cabeca-extra etiqueta etiqueta-acento" id="arremesso-recorde"></span>
+        </div>
+        <div class="cronometro arremesso" role="group" aria-labelledby="arremesso-titulo">
+          <div class="crono-topo">
+            <h3 id="arremesso-titulo" class="crono-titulo">Desafio de arremesso</h3>
+            <span class="crono-volta" id="arremesso-placar"></span>
+          </div>
+          <canvas id="arremesso-tela" class="arremesso-tela" width="192" height="112" aria-hidden="true"></canvas>
+          <div class="forca" aria-hidden="true"><span class="forca-faixa" id="forca-faixa"></span><span class="forca-cursor" id="forca-cursor"></span></div>
+          <p class="arremesso-info" id="arremesso-info"></p>
+          <div class="crono-botoes">
+            <button id="arremesso-botao" class="botao botao-primario" type="button" aria-describedby="arremesso-dica"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-bola"></use></svg><span>Segure para arremessar</span></button>
+            <button id="arremesso-livre" class="botao" type="button" hidden><span>Treino livre</span></button>
+          </div>
+          <p class="crono-proximo arremesso-dica" id="arremesso-dica">Segure o botão e solte com o marcador na faixa verde. No teclado, segure Espaço com o botão selecionado; com leitor de tela, um clique começa e outro solta. Swish (sem tocar no aro) vale +1.</p>
+          <p class="sr" id="arremesso-anuncio" aria-live="polite"></p>
+        </div>
+        <div class="quiz" id="quiz"></div>
+      </section>
+
+      <!-- 10. Notícias -->
       <section id="noticias" class="cartao" data-cor="amarelo" aria-labelledby="titulo-noticias">
-        <p class="rotulo-secao" aria-hidden="true">06 / notícias</p>
+        <p class="rotulo-secao" aria-hidden="true">10 / notícias</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-jornal"></use></svg></span>
           <div class="cabeca-texto">
@@ -380,9 +550,9 @@
         <ul class="lista-noticias" id="lista-noticias"></ul>
       </section>
 
-      <!-- 7. Hoje na história -->
+      <!-- 11. Hoje na história -->
       <section id="historia" class="cartao" data-cor="lilas" aria-labelledby="titulo-historia">
-        <p class="rotulo-secao" aria-hidden="true">07 / história</p>
+        <p class="rotulo-secao" aria-hidden="true">11 / história</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-ampulheta"></use></svg></span>
           <div class="cabeca-texto">
@@ -393,9 +563,9 @@
         <ol class="lista-historia" id="lista-historia"></ol>
       </section>
 
-      <!-- 8. Diário rápido -->
+      <!-- 12. Diário rápido -->
       <section id="diario" class="cartao" data-cor="turquesa" aria-labelledby="titulo-diario">
-        <p class="rotulo-secao" aria-hidden="true">08 / diário</p>
+        <p class="rotulo-secao" aria-hidden="true">12 / diário</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-livro"></use></svg></span>
           <h2 id="titulo-diario">Diário rápido</h2>
@@ -421,9 +591,9 @@
         <p class="etiqueta-mono" id="diario-status">Um registro por dia. Salva sozinho enquanto você escreve.</p>
       </section>
 
-      <!-- 9. Histórico -->
+      <!-- 13. Histórico -->
       <section id="historico" class="cartao" data-cor="coral" aria-labelledby="titulo-historico">
-        <p class="rotulo-secao" aria-hidden="true">09 / histórico</p>
+        <p class="rotulo-secao" aria-hidden="true">13 / histórico</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-calendario"></use></svg></span>
           <h2 id="titulo-historico">Calendário e histórico</h2>
@@ -473,9 +643,9 @@
         </div>
       </section>
 
-      <!-- 10. Metas de longo prazo -->
+      <!-- 14. Metas de longo prazo -->
       <section id="metas" class="cartao" data-cor="amarelo" aria-labelledby="titulo-metas">
-        <p class="rotulo-secao" aria-hidden="true">10 / metas</p>
+        <p class="rotulo-secao" aria-hidden="true">14 / metas</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-bandeira"></use></svg></span>
           <h2 id="titulo-metas">Metas de longo prazo</h2>
@@ -488,9 +658,9 @@
         </form>
       </section>
 
-      <!-- 11. Revisão da semana (só aos domingos) -->
+      <!-- 15. Revisão da semana (só aos domingos) -->
       <section id="revisao" class="cartao" data-cor="rosa" aria-labelledby="titulo-revisao" hidden>
-        <p class="rotulo-secao" aria-hidden="true">11 / revisão</p>
+        <p class="rotulo-secao" aria-hidden="true">15 / revisão</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-grafico"></use></svg></span>
           <div class="cabeca-texto">
@@ -501,9 +671,9 @@
         <div id="revisao-conteudo"></div>
       </section>
 
-      <!-- 12. Configurações -->
+      <!-- 16. Configurações -->
       <section id="configuracoes" class="cartao" data-cor="lilas" aria-labelledby="titulo-configuracoes" tabindex="-1">
-        <p class="rotulo-secao" aria-hidden="true">12 / ajustes</p>
+        <p class="rotulo-secao" aria-hidden="true">16 / ajustes</p>
         <div class="cartao-cabeca">
           <span class="selo" aria-hidden="true"><svg class="icone"><use href="#i-engrenagem"></use></svg></span>
           <h2 id="titulo-configuracoes">Configurações</h2>
@@ -641,7 +811,7 @@
   <dialog id="dialogo-apagar" class="dialogo" aria-labelledby="titulo-apagar">
     <h2 id="titulo-apagar">Apagar tudo?</h2>
     <div id="apagar-passo-1">
-      <p>Isso apaga tarefas, hábitos, treinos, diário, metas, ideias feitas e notícias salvas <strong>deste navegador</strong>. Não dá para desfazer.</p>
+      <p>Isso apaga tarefas, hábitos, treinos, diário, metas, lembretes, ideias feitas, notícias salvas e a chave e a memória da assistente <strong>deste navegador</strong>. Não dá para desfazer.</p>
       <p class="dica">Dica: exporte um backup antes, em Configurações.</p>
       <div class="linha-botoes">
         <button class="botao" type="button" data-fechar>Cancelar</button>
@@ -726,6 +896,93 @@
     </div>
   </aside>
 
+  <!-- Assistente com IA (gaveta à direita). Fala direto com a IA escolhida, com a sua chave. -->
+  <aside id="painel-ia" class="gaveta gaveta-ia" aria-labelledby="titulo-ia" hidden>
+    <div class="gaveta-cabeca">
+      <h2 id="titulo-ia"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-robo"></use></svg> Assistente</h2>
+      <div class="ia-cabeca-acoes">
+        <button id="ia-ajustes-botao" class="botao botao-icone" type="button" aria-expanded="false" aria-controls="ia-ajustes" title="Ajustes da assistente"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-engrenagem"></use></svg><span class="sr">Ajustes da assistente</span></button>
+        <button id="fechar-ia" class="botao botao-icone" type="button" aria-label="Fechar assistente"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-fechar"></use></svg></button>
+      </div>
+    </div>
+    <p class="etiqueta-mono" id="ia-status"></p>
+
+    <div id="ia-ajustes" class="ia-ajustes" hidden>
+      <form id="form-ia-chave" class="ia-chave" novalidate>
+        <fieldset class="campo-grupo">
+          <legend class="rotulo-campo">Serviço de IA (grátis)</legend>
+          <div class="segmentado">
+            <label class="opcao"><input type="radio" name="ia-provedor" value="groq"><span>Groq</span></label>
+            <label class="opcao"><input type="radio" name="ia-provedor" value="gemini"><span>Gemini</span></label>
+          </div>
+        </fieldset>
+        <ol class="ia-passos" id="ia-passos"></ol>
+        <p class="aviso-discreto" id="ia-privacidade"></p>
+        <input type="text" name="usuario" autocomplete="username" hidden>
+        <div class="campo-grupo">
+          <label class="rotulo-campo" for="ia-chave">Chave da API</label>
+          <input id="ia-chave" class="campo campo-codigo-ia" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="200">
+        </div>
+        <p class="entrada-erro" id="ia-chave-erro" role="alert"></p>
+        <div class="linha-botoes">
+          <button id="ia-conectar" class="botao botao-primario" type="submit">Conectar</button>
+          <button id="ia-esquecer" class="botao botao-perigo" type="button" hidden>Esquecer a chave</button>
+        </div>
+      </form>
+      <div class="config-secao">
+        <h3>Jeito da assistente</h3>
+        <div class="config-grade">
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="ia-estilo">Respostas</label>
+            <select id="ia-estilo" class="campo">
+              <option value="equilibrado">Equilibradas</option>
+              <option value="curto">Curtas e diretas</option>
+              <option value="detalhado">Detalhadas</option>
+              <option value="animado">Animadas</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="ia-modelo">Modelo</label>
+            <select id="ia-modelo" class="campo"></select>
+          </div>
+        </div>
+        <label class="linha-check"><span class="alvo-caixa"><input id="ia-compartilhar" class="caixa" type="checkbox"></span><span>Mandar um resumo do dia junto (tarefas, hábitos, treino, lembretes, clima e jogos)</span></label>
+        <label class="linha-check"><span class="alvo-caixa"><input id="ia-diario" class="caixa" type="checkbox"></span><span>Deixar ler o diário dos últimos 3 dias</span></label>
+      </div>
+      <div class="config-secao">
+        <h3>O que a assistente sabe sobre você</h3>
+        <p class="dica">Ela aprende com as conversas e guarda aqui, criptografado no painel. Você vê tudo e apaga o que quiser.</p>
+        <ul id="ia-memorias" class="ia-memorias"></ul>
+        <form id="form-ia-memoria" class="linha-form">
+          <label class="sr" for="ia-nova-memoria">Ensinar algo para a assistente</label>
+          <input id="ia-nova-memoria" class="campo" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: meu time é o Lakers">
+          <button class="botao botao-icone botao-primario" type="submit" aria-label="Guardar na memória"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-mais"></use></svg></button>
+        </form>
+        <div class="linha-botoes">
+          <button id="ia-apagar-memoria" class="botao botao-pequeno botao-perigo" type="button">Apagar toda a memória</button>
+        </div>
+      </div>
+      <div class="linha-botoes">
+        <button id="ia-voltar" class="botao" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-esq"></use></svg><span>Voltar para a conversa</span></button>
+      </div>
+    </div>
+
+    <div id="ia-chat" class="ia-chat">
+      <ol id="ia-conversa" class="ia-conversa" aria-label="Conversa com a assistente"></ol>
+      <p class="sr" id="ia-anuncio" aria-live="polite"></p>
+      <div id="ia-sugestoes" class="ia-sugestoes" role="group" aria-label="Sugestões de pergunta"></div>
+      <form id="form-ia" class="ia-form">
+        <label class="sr" for="ia-mensagem">Mensagem para a assistente</label>
+        <textarea id="ia-mensagem" class="campo ia-mensagem" rows="2" maxlength="4000" placeholder="Pergunte ou peça algo"></textarea>
+        <button id="ia-enviar" class="botao botao-icone botao-primario" type="submit" aria-label="Enviar mensagem"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-enviar"></use></svg></button>
+      </form>
+      <div class="ia-rodape">
+        <p class="etiqueta-mono">Enter envia · Shift+Enter quebra a linha</p>
+        <button id="ia-limpar" class="botao botao-pequeno botao-discreto" type="button">Apagar conversa</button>
+      </div>
+    </div>
+  </aside>
+
   <dialog id="dialogo-busca" class="dialogo dialogo-largo" aria-labelledby="titulo-busca">
     <div class="dialogo-cabeca">
       <h2 id="titulo-busca">Buscar no painel</h2>
@@ -745,6 +1002,13 @@
   <script src="js/exercicios.js"></script>
   <script src="js/ideias.js"></script>
   <script src="js/globo.js"></script>
+  <script src="js/clima.js"></script>
+  <script src="js/basquete.js"></script>
+  <script src="js/lembretes.js"></script>
+  <script src="js/assistente.js"></script>
+  <script src="js/arremesso.js"></script>
+  <script src="js/painel-extra.js"></script>
+  <script src="js/painel-ia.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

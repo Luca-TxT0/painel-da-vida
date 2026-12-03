@@ -2,7 +2,9 @@
 /**
  * Painel da Vida — atualiza data/dia.js com:
  *  - notícias reais de feeds RSS/Atom de veículos jornalísticos estabelecidos;
- *  - "Hoje na história" (API pública da Wikimedia, feed onthisday).
+ *  - "Hoje na história" (API pública da Wikimedia, feed onthisday);
+ *  - previsão do tempo de Nova Mutum (Open-Meteo) e jogos da NBA de ontem e hoje (placar da ESPN).
+ *    O site também busca esses dois ao vivo; o que fica aqui é a reserva para quando não der.
  *
  * Uso:
  *   node scripts/atualizar-dados.mjs                 gera data/dia.js
@@ -13,6 +15,7 @@
  * Nenhuma notícia é reescrita ou inventada: tudo vem do próprio feed.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -28,8 +31,14 @@ import {
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = resolve(RAIZ, 'data', 'dia.js');
+// Os mesmos módulos que o site usa: a previsão e os jogos saem no mesmo formato.
+const exigir = createRequire(import.meta.url);
+const clima = exigir('../js/clima.js');
+const basquete = exigir('../js/basquete.js');
 const FUSO = 'America/Cuiaba';
 const USER_AGENT = 'PainelDaVida/1.0 (leitor pessoal de RSS; Node.js)';
+// O placar da ESPN recusa (HTTP 403) nomes com "(Node.js)"; testado em 02/12/2026.
+const USER_AGENT_API = 'PainelDaVida/1.0';
 const TEMPO_LIMITE_MS = 20000;
 
 /**
@@ -88,12 +97,12 @@ function decodificar(buffer, tipo) {
   }
 }
 
-async function baixar(url, aceitar) {
+async function baixar(url, aceitar, agente) {
   const controle = new AbortController();
   const limite = setTimeout(() => controle.abort(), TEMPO_LIMITE_MS);
   try {
     const resposta = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: aceitar },
+      headers: { 'User-Agent': agente || USER_AGENT, Accept: aceitar },
       redirect: 'follow',
       signal: controle.signal
     });
@@ -149,6 +158,33 @@ async function hojeNaHistoria(mes, dia) {
   return { idioma: 'pt', fonte: 'Wikipédia', itens: [], registro };
 }
 
+/** Previsão do tempo de Nova Mutum (Open-Meteo). Se falhar, devolve null e o resto segue. */
+async function previsaoDoTempo(agoraMs) {
+  try {
+    const json = JSON.parse(await baixar(clima.urlPrevisao(), 'application/json', USER_AGENT_API));
+    return clima.normalizar(json, agoraMs);
+  } catch (erro) {
+    console.log(`Clima: falhou (${erro.message}).`);
+    return null;
+  }
+}
+
+/** Jogos da NBA de ontem e de hoje (placar da ESPN). Se falhar, o dia fica sem jogos. */
+async function jogosDaNba(hojeChave, agoraMs) {
+  const ontem = new Date(Date.UTC(...hojeChave.split('-').map((n, i) => (i === 1 ? n - 1 : +n))) - 86400000)
+    .toISOString().slice(0, 10);
+  const dias = {};
+  for (const chave of [ontem, hojeChave]) {
+    try {
+      const json = JSON.parse(await baixar(basquete.urlPlacar(chave), 'application/json', USER_AGENT_API));
+      dias[chave] = basquete.normalizarPlacar(json, agoraMs).jogos;
+    } catch (erro) {
+      console.log(`NBA ${chave}: falhou (${erro.message}).`);
+    }
+  }
+  return Object.keys(dias).length ? { atualizadoEm: agoraMs, dias } : null;
+}
+
 function data(ms) {
   return Number.isFinite(ms) ? new Date(ms).toLocaleString('pt-BR', { timeZone: FUSO }) : '—';
 }
@@ -175,6 +211,10 @@ async function testarFeeds(agoraMs) {
   const { mes, dia } = diaNoFuso(agoraMs, FUSO);
   const historia = await hojeNaHistoria(mes, dia);
   console.log('\nHoje na história:\n  ' + historia.registro.join('\n  '));
+  const tempo = await previsaoDoTempo(agoraMs);
+  console.log(`\nClima: ${tempo ? clima.resumo(tempo, diaNoFuso(agoraMs, FUSO).chave, agoraMs) : 'sem dados'}`);
+  const nba = await jogosDaNba(diaNoFuso(agoraMs, FUSO).chave, agoraMs);
+  console.log(`NBA: ${nba ? Object.entries(nba.dias).map(([k, v]) => `${k}: ${v.length} jogos`).join(', ') : 'sem dados'}`);
 }
 
 async function principal() {
@@ -206,10 +246,14 @@ async function principal() {
   const noticias = selecionarNoticias(removerDuplicadas(todas));
   const hojeCuiaba = diaNoFuso(agoraMs, FUSO);
   const historia = await hojeNaHistoria(hojeCuiaba.mes, hojeCuiaba.dia);
+  const tempo = await previsaoDoTempo(agoraMs);
+  const nba = await jogosDaNba(hojeCuiaba.chave, agoraMs);
 
   console.log(`Feeds lidos: ${FEEDS.length - falhas.length}/${FEEDS.length}. Itens das últimas 48 h: ${todas.length}. Escolhidas: ${noticias.length}.`);
   if (falhas.length) console.log('Feeds com falha (ignorados nesta execução):\n  ' + falhas.join('\n  '));
   console.log(`Hoje na história (${historia.idioma}): ${historia.itens.length} fatos.`);
+  console.log(`Clima: ${tempo ? tempo.dias.length + ' dias de previsão' : 'sem dados (o site busca ao vivo)'}.`);
+  console.log(`NBA: ${nba ? Object.entries(nba.dias).map(([k, v]) => `${k}: ${v.length} jogos`).join(', ') : 'sem dados (o site busca ao vivo)'}.`);
 
   if (!noticias.length) {
     console.error('Nenhuma notícia válida foi encontrada. O arquivo data/dia.js anterior foi mantido.');
@@ -223,7 +267,9 @@ async function principal() {
     dia: hojeCuiaba.chave,
     fusoHorario: FUSO,
     noticias,
-    historia: { dia: hojeCuiaba.chave, idioma: historia.idioma, fonte: historia.fonte, itens: historia.itens }
+    historia: { dia: hojeCuiaba.chave, idioma: historia.idioma, fonte: historia.fonte, itens: historia.itens },
+    clima: tempo,
+    nba
   };
   await mkdir(dirname(SAIDA), { recursive: true });
   await writeFile(SAIDA, montarArquivoDia(dados), 'utf8');

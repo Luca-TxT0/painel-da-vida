@@ -1,9 +1,11 @@
 # Painel da Vida
 
 Painel pessoal para usar todo dia: foco do dia, tarefas (Fiz / Vou fazer hoje / Planejo),
-hábitos, treino em casa com cronômetro, uma ideia por dia para ser uma pessoa melhor,
+clima de Nova Mutum, lembretes com hora, hábitos, treino em casa com cronômetro, uma ideia por
+dia para ser uma pessoa melhor, jogos reais da NBA, desafio de arremesso e quiz de basquete,
 notícias verdadeiras do dia, "Hoje na história", diário rápido, histórico em mapa de calor,
-metas de longo prazo e revisão da semana aos domingos.
+metas de longo prazo, revisão da semana aos domingos e uma assistente com IA (grátis, com a
+sua chave).
 
 Feito em HTML, CSS e JavaScript puro: sem framework, sem dependências e sem etapa de build.
 
@@ -42,9 +44,11 @@ Na primeira vez, o painel pede um **nome de usuário** e um **PIN de 4 a 6 núme
   no Windows 11 o Brave informou suporte). Ao desligar, o painel pede ao aparelho para esquecer
   a chave; se ela continuar listada, apague em Configurações do Windows → Contas → Chaves de
   acesso (o nome é "Painel da Vida");
-- o site só carrega arquivos dele mesmo (política de segurança de conteúdo), não manda o
-  endereço de origem para outros sites, pede para não aparecer em buscadores e não abre dentro
-  de páginas de terceiros. As fontes vêm da própria pasta (nada é pedido ao Google).
+- o site só carrega arquivos dele mesmo (política de segurança de conteúdo) e só conversa com
+  quatro endereços: a previsão do tempo (Open-Meteo), o placar da NBA (ESPN) e, se você ligar a
+  assistente, o Groq ou o Gemini. Não manda o endereço de origem para outros sites, não manda
+  cookies, pede para não aparecer em buscadores e não abre dentro de páginas de terceiros. As
+  fontes vêm da própria pasta (nada é pedido ao Google).
 
 Limite honesto: sem servidor, a proteção depende do que só você sabe. Contra quem tenta
 adivinhar na tela, a espera entre erros resolve. Contra alguém que copie os arquivos do
@@ -70,6 +74,56 @@ arquivo no PC, o YouTube não deixa incorporar o vídeo, então a foto abre o v�
 Os anúncios que às vezes aparecem antes do vídeo vêm do YouTube (o painel não tem como tirá-los
 sem quebrar as regras do YouTube); navegadores com bloqueio de anúncios, como o Brave com os
 Shields ligados, costumam escondê-los.
+
+## Assistente com IA (grátis)
+
+Botão **Assistente** no topo. Ela conversa em português, ajuda em tudo (organizar o dia, estudar,
+treino, basquete, dúvidas) e **aprende com você**: quando percebe um gosto ou costume, guarda na
+memória e avisa ("Guardei na memória: …"). Você vê tudo em ⚙ Ajustes, ensina coisas à mão e apaga
+o que quiser. Ela também prepara **tarefas, lembretes, datas, metas e hábitos**, mas nada muda
+no painel sem o seu clique em cada botão.
+
+Como pegar a chave grátis (sem cartão; os dois serviços são só para **maiores de 18 anos**):
+
+- **Groq** (rápido; recomendado): entre em <https://console.groq.com/keys>, crie uma chave e cole
+  no painel. O Groq não usa as conversas para treinar IA, mas pode guardar registros por até 30 dias.
+- **Gemini** (Google): <https://aistudio.google.com/apikey>. No plano grátis o Google pode usar as
+  conversas para melhorar os produtos dele, e pessoas podem revisar trechos.
+
+O painel escolhe sozinho o melhor modelo disponível para a chave (dá para trocar em Ajustes).
+A chave fica **dentro do cofre criptografado** e vai direto do navegador para o serviço
+escolhido, no cabeçalho do pedido (nunca no endereço). Em cada mensagem vão: as instruções, a
+memória, as últimas 12 mensagens e, se a opção estiver ligada, um resumo do dia (tarefas,
+hábitos, água, treino, lembretes, clima e jogos). O diário só vai se você ligar "Deixar ler o
+diário". Não mande senhas, documentos nem dados de outras pessoas. Os planos grátis têm limite
+por minuto e por dia; quando acaba, a assistente avisa em português.
+
+## Clima, lembretes e basquete
+
+- **Clima em Nova Mutum** (Open-Meteo, sem chave): agora, próximas horas e próximos dias,
+  sensação, chuva, UV, a **melhor hora para treinar ou jogar lá fora** e avisos (trovoada,
+  calorão, UV alto). O site busca ao vivo a cada 25 minutos; sem internet, usa a cópia de
+  `data/dia.js`.
+- **Lembretes**: com hora, todo dia, de segunda a sexta, toda semana ou uma vez. Também há
+  **água** (de quanto em quanto tempo, entre que horas), **hora do treino** e **resumo da manhã**.
+  Os seus lembretes ficam no cofre e avisam com o painel aberto; água e treino não têm texto
+  pessoal, ficam fora do cofre e avisam até com o painel trancado.
+  **Limite honesto:** sem servidor, nada toca com o site fechado; a aba precisa estar aberta.
+  Com a aba em segundo plano, o aviso vai para o Windows (se você permitir as notificações) com
+  um texto genérico ("Abra o Painel da Vida para ver"), porque o Windows guarda o histórico das
+  notificações; o texto completo aparece dentro do painel.
+- **Basquete**: placar real da NBA (o mesmo placar público que o site da ESPN usa; não é uma API
+  oficial, então pode mudar sem aviso). Atualiza a cada minuto com jogo rolando e a cada 10
+  minutos no resto do tempo. Escolha o seu time (os jogos dele ganham destaque e estrela), veja
+  hoje e ontem, cestinhas, link para a ESPN e "Melhores momentos". Se a internet falhar, aparece
+  a cópia de `data/dia.js`; se ela for antiga, jogo que estava rolando aparece como **placar
+  parcial** (nunca como "ao vivo"). Todo dia tem uma **curiosidade** nova (62 escritas à mão, com
+  o botão "Outra curiosidade").
+- **Quadra**: **desafio de arremesso** com 10 arremessos por dia, das mesmas posições para o dia
+  todo (de 2,5 m a 8,5 m; da linha de 3 vale 3, swish vale +1; máximo 34). Segure o botão e
+  solte com o marcador na faixa verde, que fica mais estreita de longe. Funciona com mouse, toque,
+  Espaço e leitor de tela (um clique começa e outro solta), e guarda o recorde. Depois do desafio,
+  **treino livre**. Embaixo, o **quiz do dia**: 3 perguntas (de 40) com explicação.
 
 ## Como abrir no PC
 
@@ -132,7 +186,9 @@ git push -u origin main
 
 `scripts/atualizar-dados.mjs` (Node 20 ou mais novo, sem dependências) baixa feeds RSS de
 veículos jornalísticos e gera `data/dia.js`, que o site carrega com
-`<script src="data/dia.js">` (por isso funciona também em `file://`).
+`<script src="data/dia.js">` (por isso funciona também em `file://`). O mesmo arquivo guarda
+uma cópia da previsão do tempo e dos jogos da NBA de ontem e de hoje: o site busca os dois ao
+vivo, e a cópia só aparece quando a busca falha.
 
 - Categorias: Ciência e Espaço, Tecnologia e IA, Brasil e Mundo, Curiosidades e Esportes
   (com NBA). Ciência, espaço e descobertas têm prioridade.
@@ -211,12 +267,17 @@ ignora esses arquivos).
 node --test
 ```
 
-119 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
+181 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
 o UTC já virou o dia), virada do dia, sequência de hábitos, sorteio da ideia do dia, progressão
 do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, "Hoje na
 história" só em português, cofre criptografado (usuário + PIN, código de recuperação, troca de
 PIN, PINs fáceis, backup protegido, trava da digital com autenticador falso), calendário até
-2035, datas importantes, água, busca e vídeos.
+2035, datas importantes, água, busca e vídeos. Também: leitura do clima e melhor hora para
+treinar; horários dos lembretes (água, treino, resumo, sem repetir aviso); placar da NBA (dados
+quebrados descartados, cópia velha vira "placar parcial"), destaque do jogo, quiz sem repetir
+pergunta no dia e a física do arremesso (centro da faixa sempre cai, fora da faixa nunca); e a
+assistente (chave só no cabeçalho, mensagens do Groq e do Gemini, memória sem repetir, ações e
+resumo do dia com no máximo 4.000 caracteres, sem supor pronomes).
 
 ## Detalhes úteis
 
@@ -247,8 +308,15 @@ js/digital.js              trava da digital / Windows Hello (WebAuthn + PRF)
 js/exercicios.js           57 exercícios e o plano semanal
 js/ideias.js               156 ideias e 30 perguntas de reflexão
 js/globo.js                globo pixelado (canvas)
+js/clima.js                previsão do tempo (Open-Meteo): leitura, melhor hora, avisos
+js/lembretes.js            horários dos lembretes (água, treino, resumo e os seus)
+js/basquete.js             placar da NBA, curiosidades, quiz e a física do arremesso
+js/arremesso.js            desenho do arremesso (canvas)
+js/assistente.js           assistente: pedidos ao Groq/Gemini, memória e contexto
+js/painel-extra.js         cartões de clima, lembretes, basquete e quadra
+js/painel-ia.js            gaveta da assistente
 js/app.js                  interface
-data/dia.js                notícias e história do dia (gerado)
+data/dia.js                notícias, história, clima e NBA do dia (gerado)
 scripts/atualizar-dados.mjs
 scripts/lib/noticias.mjs   leitura e seleção das notícias
 tests/                     testes (node --test)
