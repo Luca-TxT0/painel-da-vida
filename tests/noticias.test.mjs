@@ -10,6 +10,7 @@ import {
   diaNoFuso,
   ehPromocional,
   escolherFatos,
+  escolherFatosDoDia,
   extrairItens,
   filtrarRecentes,
   interpretarData,
@@ -200,6 +201,21 @@ test('escolherFatos pega até 3 fatos espalhados no tempo, com link seguro', () 
   assert.equal(r[2].ano, 2001);
   assert.ok(r.every((f) => f.link === null || f.link.startsWith('https://')));
   assert.deepEqual(escolherFatos(null), []);
+});
+
+test('Hoje na história (só português): destacados, depois acontecimentos, depois nascimentos e mortes', () => {
+  const fato = (ano, texto) => ({ year: ano, text: texto, pages: [] });
+  const completo = {
+    selected: [fato(1822, 'Destaque A'), fato(1889, 'Destaque B')],
+    events: [fato(1500, 'Acontecimento')],
+    births: [fato(1900, 'Fulana, cientista')]
+  };
+  assert.deepEqual(escolherFatosDoDia(completo).map((f) => f.texto), ['Destaque A', 'Destaque B']);
+  const semDestaque = { selected: [], events: [fato(1500, 'E1'), fato(1700, 'E2'), fato(1900, 'E3')] };
+  assert.deepEqual(escolherFatosDoDia(semDestaque).map((f) => f.ano), [1500, 1700, 1900]);
+  const soPessoas = { selected: [fato(1990, 'Só um')], births: [fato(1920, 'Beltrano, poeta')], deaths: [fato(1980, 'Sicrana, atriz')] };
+  assert.deepEqual(escolherFatosDoDia(soPessoas).map((f) => f.texto), ['Nasce: Beltrano, poeta', 'Morre: Sicrana, atriz']);
+  assert.deepEqual(escolherFatosDoDia(null), []);
 });
 
 test('diaNoFuso: 10h UTC é 6h em Cuiabá do mesmo dia; 2h UTC ainda é o dia anterior', () => {

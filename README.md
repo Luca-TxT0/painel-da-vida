@@ -13,35 +13,49 @@ Feito em HTML, CSS e JavaScript puro: sem framework, sem dependências e sem eta
 
 Na primeira vez, o painel pede um **nome de usuário** e um **PIN de 4 a 6 números**. Depois disso:
 
-- os dados pessoais ficam **criptografados** no navegador (AES-GCM de 256 bits, chave derivada
-  do usuário + PIN com PBKDF2-SHA-256 e 600 mil iterações). O usuário e o PIN não são gravados;
-- usuário ou PIN errado não abre nada; depois de 5 erros seguidos há uma espera que cresce
-  (30 s, 1 min, 2 min... até 15 min);
+- os dados pessoais ficam **criptografados** no navegador (AES-GCM de 256 bits). A chave dos
+  dados é aleatória e fica guardada cifrada de dois jeitos: com o usuário + PIN (PBKDF2-SHA-256,
+  600 mil iterações) e com o **código de recuperação**. Usuário, PIN e código não são gravados;
+- logo depois de criar o acesso aparece o **código de recuperação** (4 blocos de 5 letras e
+  números). Ele aparece uma vez só: anote no papel ou baixe o arquivo e guarde longe do aparelho.
+  Se esquecer o PIN, toque em **Esqueci meu PIN**, digite o código e escolha um PIN novo, sem perder
+  nada. Perdeu o código? Em Configurações → Segurança dá para gerar outro (o antigo deixa de valer);
+- PINs fáceis de adivinhar são recusados: números iguais (1111), sequências (1234, 9876,
+  123456), pares repetidos (1212, 123123), anos (1950 a 2035) e os PINs mais usados;
+- o **nome de usuário também é secreto**: ele entra no cálculo da chave e não fica gravado nem
+  aparece no painel. Um nome que só você sabe deixa tudo bem mais difícil de quebrar;
+- usuário, PIN ou código errado não abre nada; depois de 5 erros seguidos há uma espera que
+  cresce (30 s, 1 min, 2 min... até 15 min);
 - o painel **se tranca sozinho** depois de alguns minutos parado (você escolhe em Configurações)
-  e tem o botão **Trancar** na barra lateral; dá para **trocar o PIN** em Configurações;
-- **não existe recuperação de PIN**: guarde-o bem e faça backup. O backup exportado sai
-  protegido com o mesmo usuário e PIN;
+  e tem o botão **Trancar** na barra lateral; dá para **trocar o PIN** em Configurações (o código
+  de recuperação continua o mesmo);
+- o backup exportado sai protegido: abre com o mesmo usuário e PIN ou com o código de recuperação;
 - o site só carrega arquivos dele mesmo (política de segurança de conteúdo), não manda o
   endereço de origem para outros sites, pede para não aparecer em buscadores e não abre dentro
   de páginas de terceiros. As fontes vêm da própria pasta (nada é pedido ao Google).
 
-Limite honesto: um PIN curto protege bem contra quem pega o aparelho e tenta adivinhar na tela,
-mas alguém com acesso direto aos arquivos do navegador e muito poder de computação poderia
-testar todos os PINs. Por isso, não use um PIN óbvio (1234, data de nascimento) e mantenha o
-aparelho com bloqueio de tela. O código do site é público no GitHub, mas os seus dados nunca vão
-para lá.
+Limite honesto: sem servidor, a proteção depende do que só você sabe. Contra quem tenta
+adivinhar na tela, a espera entre erros resolve. Contra alguém que copie os arquivos do
+navegador, a pessoa teria que acertar o nome de usuário **e** o PIN, pagando 600 mil rodadas de
+PBKDF2 por tentativa; com um PIN curto e um nome de usuário fácil isso ainda é possível para quem
+tiver muito poder de computação. Mantenha o aparelho com bloqueio de tela. O código do site é
+público no GitHub, mas os seus dados nunca vão para lá.
 
 ## O que tem no painel
 
 Foco do dia, tarefas (Fiz / Vou fazer hoje / Planejo), hábitos e **meta de água**, treino em casa
 com cronômetro e **foto + vídeo do YouTube** de como fazer cada um dos 57 exercícios (todos
 funcionais e possíveis em casa), ideia do dia, notícias em português, Hoje na história, diário
-com **humor do dia**, **calendário até 2035** com **datas importantes** (aniversários que se
-repetem todo ano, lembretes) e aviso no topo quando estão chegando, metas, revisão de domingo,
+com **humor do dia**, **calendário até 2035** (de 4 em 4 meses ou o **ano inteiro**, com todos os
+dias) com **datas importantes** (aniversários que se repetem todo ano, lembretes) e aviso no topo
+quando estão chegando, metas, revisão de domingo,
 **barra lateral** para ir a cada parte, **anotações** numa gaveta lateral e **busca** (Ctrl+K).
 
 No site publicado os vídeos tocam dentro do painel (pelo youtube-nocookie.com). Aberto direto do
 arquivo no PC, o YouTube não deixa incorporar o vídeo, então a foto abre o vídeo numa aba nova.
+Os anúncios que às vezes aparecem antes do vídeo vêm do YouTube (o painel não tem como tirá-los
+sem quebrar as regras do YouTube); navegadores com bloqueio de anúncios, como o Brave com os
+Shields ligados, costumam escondê-los.
 
 ## Como abrir no PC
 
@@ -112,8 +126,9 @@ veículos jornalísticos e gera `data/dia.js`, que o site carrega com
   Brasil. Cada item traz título, fonte, data, link e um resumo tirado do próprio
   feed, sem HTML e cortado em cerca de 200 caracteres. Nada é reescrito ou inventado.
   Posts de oferta, cupom e apostas são descartados.
-- "Hoje na história" vem da API pública da Wikimedia (feed `onthisday`), em português; se
-  não houver, em inglês.
+- "Hoje na história" vem da API pública da Wikimedia (feed `onthisday`), **só em português**
+  (Wikipédia lusófona): fatos destacados do dia; se faltarem, acontecimentos; se ainda faltarem,
+  nascimentos e mortes. Há dois endereços e uma segunda tentativa; nunca cai para o inglês.
 - Fontes usadas (todas testadas em 01/12/2026): Revista Pesquisa FAPESP, Jornal da USP,
   Inovação Tecnológica, g1 Tecnologia, Tecnoblog, Canaltech,
   Olhar Digital, TecMundo, Agência Brasil, BBC News Brasil, g1 Mundo, DW Brasil, ONU News,
@@ -143,14 +158,17 @@ Conferido na documentação oficial
 ([Events that trigger workflows → schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule))
 em 01/12/2026:
 
-- O horário é em UTC: `0 10 * * *` = 10:00 UTC = 6h em Cuiabá.
-- Execuções agendadas **podem atrasar** em períodos de muito uso, principalmente no começo de
-  cada hora, e em carga muito alta **algumas podem ser descartadas**. A própria documentação
-  sugere escolher outro minuto (por exemplo `17 10 * * *`) para diminuir a chance de atraso.
+- O horário é em UTC. Execuções agendadas **podem atrasar** em períodos de muito uso,
+  principalmente no começo de cada hora, e em carga muito alta **algumas podem ser descartadas**.
+  Por isso o painel usa minutos quebrados, como a documentação sugere, e **duas** execuções:
+  `17 9 * * *` (5h17 em Cuiabá) e uma reserva `47 12 * * *` (8h47), que só atualiza se a primeira
+  não tiver acontecido (`--se-necessario`).
 - O agendamento só roda a partir da **branch padrão** (`main`) e usa o último commit dela.
 - Em repositório **público**, o GitHub **desativa o agendamento depois de 60 dias sem atividade**
-  no repositório. Se isso acontecer, reative em **Actions → Atualizar notícias e publicar →
-  Enable workflow** (ou faça um commit).
+  no repositório. Para evitar isso, toda execução religa o próprio workflow pela API do GitHub
+  (`PUT /repos/{dono}/{repo}/actions/workflows/atualizar-dados.yml/enable`), além do commit
+  diário das notícias. Se mesmo assim ele for desligado, reative em **Actions → Atualizar
+  notícias e publicar → Enable workflow**.
 - O intervalo mínimo entre execuções agendadas é de 5 minutos.
 
 Se um dia a atualização falhar, o site continua funcionando com os dados anteriores e mostra o
@@ -160,7 +178,9 @@ aviso de "mais de 36 horas".
 
 Em **Configurações**:
 
-- **Exportar backup** baixa um arquivo `painel-da-vida-backup-AAAA-MM-DD.json` com todos os seus dados.
+- **Exportar backup** baixa um arquivo `painel-da-vida-backup-AAAA-MM-DD.json` com todos os seus
+  dados, criptografado. Em outro aparelho ele abre com o mesmo usuário e PIN; se lá você usar
+  outro PIN, o painel pede o código de recuperação de quando o backup foi feito.
 - **Importar backup** lê esse arquivo, confere se é válido, mostra um resumo e só então
   substitui os dados (uma cópia dos dados anteriores fica guardada no navegador).
 - **Apagar tudo** pede confirmação duas vezes (é preciso digitar APAGAR).
@@ -176,10 +196,11 @@ ignora esses arquivos).
 node --test
 ```
 
-99 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
+106 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
 o UTC já virou o dia), virada do dia, sequência de hábitos, sorteio da ideia do dia, progressão
-do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, cofre
-criptografado (usuário + PIN), calendário até 2035, datas importantes, água, busca e vídeos.
+do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, "Hoje na
+história" só em português, cofre criptografado (usuário + PIN, código de recuperação, troca de
+PIN, PINs fáceis, backup protegido), calendário até 2035, datas importantes, água, busca e vídeos.
 
 ## Detalhes úteis
 

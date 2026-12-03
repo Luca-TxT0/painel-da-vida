@@ -4,9 +4,10 @@ name: Atualizar notícias e publicar
 
 on:
   schedule:
-    # 10:00 UTC = 6h em Cuiabá (UTC-4, sem horário de verão).
-    # O GitHub pode atrasar execuções agendadas em horários de muito uso.
-    - cron: "0 10 * * *"
+    # Horários em UTC (Cuiabá = UTC-4, sem horário de verão). Fora da hora cheia, como a
+    # documentação do GitHub recomenda, porque no começo de cada hora há atrasos e descartes.
+    - cron: "17 9 * * *"  # 5h17 em Cuiabá: atualização do dia
+    - cron: "47 12 * * *" # 8h47 em Cuiabá: reserva, só age se a primeira não aconteceu
   workflow_dispatch: # permite rodar na mão pela aba Actions
   push:
     branches: [main] # publica de novo quando você muda o código
@@ -23,7 +24,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: write # para religar o próprio agendamento (passo abaixo)
     steps:
+      - name: Manter o agendamento ligado
+        # Em repositório público, o GitHub desliga agendamentos depois de 60 dias sem
+        # atividade. Religar pela API todo dia evita isso. Se falhar, não atrapalha o resto.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/atualizar-dados.yml/enable"
+
       - name: Baixar o repositório
         uses: actions/checkout@v7
 
@@ -36,7 +46,8 @@ jobs:
         run: node --test
 
       - name: Gerar data/dia.js
-        run: node scripts/atualizar-dados.mjs
+        # No agendamento só atualiza se ainda não houver dados de hoje (a 2ª execução é reserva).
+        run: node scripts/atualizar-dados.mjs ${{ github.event_name == 'schedule' && '--se-necessario' || '' }}
 
       - name: Fazer commit só se o arquivo mudou
         run: |

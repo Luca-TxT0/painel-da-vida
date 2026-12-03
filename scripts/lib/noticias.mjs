@@ -350,6 +350,23 @@ export function escolherFatos(eventos, quantidade = 3) {
   return escolhidos;
 }
 
+/**
+ * Escolhe os fatos a partir do feed "onthisday/all": primeiro os destacados ("selected"),
+ * depois os acontecimentos ("events"); se ainda tiver menos de 2, completa com nascimentos
+ * e mortes (o texto ganha "Nasce:" ou "Morre:" na frente).
+ */
+export function escolherFatosDoDia(json, quantidade = 3) {
+  const dados = json && typeof json === 'object' ? json : {};
+  for (const tipo of ['selected', 'events']) {
+    const fatos = escolherFatos(dados[tipo], quantidade);
+    if (fatos.length >= 2) return fatos;
+  }
+  const marcar = (lista, prefixo) => (Array.isArray(lista) ? lista : [])
+    .map((e) => (e && typeof e === 'object' ? { ...e, text: prefixo + String(e.text || '') } : null))
+    .filter(Boolean);
+  return escolherFatos([...marcar(dados.births, 'Nasce: '), ...marcar(dados.deaths, 'Morre: ')], quantidade);
+}
+
 /** Data (ano, mês, dia e chave AAAA-MM-DD) num fuso horário, ex.: America/Cuiaba. */
 export function diaNoFuso(ms, fuso) {
   const partes = {};

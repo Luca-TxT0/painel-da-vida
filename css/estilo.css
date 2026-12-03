@@ -1599,4 +1599,23 @@ select.campo { cursor: pointer; }
 .midia-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.88rem; }
 
 .trocar-pin { margin-top: 16px; }
+/* Código de recuperação do PIN */
+.campo-codigo { font-family: var(--fonte-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.codigo-recuperacao {
+  margin: 14px 0;
+  padding: 14px 12px;
+  border: 2px solid var(--linha);
+  border-radius: 10px;
+  background: var(--fundo);
+  font-family: var(--fonte-mono);
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+#dialogo-codigo .linha-check { margin: 10px 0; }
+#form-recuperar .dica { margin-bottom: 12px; }
+.entrada-ajuda > .dica { margin-top: 14px; }
 .trocar-pin .botao { margin-top: 4px; }

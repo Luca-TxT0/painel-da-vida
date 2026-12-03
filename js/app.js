@@ -1674,14 +1674,22 @@
 
   var diaSelecionado = null;
 
-  var mesFinal = null; // "AAAA-MM": último dos 4 meses mostrados
+  var mesFinal = null; // "AAAA-MM": último mês mostrado
+  var mesesNaJanela = 4; // 4 meses ou 12 (o ano inteiro, de janeiro a dezembro)
   var ANO_MINIMO = Math.min(2025, N.partesDaChave(hoje).ano - 1);
   var TIPOS_DE_DATA = { aniversario: 'Aniversário', lembrete: 'Lembrete', evento: 'Evento' };
 
   function mesDe(dia) { return dia.slice(0, 7); }
-  function primeiroMesFinal() { return ANO_MINIMO + '-04'; }
+  function primeiroMesFinal() { return ANO_MINIMO + '-' + (mesesNaJanela === 12 ? '12' : '04'); }
   function ultimoMesFinal() { return N.ANO_MAXIMO + '-12'; }
   function somarMeses(mes, n) { return mesDe(N.adicionarMeses(mes + '-01', n)); }
+  /** Mês final da janela que mostra este mês (no ano inteiro, sempre dezembro). */
+  function janelaDoMes(mes) {
+    if (mesesNaJanela === 12) mes = mes.slice(0, 4) + '-12';
+    if (mes < primeiroMesFinal()) mes = primeiroMesFinal();
+    if (mes > ultimoMesFinal()) mes = ultimoMesFinal();
+    return mes;
+  }
 
   function rotuloDoDia(dia, a, datas) {
     var partes = [];
@@ -1705,24 +1713,34 @@
     if (!ano.options.length) {
       for (var a = ANO_MINIMO; a <= N.ANO_MAXIMO; a++) ano.appendChild(el('option', { value: String(a), texto: String(a) }));
     }
+    var anoInteiro = mesesNaJanela === 12;
     mes.value = mesFinal.slice(5);
     ano.value = mesFinal.slice(0, 4);
+    mes.hidden = anoInteiro;
+    $('cal-visao').value = String(mesesNaJanela);
     $('cal-anterior').disabled = mesFinal <= primeiroMesFinal();
     $('cal-proximo').disabled = mesFinal >= ultimoMesFinal();
-    var inicio = somarMeses(mesFinal, -3);
-    $('cal-periodo').textContent = 'De ' + N.MESES[+inicio.slice(5) - 1] + ' de ' + inicio.slice(0, 4) +
-      ' a ' + N.MESES[+mesFinal.slice(5) - 1] + ' de ' + mesFinal.slice(0, 4);
+    $('cal-anterior').setAttribute('aria-label', anoInteiro ? 'Ano anterior' : 'Mês anterior');
+    $('cal-proximo').setAttribute('aria-label', anoInteiro ? 'Próximo ano' : 'Próximo mês');
+    var inicio = somarMeses(mesFinal, -(mesesNaJanela - 1));
+    $('cal-periodo').textContent = anoInteiro
+      ? 'Ano inteiro de ' + mesFinal.slice(0, 4) + ': todos os dias, de 1º de janeiro a 31 de dezembro'
+      : 'De ' + N.MESES[+inicio.slice(5) - 1] + ' de ' + inicio.slice(0, 4) +
+        ' a ' + N.MESES[+mesFinal.slice(5) - 1] + ' de ' + mesFinal.slice(0, 4);
   }
 
   function irParaMes(mes) {
-    if (mes < primeiroMesFinal()) mes = primeiroMesFinal();
-    if (mes > ultimoMesFinal()) mes = ultimoMesFinal();
-    mesFinal = mes;
+    mesFinal = janelaDoMes(mes);
     renderHistorico();
   }
 
-  $('cal-anterior').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, -1)); });
-  $('cal-proximo').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, 1)); });
+  $('cal-anterior').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, mesesNaJanela === 12 ? -12 : -1)); });
+  $('cal-proximo').addEventListener('click', function () { irParaMes(somarMeses(mesFinal, mesesNaJanela === 12 ? 12 : 1)); });
+  $('cal-visao').addEventListener('change', function (e) {
+    mesesNaJanela = e.target.value === '12' ? 12 : 4;
+    // Mantém à vista o dia escolhido (ou o mês que estava no fim da janela).
+    irParaMes(diaSelecionado ? mesDe(diaSelecionado) : mesFinal);
+  });
   $('cal-mes').addEventListener('change', function (e) { irParaMes(mesFinal.slice(0, 4) + '-' + e.target.value); });
   $('cal-ano').addEventListener('change', function (e) { irParaMes(e.target.value + '-' + mesFinal.slice(5)); });
   $('cal-hoje').addEventListener('click', function () {
@@ -1734,10 +1752,10 @@
   function renderHistorico() {
     var corpo = $('calendario-corpo');
     limpar(corpo);
-    if (!mesFinal) mesFinal = mesDe(hoje);
+    if (!mesFinal) mesFinal = janelaDoMes(mesDe(hoje));
     preencherNavegacaoDoCalendario();
-    var semanas = N.semanasDaJanela(mesFinal, 4);
-    var primeiro = somarMeses(mesFinal, -3) + '-01';
+    var semanas = N.semanasDaJanela(mesFinal, mesesNaJanela);
+    var primeiro = somarMeses(mesFinal, -(mesesNaJanela - 1)) + '-01';
     var ultimo = N.ultimoDiaDoMes(mesFinal);
     if (!diaSelecionado || diaSelecionado < primeiro || diaSelecionado > ultimo) {
       diaSelecionado = hoje >= primeiro && hoje <= ultimo ? hoje : mesFinal + '-01';
@@ -1815,7 +1833,7 @@
     if (!$('calendario-corpo').querySelector('.dia' + seletorAtributo('data-dia', alvo))) {
       // Saiu da janela: anda os meses junto com o foco.
       diaSelecionado = alvo;
-      irParaMes(alvo > dia ? mesDe(alvo) : somarMeses(mesDe(alvo), 3));
+      irParaMes(alvo > dia ? mesDe(alvo) : somarMeses(mesDe(alvo), mesesNaJanela - 1));
       focar('.dia' + seletorAtributo('data-dia', alvo));
       return;
     }
@@ -2258,7 +2276,7 @@
           fecharDialogo(dialogo);
           return;
         }
-        if (e.target === dialogo) {
+        if (e.target === dialogo && !dialogo.hasAttribute('data-fixo')) {
           var caixa = dialogo.getBoundingClientRect();
           var fora = e.clientX < caixa.left || e.clientX > caixa.right || e.clientY < caixa.top || e.clientY > caixa.bottom;
           if (fora) fecharDialogo(dialogo);
@@ -2285,10 +2303,10 @@
     abrirDialogo($('dialogo-biblioteca'), e.currentTarget);
   });
 
-  function baixarArquivo(texto) {
-    var blob = new Blob([texto], { type: 'application/json' });
+  function baixarArquivo(texto, nome, tipo) {
+    var blob = new Blob([texto], { type: tipo || 'application/json' });
     var url = URL.createObjectURL(blob);
-    var link = el('a', { href: url, download: A.nomeDoArquivoDeBackup(hoje) });
+    var link = el('a', { href: url, download: nome || A.nomeDoArquivoDeBackup(hoje) });
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2298,32 +2316,74 @@
   $('botao-exportar').addEventListener('click', function () {
     salvarAgora();
     var texto = JSON.stringify(A.criarBackup(estado, agora().getTime()), null, 2);
-    // No modo cofre o arquivo sai criptografado com o mesmo usuário + PIN.
+    // No modo cofre o arquivo sai criptografado: abre com o mesmo usuário + PIN ou com o código de recuperação.
     var pronto = modoCofre && sessao
-      ? C.protegerTexto(sessao.usuario, sessao.pin, texto).then(function (p) {
-        return JSON.stringify({ app: A.APP_ID, formatoBackup: 2, protegido: true, exportadoEm: agora().getTime(), iteracoes: p.iteracoes, sal: p.sal, iv: p.iv, dados: p.dados }, null, 2);
+      ? C.protegerBackup(sessao, texto).then(function (cofre) {
+        return JSON.stringify({ app: A.APP_ID, formatoBackup: 3, protegido: true, exportadoEm: agora().getTime(), cofre: cofre }, null, 2);
       })
       : Promise.resolve(texto);
     pronto.then(function (conteudo) {
       baixarArquivo(conteudo);
       avisar(modoCofre
-        ? 'Backup exportado e protegido com o seu usuário e PIN. Para importar em outro aparelho, entre lá com o mesmo usuário e PIN.'
+        ? 'Backup exportado e protegido. Em outro aparelho ele abre com o seu usuário e PIN ou com o código de recuperação.'
         : 'Backup exportado. Guarde o arquivo num lugar seguro e não o publique: ele tem seus dados pessoais.');
     }).catch(function () {
       avisar('Não foi possível exportar o backup neste navegador.', { tipo: 'erro' });
     });
   });
 
-  /** Backup protegido: abre com o usuário + PIN de quem está usando agora. */
+  /**
+   * Backup protegido: tenta abrir com o acesso atual (mesmo cofre ou mesmo usuário + PIN).
+   * Se for de outro acesso (formato 3), pede o código de recuperação de quem exportou.
+   */
   function textoDoBackup(texto) {
     var conteudo;
     try { conteudo = JSON.parse(texto); } catch (e) { return Promise.resolve(texto); }
     if (!conteudo || conteudo.protegido !== true) return Promise.resolve(texto);
     if (!sessao) return Promise.reject(new Error('Entre com seu usuário e PIN para importar um backup protegido.'));
-    return C.abrirTexto(conteudo, sessao.usuario, sessao.pin).catch(function () {
-      throw new Error('este backup foi protegido com outro usuário ou PIN. Entre com o mesmo usuário e PIN usados ao exportar.');
+    var pacote = conteudo.formatoBackup === 3 ? conteudo.cofre : conteudo;
+    return C.abrirBackup(pacote, { sessao: sessao, usuario: sessao.usuario, pin: sessao.pin }).catch(function (erro) {
+      if (erro && erro.codigo === 'danificado') throw new Error('o arquivo protegido está danificado.');
+      if (conteudo.formatoBackup !== 3) {
+        throw new Error('este backup foi protegido com outro usuário ou PIN. Entre com o mesmo usuário e PIN usados ao exportar.');
+      }
+      return pedirCodigoDoBackup(pacote);
     });
   }
+
+  var pedidoDeCodigo = null;
+  function pedirCodigoDoBackup(pacote) {
+    return new Promise(function (resolver, rejeitar) {
+      pedidoDeCodigo = { pacote: pacote, resolver: resolver, rejeitar: rejeitar };
+      $('codigo-backup').value = '';
+      $('codigo-backup-erro').textContent = '';
+      abrirDialogo($('dialogo-codigo-backup'), $('botao-importar'));
+      focar($('codigo-backup'));
+    });
+  }
+
+  $('form-codigo-backup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!pedidoDeCodigo) return;
+    var pedido = pedidoDeCodigo;
+    var codigo = $('codigo-backup').value;
+    if (!C.normalizarCodigo(codigo)) { $('codigo-backup-erro').textContent = 'O código tem 20 letras e números (4 blocos de 5).'; return; }
+    $('codigo-backup-erro').textContent = 'Abrindo…';
+    C.abrirBackup(pedido.pacote, { codigo: codigo }).then(function (texto) {
+      pedidoDeCodigo = null;
+      fecharDialogo($('dialogo-codigo-backup'));
+      pedido.resolver(texto);
+    }, function () {
+      $('codigo-backup-erro').textContent = 'Código de recuperação incorreto para este backup.';
+    });
+  });
+
+  $('dialogo-codigo-backup').addEventListener('close', function () {
+    if (!pedidoDeCodigo) return;
+    var pedido = pedidoDeCodigo;
+    pedidoDeCodigo = null;
+    pedido.rejeitar(new Error('importação cancelada.'));
+  });
 
   var backupPendente = null;
 
@@ -2693,7 +2753,7 @@
     if (r.tipo === 'diario' || r.tipo === 'data') {
       var dia = r.tipo === 'data' ? N.proximaOcorrencia(notaPorIdDeData(r.id), hoje) || r.dia : r.dia;
       diaSelecionado = dia;
-      mesFinal = mesDe(dia) < primeiroMesFinal() ? primeiroMesFinal() : mesDe(dia);
+      mesFinal = janelaDoMes(mesDe(dia));
       renderHistorico();
       $('historico').scrollIntoView({ block: 'start', behavior: prefereMenosMovimento ? 'auto' : 'smooth' });
       focar('.dia' + seletorAtributo('data-dia', dia));
@@ -2847,20 +2907,101 @@
     var novo = $('pin-novo').value;
     if (!sessao || atual !== sessao.pin) { erro.textContent = 'O PIN atual não confere.'; return; }
     if (!C.pinValido(novo)) { erro.textContent = 'O PIN novo precisa ter de 4 a 6 números.'; return; }
+    var fraco = C.motivoPinFraco(novo);
+    if (fraco) { erro.textContent = avisoPinFraco(fraco); return; }
     if (novo !== $('pin-novo-repetir').value) { erro.textContent = 'Os dois PINs novos não são iguais.'; return; }
     erro.textContent = 'Trocando…';
-    var copia = JSON.parse(JSON.stringify(estado));
     filaDeGravacao = filaDeGravacao.then(function () {
-      return C.criar(sessao.usuario, novo, copia);
-    }).then(function (r) {
-      armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(r.registro));
-      sessao = r.sessao;
+      // Só a "fechadura" do PIN muda: os dados e o código de recuperação continuam os mesmos.
+      return C.definirAcesso(sessao, sessao.usuario, novo);
+    }).then(function (registro) {
+      armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(registro));
       ['pin-atual', 'pin-novo', 'pin-novo-repetir'].forEach(function (id) { $(id).value = ''; });
       erro.textContent = '';
-      avisar('PIN trocado. Use o PIN novo na próxima entrada.');
+      avisar('PIN trocado. Use o PIN novo na próxima entrada. O código de recuperação continua o mesmo.');
     }).catch(function () {
       erro.textContent = 'Não foi possível trocar o PIN agora.';
     });
+  });
+
+  $('form-novo-codigo').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var erro = $('novo-codigo-erro');
+    if (!sessao || $('codigo-pin-atual').value !== sessao.pin) { erro.textContent = 'O PIN atual não confere.'; return; }
+    erro.textContent = 'Gerando…';
+    filaDeGravacao = filaDeGravacao.then(function () {
+      return C.novoCodigoDeRecuperacao(sessao);
+    }).then(function (r) {
+      armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(r.registro));
+      $('codigo-pin-atual').value = '';
+      erro.textContent = '';
+      mostrarCodigo(r.codigo, 'Este é o seu código novo. O anterior não funciona mais.', $('codigo-pin-atual'));
+    }).catch(function () {
+      erro.textContent = 'Não foi possível gerar o código agora.';
+    });
+  });
+
+  function avisoPinFraco(motivo) {
+    return 'Esse PIN é fácil de adivinhar: ' + motivo.charAt(0).toLowerCase() + motivo.slice(1) + ' Escolha outro.';
+  }
+
+  /* Mostra o código de recuperação uma única vez (ele não fica gravado em lugar nenhum). */
+  var codigoMostrado = '';
+  function mostrarCodigo(codigo, introducao, origem) {
+    codigoMostrado = codigo;
+    $('codigo-intro').textContent = introducao;
+    $('codigo-recuperacao').textContent = codigo;
+    $('codigo-anotei').checked = false;
+    $('codigo-ok').disabled = true;
+    abrirDialogo($('dialogo-codigo'), origem || null);
+    focar($('codigo-copiar'));
+  }
+
+  $('codigo-anotei').addEventListener('change', function (e) {
+    $('codigo-ok').disabled = !e.target.checked;
+  });
+  $('codigo-ok').addEventListener('click', function () {
+    codigoMostrado = '';
+    $('codigo-recuperacao').textContent = '';
+    fecharDialogo($('dialogo-codigo'));
+  });
+  // Esc não fecha antes de confirmar que o código foi guardado.
+  $('dialogo-codigo').addEventListener('cancel', function (e) {
+    if (!$('codigo-anotei').checked) e.preventDefault();
+  });
+  $('dialogo-codigo').addEventListener('close', function () {
+    $('codigo-recuperacao').textContent = '';
+  });
+
+  $('codigo-copiar').addEventListener('click', function () {
+    var codigo = codigoMostrado;
+    function copiouManual() {
+      var faixa = document.createRange();
+      faixa.selectNodeContents($('codigo-recuperacao'));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(faixa);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      avisar(ok ? 'Código copiado. Cole num lugar seguro.' : 'Selecionei o código: copie com Ctrl+C.');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(codigo).then(function () {
+        avisar('Código copiado. Cole num lugar seguro.');
+      }, copiouManual);
+    } else {
+      copiouManual();
+    }
+  });
+
+  $('codigo-baixar').addEventListener('click', function () {
+    baixarArquivo(
+      'Painel da Vida — código de recuperação\r\n\r\n' + codigoMostrado + '\r\n\r\n' +
+      'Se esquecer o PIN, abra o painel, toque em "Esqueci meu PIN" e digite este código.\r\n' +
+      'Guarde este arquivo num lugar seguro e não mostre a ninguém.\r\n',
+      'painel-da-vida-codigo-de-recuperacao.txt',
+      'text/plain;charset=utf-8'
+    );
   });
 
   function lerRegistroDoCofre() {
@@ -2900,7 +3041,8 @@
     $('entrada-botao').textContent = textoBotao;
     $('entrada-pin').setAttribute('autocomplete', criando ? 'new-password' : 'current-password');
     $('entrada-explicacao').textContent = criando
-      ? 'Primeira vez aqui: escolha um nome de usuário e um PIN de 4 a 6 números. Seus dados ficam criptografados neste navegador e só abrem com eles. Guarde bem: não dá para recuperar o PIN.' +
+      ? 'Primeira vez aqui: escolha um nome de usuário e um PIN de 4 a 6 números. Seus dados ficam criptografados neste navegador e só abrem com eles. ' +
+        'O nome de usuário também é secreto (não fica gravado): use um que só você saiba. Depois aparece um código para recuperar o PIN se você esquecer.' +
         (legado && legado.situacao === 'ok' ? ' O que você já tinha anotado neste navegador vem junto.' : '')
       : 'Digite seu nome de usuário e o PIN para abrir o painel.';
     focar($('entrada-usuario'));
@@ -2924,6 +3066,8 @@
       if (!C.usuarioValido(usuario)) { falhar('O nome de usuário precisa ter de 2 a 40 caracteres.'); focar($('entrada-usuario')); return; }
       if (!C.pinValido(pin)) { falhar('O PIN precisa ter de 4 a 6 números.'); return; }
       if (criando) {
+        var fraco = C.motivoPinFraco(pin);
+        if (fraco) { falhar(avisoPinFraco(fraco)); $('entrada-pin-repetir').value = ''; return; }
         if (pin !== $('entrada-pin-repetir').value) { falhar('Os dois PINs não são iguais.'); $('entrada-pin-repetir').value = ''; return; }
         var inicial = legado && legado.situacao === 'ok' ? legado.estado : A.estadoPadrao();
         ocupado(true, 'Criando…');
@@ -2935,7 +3079,7 @@
           $('entrada-pin').value = '';
           $('entrada-pin-repetir').value = '';
           iniciarPainel();
-          avisar('Acesso criado. Seus dados agora ficam criptografados neste navegador.');
+          mostrarCodigo(r.codigoRecuperacao, 'Acesso criado. Se um dia você esquecer o PIN, este código abre seus dados e deixa criar um PIN novo.');
         }).catch(function (erro) { falhar(erro.message || 'Não foi possível criar o acesso.'); });
         return;
       }
@@ -2945,17 +3089,82 @@
       ocupado(true, 'Abrindo…');
       C.abrir(registro, usuario, pin).then(function (r) {
         gravarTentativas({ falhas: 0, ate: 0 });
-        sessao = r.sessao;
         estado = A.prepararEstado(r.estado);
         $('entrada-pin').value = '';
+        if (r.antigo) {
+          // Cofre da versão 1: recria na versão 2 (com código de recuperação) e mostra o código.
+          return C.criar(usuario, pin, JSON.parse(JSON.stringify(estado))).then(function (novo) {
+            armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(novo.registro));
+            sessao = novo.sessao;
+            iniciarPainel();
+            mostrarCodigo(novo.codigoRecuperacao, 'Novidade: agora existe um código de recuperação. Se um dia você esquecer o PIN, ele abre seus dados e deixa criar um PIN novo.');
+          });
+        }
+        sessao = r.sessao;
         iniciarPainel();
         salvarAgora(); // regrava já no esquema novo, se houve migração
+        if (C.pinFraco(pin)) {
+          avisar('Seu PIN é fácil de adivinhar. Troque em Configurações → Segurança.', { duracao: 12000 });
+        }
       }).catch(function (erro) {
         if (erro.codigo !== 'credenciais') { falhar(erro.message || 'Não foi possível abrir os dados.'); return; }
         var falhas = t.falhas + 1;
         var espera = C.esperaAposFalhas(falhas);
         gravarTentativas({ falhas: falhas, ate: espera ? Date.now() + espera : 0 });
         falhar('Usuário ou PIN incorretos.' + (espera ? ' Por segurança, espere ' + Math.round(espera / 1000) + ' s para tentar de novo.' : ''));
+      });
+    };
+
+    // "Esqueci meu PIN": abre com o código de recuperação e define usuário + PIN novos.
+    $('form-recuperar').onsubmit = function (e) {
+      e.preventDefault();
+      var erro = $('recuperar-erro');
+      var codigo = $('recuperar-codigo').value;
+      var usuario = $('recuperar-usuario').value;
+      var pin = $('recuperar-pin').value;
+      function falharRec(msg, campo) {
+        erro.textContent = msg;
+        $('recuperar-botao').disabled = false;
+        $('recuperar-botao').textContent = 'Criar PIN novo e entrar';
+        focar($(campo || 'recuperar-codigo'));
+      }
+      if (!registro) return;
+      if (!C.normalizarCodigo(codigo)) { falharRec('O código tem 20 letras e números (4 blocos de 5).'); return; }
+      if (!C.usuarioValido(usuario)) { falharRec('O nome de usuário precisa ter de 2 a 40 caracteres.', 'recuperar-usuario'); return; }
+      if (!C.pinValido(pin)) { falharRec('O PIN novo precisa ter de 4 a 6 números.', 'recuperar-pin'); return; }
+      var fraco = C.motivoPinFraco(pin);
+      if (fraco) { falharRec(avisoPinFraco(fraco), 'recuperar-pin'); return; }
+      if (pin !== $('recuperar-pin-repetir').value) { falharRec('Os dois PINs não são iguais.', 'recuperar-pin-repetir'); return; }
+      var t = lerTentativas();
+      var falta = t.ate - Date.now();
+      if (falta > 0) { falharRec('Muitas tentativas erradas. Espere ' + Math.ceil(falta / 1000) + ' s para tentar de novo.'); return; }
+      erro.textContent = '';
+      $('recuperar-botao').disabled = true;
+      $('recuperar-botao').textContent = 'Abrindo…';
+      C.abrirComCodigo(registro, codigo).then(function (r) {
+        gravarTentativas({ falhas: 0, ate: 0 });
+        return C.definirAcesso(r.sessao, usuario, pin).then(function (novoRegistro) {
+          armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(novoRegistro));
+          sessao = r.sessao;
+          estado = A.prepararEstado(r.estado);
+          ['recuperar-codigo', 'recuperar-usuario', 'recuperar-pin', 'recuperar-pin-repetir'].forEach(function (id) { $(id).value = ''; });
+          $('entrada-ajuda').open = false;
+          $('recuperar-botao').disabled = false;
+          $('recuperar-botao').textContent = 'Criar PIN novo e entrar';
+          iniciarPainel();
+          salvarAgora();
+          avisar('PIN novo criado. Da próxima vez, entre com o usuário e o PIN novos. O código de recuperação continua o mesmo.', { duracao: 12000 });
+        });
+      }).catch(function (falha) {
+        if (falha && falha.codigo === 'sem-recuperacao') {
+          falharRec('Este acesso foi criado antes do código de recuperação existir, então não há código para ele. Se você tem um backup, apague tudo e importe o backup.');
+          return;
+        }
+        if (!falha || falha.codigo !== 'credenciais') { falharRec((falha && falha.message) || 'Não foi possível abrir os dados.'); return; }
+        var falhas = t.falhas + 1;
+        var espera = C.esperaAposFalhas(falhas);
+        gravarTentativas({ falhas: falhas, ate: espera ? Date.now() + espera : 0 });
+        falharRec('Código de recuperação incorreto.' + (espera ? ' Por segurança, espere ' + Math.round(espera / 1000) + ' s para tentar de novo.' : ''));
       });
     };
   }

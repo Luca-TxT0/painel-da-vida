@@ -7,16 +7,17 @@
  * Uso:
  *   node scripts/atualizar-dados.mjs                 gera data/dia.js
  *   node scripts/atualizar-dados.mjs --testar-feeds  testa cada feed e mostra o resultado (não grava)
+ *   node scripts/atualizar-dados.mjs --se-necessario só atualiza se data/dia.js ainda não for de hoje
  *
  * Requer Node 20 ou mais novo (fetch nativo). Sem dependências.
  * Nenhuma notícia é reescrita ou inventada: tudo vem do próprio feed.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   diaNoFuso,
-  escolherFatos,
+  escolherFatosDoDia,
   extrairItens,
   filtrarRecentes,
   limparItem,
@@ -117,27 +118,32 @@ async function lerFeed(fonte, agoraMs) {
   return { total: brutos.length, comData: comData.length, recentes: filtrarRecentes(limpos, agoraMs) };
 }
 
-/** Wikimedia "onthisday": tenta em português; se não der, em inglês. */
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Wikimedia "onthisday", só em português (Wikipédia lusófona). Pede o feed completo do dia
+ * ("all") em dois endereços, com uma segunda tentativa, e usa fatos destacados, depois
+ * acontecimentos e, se ainda faltar, nascimentos e mortes. Nunca cai para o inglês.
+ */
 async function hojeNaHistoria(mes, dia) {
   const mm = String(mes).padStart(2, '0');
   const dd = String(dia).padStart(2, '0');
-  const tentativas = [
-    { idioma: 'pt', url: `https://api.wikimedia.org/feed/v1/wikipedia/pt/onthisday/selected/${mm}/${dd}` },
-    { idioma: 'pt', url: `https://pt.wikipedia.org/api/rest_v1/feed/onthisday/selected/${mm}/${dd}` },
-    { idioma: 'pt', url: `https://api.wikimedia.org/feed/v1/wikipedia/pt/onthisday/events/${mm}/${dd}` },
-    { idioma: 'pt', url: `https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}` },
-    { idioma: 'en', url: `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/${mm}/${dd}` },
-    { idioma: 'en', url: `https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/${mm}/${dd}` }
+  const enderecos = [
+    `https://api.wikimedia.org/feed/v1/wikipedia/pt/onthisday/all/${mm}/${dd}`,
+    `https://pt.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`
   ];
   const registro = [];
-  for (const t of tentativas) {
-    try {
-      const json = JSON.parse(await baixar(t.url, 'application/json'));
-      const fatos = escolherFatos(json.selected || json.events || []);
-      registro.push(`${t.url} -> ${fatos.length} fatos`);
-      if (fatos.length >= 2) return { idioma: t.idioma, fonte: 'Wikipédia', itens: fatos, registro };
-    } catch (erro) {
-      registro.push(`${t.url} -> falhou (${erro.message})`);
+  for (let rodada = 0; rodada < 2; rodada++) {
+    if (rodada > 0) await esperar(5000);
+    for (const url of enderecos) {
+      try {
+        const json = JSON.parse(await baixar(url, 'application/json'));
+        const fatos = escolherFatosDoDia(json);
+        registro.push(`${url} -> ${fatos.length} fatos`);
+        if (fatos.length >= 2) return { idioma: 'pt', fonte: 'Wikipédia', itens: fatos, registro };
+      } catch (erro) {
+        registro.push(`${url} -> falhou (${erro.message})`);
+      }
     }
   }
   return { idioma: 'pt', fonte: 'Wikipédia', itens: [], registro };
@@ -176,6 +182,17 @@ async function principal() {
   if (process.argv.includes('--testar-feeds')) {
     await testarFeeds(agoraMs);
     return;
+  }
+
+  // Execução de reserva do agendamento: se o arquivo já é de hoje, não faz nada.
+  if (process.argv.includes('--se-necessario')) {
+    const hoje = diaNoFuso(agoraMs, FUSO).chave;
+    const atual = await readFile(SAIDA, 'utf8').catch(() => '');
+    const diaAtual = (atual.match(/"dia":\s*"(\d{4}-\d{2}-\d{2})"/) || [])[1];
+    if (diaAtual === hoje) {
+      console.log(`data/dia.js já é de hoje (${hoje}). Nada a fazer.`);
+      return;
+    }
   }
 
   const resultados = await Promise.allSettled(FEEDS.map((f) => lerFeed(f, agoraMs)));

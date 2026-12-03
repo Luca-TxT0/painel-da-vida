@@ -37,7 +37,8 @@ test('regravar troca o IV a cada gravação e continua abrindo', async () => {
   const { registro, sessao } = await C.criar('Luca', '123456', { n: 1 }, RAPIDO);
   const novo = await C.regravar(sessao, { n: 2 });
   assert.notEqual(novo.iv, registro.iv);
-  assert.equal(novo.sal, registro.sal);
+  assert.deepEqual(novo.pin, registro.pin);
+  assert.deepEqual(novo.recuperacao, registro.recuperacao);
   assert.deepEqual((await C.abrir(novo, 'Luca', '123456')).estado, { n: 2 });
 });
 
@@ -58,6 +59,77 @@ test('backup protegido: só abre com o mesmo usuário e PIN', async () => {
   const p = await C.protegerTexto('Luca', '4821', '{"app":"painel-da-vida"}', RAPIDO);
   assert.equal(await C.abrirTexto(p, 'Luca', '4821'), '{"app":"painel-da-vida"}');
   await assert.rejects(C.abrirTexto(p, 'Luca', '0000'), (e) => e.codigo === 'credenciais');
+});
+
+test('código de recuperação: formato, e o cofre abre com ele', async () => {
+  const estado = { diario: { '2026-12-02': { nota: 'abre com o código' } } };
+  const { registro, codigoRecuperacao } = await C.criar('Luca', '4821', estado, RAPIDO);
+  assert.match(codigoRecuperacao, /^[A-HJ-NP-Z2-9]{5}(-[A-HJ-NP-Z2-9]{5}){3}$/);
+  assert.ok(!JSON.stringify(registro).includes(codigoRecuperacao.replace(/-/g, '')), 'o código não é gravado');
+  // Aceita minúsculas, espaços e sem traços.
+  const digitado = codigoRecuperacao.toLowerCase().replace(/-/g, ' ');
+  const aberto = await C.abrirComCodigo(registro, digitado);
+  assert.deepEqual(aberto.estado, estado);
+  await assert.rejects(C.abrirComCodigo(registro, 'AAAAA-AAAAA-AAAAA-AAAAA'), (e) => e.codigo === 'credenciais');
+  await assert.rejects(C.abrirComCodigo(registro, 'curto'), (e) => e.codigo === 'credenciais');
+});
+
+test('esqueci o PIN: com o código, define usuário e PIN novos sem perder nada', async () => {
+  const estado = { metas: [{ id: 'm1', titulo: 'Correr 5 km' }] };
+  const { registro, codigoRecuperacao } = await C.criar('Luca', '4821', estado, RAPIDO);
+  const { sessao } = await C.abrirComCodigo(registro, codigoRecuperacao);
+  const novo = await C.definirAcesso(sessao, 'Luca', '739215', RAPIDO);
+  await assert.rejects(C.abrir(novo, 'Luca', '4821'), (e) => e.codigo === 'credenciais');
+  assert.deepEqual((await C.abrir(novo, 'luca', '739215')).estado, estado);
+  // O mesmo código continua valendo depois da troca de PIN.
+  assert.deepEqual((await C.abrirComCodigo(novo, codigoRecuperacao)).estado, estado);
+});
+
+test('código novo: o antigo para de funcionar', async () => {
+  const { registro, sessao, codigoRecuperacao } = await C.criar('Luca', '4821', { a: 1 }, RAPIDO);
+  const { registro: novo, codigo } = await C.novoCodigoDeRecuperacao(sessao, RAPIDO);
+  assert.notEqual(codigo, codigoRecuperacao);
+  await assert.rejects(C.abrirComCodigo(novo, codigoRecuperacao), (e) => e.codigo === 'credenciais');
+  assert.deepEqual((await C.abrirComCodigo(novo, codigo)).estado, { a: 1 });
+  assert.deepEqual((await C.abrir(novo, 'Luca', '4821')).estado, { a: 1 });
+  assert.ok(registro);
+});
+
+test('cofre antigo (versão 1) ainda abre e avisa que precisa ser convertido', async () => {
+  const p = await C.protegerTexto('Luca', '4821', JSON.stringify({ velho: true }), RAPIDO);
+  const antigo = Object.assign({ versao: 1 }, p);
+  assert.ok(C.registroValido(antigo));
+  assert.equal(C.temRecuperacao(antigo), false);
+  const aberto = await C.abrir(antigo, 'Luca', '4821');
+  assert.equal(aberto.antigo, true);
+  assert.deepEqual(aberto.estado, { velho: true });
+  await assert.rejects(C.abrirComCodigo(antigo, 'ABCDE-FGHJK-LMNPQ-RSTUV'), (e) => e.codigo === 'sem-recuperacao');
+});
+
+test('backup protegido novo: abre no mesmo cofre, com usuário + PIN ou com o código', async () => {
+  const texto = '{"app":"painel-da-vida","dados":{}}';
+  const { sessao, codigoRecuperacao } = await C.criar('Luca', '4821', {}, RAPIDO);
+  const pacote = JSON.parse(JSON.stringify(await C.protegerBackup(sessao, texto)));
+  assert.ok(!JSON.stringify(pacote).includes('painel-da-vida'));
+  assert.equal(await C.abrirBackup(pacote, { sessao }), texto);
+  // Em outro aparelho, com outro cofre:
+  const { sessao: outra } = await C.criar('Outra', '582913', {}, RAPIDO);
+  assert.equal(await C.abrirBackup(pacote, { sessao: outra, usuario: 'Luca', pin: '4821' }), texto);
+  assert.equal(await C.abrirBackup(pacote, { sessao: outra, usuario: 'outra', pin: '582913', codigo: codigoRecuperacao }), texto);
+  await assert.rejects(C.abrirBackup(pacote, { sessao: outra, usuario: 'outra', pin: '582913' }), (e) => e.codigo === 'credenciais');
+  // Formato antigo (2) continua abrindo com usuário + PIN.
+  const velho = await C.protegerTexto('Luca', '4821', texto, RAPIDO);
+  assert.equal(await C.abrirBackup(velho, { usuario: 'Luca', pin: '4821' }), texto);
+});
+
+test('PINs fáceis de adivinhar são reconhecidos', () => {
+  ['0000', '1111', '999999', '1234', '4567', '7890', '9876', '3210', '123456', '654321', '1212', '4545',
+    '123123', '121212', '112233', '1990', '2008', '2580', '147258'].forEach((pin) => {
+    assert.ok(C.pinFraco(pin), pin + ' deveria ser fraco');
+  });
+  ['4821', '739215', '5093', '82615', '1949', '2036', '3172'].forEach((pin) => {
+    assert.equal(C.motivoPinFraco(pin), null, pin + ' deveria ser aceito');
+  });
 });
 
 test('a chave padrão usa 600 mil iterações', () => {

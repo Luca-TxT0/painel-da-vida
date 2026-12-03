@@ -96,7 +96,28 @@
       </form>
       <details class="entrada-ajuda" id="entrada-ajuda" hidden>
         <summary>Esqueci meu PIN</summary>
-        <p class="dica">Por segurança, ninguém consegue recuperar o PIN: os dados só abrem com ele. Se você tem um backup, pode apagar tudo, criar um acesso novo e importar o backup.</p>
+        <form id="form-recuperar" class="entrada-form" novalidate>
+          <p class="dica">Digite o código de recuperação que apareceu quando você criou o acesso (4 blocos de 5 letras e números). Depois escolha o nome de usuário e um PIN novo. Nada se perde.</p>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="recuperar-codigo">Código de recuperação</label>
+            <input id="recuperar-codigo" class="campo campo-codigo" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="29" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+          </div>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="recuperar-usuario">Nome de usuário</label>
+            <input id="recuperar-usuario" class="campo" type="text" autocomplete="username" maxlength="40" spellcheck="false" autocapitalize="off">
+          </div>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="recuperar-pin">PIN novo (4 a 6 números)</label>
+            <input id="recuperar-pin" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+          </div>
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="recuperar-pin-repetir">Repita o PIN novo</label>
+            <input id="recuperar-pin-repetir" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+          </div>
+          <p class="entrada-erro" id="recuperar-erro" role="alert"></p>
+          <button id="recuperar-botao" class="botao botao-primario botao-largo" type="submit">Criar PIN novo e entrar</button>
+        </form>
+        <p class="dica">Sem o PIN e sem o código, ninguém consegue abrir os dados, nem você. Se você tem um backup, pode apagar tudo, criar um acesso novo e importar o backup.</p>
         <button id="entrada-apagar" class="botao botao-perigo" type="button"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-lixeira"></use></svg><span>Apagar tudo e começar de novo</span></button>
       </details>
     </section>
@@ -416,6 +437,11 @@
           <select id="cal-ano" class="campo campo-compacto"></select>
           <button id="cal-proximo" class="botao botao-icone" type="button" aria-label="Próximo mês"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-dir"></use></svg></button>
           <button id="cal-hoje" class="botao botao-pequeno" type="button">Hoje</button>
+          <label class="sr" for="cal-visao">Mostrar</label>
+          <select id="cal-visao" class="campo campo-compacto">
+            <option value="4">4 meses</option>
+            <option value="12">Ano inteiro</option>
+          </select>
           <p class="etiqueta-mono cal-periodo" id="cal-periodo" aria-live="polite"></p>
         </div>
         <div class="historico-corpo">
@@ -550,6 +576,18 @@
             <p class="entrada-erro" id="trocar-pin-erro" role="alert"></p>
             <button class="botao" type="submit"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Trocar PIN</span></button>
           </form>
+          <form id="form-novo-codigo" class="trocar-pin" novalidate>
+            <p class="rotulo-campo">Código de recuperação</p>
+            <p class="dica">É ele que abre seus dados se você esquecer o PIN. Perdeu o código? Gere um novo: o antigo para de funcionar na hora.</p>
+            <div class="config-grade">
+              <div class="campo-grupo">
+                <label class="rotulo-campo" for="codigo-pin-atual">PIN atual</label>
+                <input id="codigo-pin-atual" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+              </div>
+            </div>
+            <p class="entrada-erro" id="novo-codigo-erro" role="alert"></p>
+            <button class="botao" type="submit"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Gerar código novo</span></button>
+          </form>
         </div>
         <div class="config-secao">
           <h3>Backup</h3>
@@ -615,6 +653,37 @@
       <button class="botao" type="button" data-fechar>Cancelar</button>
       <button class="botao botao-primario" type="button" id="importar-confirmar">Substituir dados</button>
     </div>
+  </dialog>
+
+  <dialog id="dialogo-codigo" class="dialogo" aria-labelledby="titulo-codigo" data-fixo>
+    <h2 id="titulo-codigo">Seu código de recuperação</h2>
+    <p id="codigo-intro">Se um dia você esquecer o PIN, este código abre seus dados e deixa criar um PIN novo.</p>
+    <p class="codigo-recuperacao" id="codigo-recuperacao"></p>
+    <p class="dica">Ele aparece <strong>só agora</strong>. Anote no papel ou salve num lugar seguro, longe deste aparelho. Quem tiver o código consegue abrir o painel: não mostre a ninguém.</p>
+    <div class="linha-botoes">
+      <button class="botao" type="button" id="codigo-copiar"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-nota"></use></svg><span>Copiar</span></button>
+      <button class="botao" type="button" id="codigo-baixar"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-baixar"></use></svg><span>Baixar em arquivo</span></button>
+    </div>
+    <label class="linha-check"><span class="alvo-caixa"><input id="codigo-anotei" class="caixa" type="checkbox"></span><span>Já guardei o código num lugar seguro</span></label>
+    <div class="linha-botoes">
+      <button class="botao botao-primario" type="button" id="codigo-ok" disabled>Continuar</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialogo-codigo-backup" class="dialogo" aria-labelledby="titulo-codigo-backup">
+    <h2 id="titulo-codigo-backup">Backup de outro acesso</h2>
+    <form id="form-codigo-backup" novalidate>
+      <p>Este backup foi protegido com outro usuário ou PIN. Para abrir, digite o código de recuperação do acesso que exportou o arquivo.</p>
+      <div class="campo-grupo">
+        <label class="rotulo-campo" for="codigo-backup">Código de recuperação</label>
+        <input id="codigo-backup" class="campo campo-codigo" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="29" placeholder="XXXXX-XXXXX-XXXXX-XXXXX">
+      </div>
+      <p class="entrada-erro" id="codigo-backup-erro" role="alert"></p>
+      <div class="linha-botoes">
+        <button class="botao" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-primario" type="submit" id="codigo-backup-abrir">Abrir backup</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Barra de anotações (abre do lado direito) -->
