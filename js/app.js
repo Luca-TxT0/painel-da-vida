@@ -3071,6 +3071,7 @@
   function mostrarEntrada() {
     document.body.classList.add('trancado');
     $('tela-entrada').hidden = false;
+    $('conteudo').hidden = true; // só uma área principal visível por vez
     var registro = lerRegistroDoCofre();
     var criando = !registro;
     var legado = criando ? A.carregar(armazenamento, A.CHAVE) : null;
@@ -3220,6 +3221,7 @@
   function iniciarPainel() {
     document.body.classList.remove('trancado');
     $('tela-entrada').hidden = true;
+    $('conteudo').hidden = false;
     hoje = N.chaveDoDia(agora());
     aplicarTema();
     podarDados();
