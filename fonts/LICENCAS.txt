@@ -1,0 +1,10 @@
+Fontes usadas pelo Painel da Vida (arquivos .woff2 desta pasta)
+
+- Space Grotesk — Copyright The Space Grotesk Project Authors
+- Pixelify Sans — Copyright The Pixelify Sans Project Authors
+- JetBrains Mono — Copyright The JetBrains Mono Project Authors
+
+Todas são distribuídas sob a SIL Open Font License, versão 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+
+Os arquivos foram baixados do Google Fonts sem modificação (só os recortes latin e latin-ext).

@@ -200,6 +200,7 @@ criptografado (usuário + PIN), calendário até 2035, datas importantes, água,
 ```
 index.html                 página
 css/estilo.css             temas claro e escuro
+css/fontes.css, fonts/     fontes locais (licença em fonts/LICENCAS.txt)
 js/nucleo.js               regras (datas, tarefas, hábitos, ideias, treino, histórico)
 js/armazenamento.js        localStorage, migração e backup
 js/exercicios.js           57 exercícios e o plano semanal
