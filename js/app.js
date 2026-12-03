@@ -15,6 +15,7 @@
   var EX = PDV.exercicios;
   var ID = PDV.ideias;
   var C = PDV.cofre;
+  var D = PDV.digital; // trava extra: digital / Windows Hello (WebAuthn + PRF)
   var SVGNS = 'http://www.w3.org/2000/svg';
   var XLINK = 'http://www.w3.org/1999/xlink';
 
@@ -2321,11 +2322,14 @@
         return JSON.stringify({ app: A.APP_ID, formatoBackup: 3, protegido: true, exportadoEm: agora().getTime(), cofre: cofre }, null, 2);
       })
       : Promise.resolve(texto);
+    var comTrava = !!(sessao && C.digitalDoRegistro(sessao.registro));
     pronto.then(function (conteudo) {
       baixarArquivo(conteudo);
-      avisar(modoCofre
-        ? 'Backup exportado e protegido. Em outro aparelho ele abre com o seu usuário e PIN ou com o código de recuperação.'
-        : 'Backup exportado. Guarde o arquivo num lugar seguro e não o publique: ele tem seus dados pessoais.');
+      avisar(!modoCofre
+        ? 'Backup exportado. Guarde o arquivo num lugar seguro e não o publique: ele tem seus dados pessoais.'
+        : comTrava
+          ? 'Backup exportado e protegido. Com a trava da digital ligada, em outro aparelho ele abre só com o código de recuperação.'
+          : 'Backup exportado e protegido. Em outro aparelho ele abre com o seu usuário e PIN ou com o código de recuperação.');
     }).catch(function () {
       avisar('Não foi possível exportar o backup neste navegador.', { tipo: 'erro' });
     });
@@ -2341,7 +2345,8 @@
     if (!conteudo || conteudo.protegido !== true) return Promise.resolve(texto);
     if (!sessao) return Promise.reject(new Error('Entre com seu usuário e PIN para importar um backup protegido.'));
     var pacote = conteudo.formatoBackup === 3 ? conteudo.cofre : conteudo;
-    return C.abrirBackup(pacote, { sessao: sessao, usuario: sessao.usuario, pin: sessao.pin }).catch(function (erro) {
+    var prf = sessao.digital ? sessao.digital.prf : null;
+    return C.abrirBackup(pacote, { sessao: sessao, usuario: sessao.usuario, pin: sessao.pin, prf: prf }).catch(function (erro) {
       if (erro && erro.codigo === 'danificado') throw new Error('o arquivo protegido está danificado.');
       if (conteudo.formatoBackup !== 3) {
         throw new Error('este backup foi protegido com outro usuário ou PIN. Entre com o mesmo usuário e PIN usados ao exportar.');
@@ -2857,9 +2862,12 @@
   function renderSeguranca() {
     $('config-seguranca').hidden = !modoCofre;
     $('barra-bloquear-item').hidden = !modoCofre;
-    $('backup-explicacao').textContent = modoCofre
-      ? 'Para levar do PC para o celular, exporte aqui e importe lá. O arquivo sai protegido com o seu usuário e PIN.'
-      : 'Seus dados ficam só neste navegador. Para levar do PC para o celular, exporte aqui e importe lá.';
+    $('backup-explicacao').textContent = !modoCofre
+      ? 'Seus dados ficam só neste navegador. Para levar do PC para o celular, exporte aqui e importe lá.'
+      : sessao && C.digitalDoRegistro(sessao.registro)
+        ? 'Para levar do PC para o celular, exporte aqui e importe lá. Com a trava da digital ligada, o arquivo abre em outro aparelho com o código de recuperação.'
+        : 'Para levar do PC para o celular, exporte aqui e importe lá. O arquivo sai protegido com o seu usuário e PIN.';
+    renderDigital();
     $('config-bloqueio').value = String(estado.config.bloqueioMin);
     var agua = $('config-agua');
     if (!agua.options.length) {
@@ -2899,6 +2907,89 @@
     }, 15000);
   }
 
+  /*
+   * Trava da digital / Windows Hello. O segredo do aparelho vem da sessão (confirmado na
+   * entrada) ou é pedido de novo (por exemplo, se a trava foi ligada em outra aba).
+   */
+  function segredoDaTrava() {
+    var trava = C.digitalDoRegistro(sessao.registro);
+    if (!trava) return Promise.resolve(null);
+    var s = sessao.digital;
+    if (s && s.id === trava.id && s.sal === trava.sal && s.prf) return Promise.resolve(s.prf);
+    if (!D) return Promise.reject(Object.assign(new Error('sem módulo'), { codigo: 'indisponivel' }));
+    return D.obter(trava).then(function (prf) {
+      sessao.digital = { id: trava.id, sal: trava.sal, transportes: trava.transportes, prf: prf };
+      return prf;
+    });
+  }
+
+  function mensagemDaDigital(falha) {
+    var codigo = falha && falha.codigo;
+    if (codigo === 'cancelado') return 'A confirmação da digital ou do Windows Hello não foi concluída. Tente de novo.';
+    if (codigo === 'indisponivel') return 'Este navegador ou endereço não permite usar a digital. Abra o painel pelo endereço do site (https).';
+    if (codigo === 'sem-prf') return 'Este aparelho ou navegador ainda não oferece a proteção que a trava precisa. Nada foi alterado.';
+    return 'Não foi possível usar a digital ou o Windows Hello agora.';
+  }
+
+  function ehFalhaDaDigital(falha) {
+    return !!falha && ['cancelado', 'indisponivel', 'sem-prf', 'falhou', 'precisa-digital'].indexOf(falha.codigo) >= 0;
+  }
+
+  var digitalSuportada = null; // null = ainda não conferido
+  function renderDigital() {
+    var form = $('form-digital');
+    if (!modoCofre || !sessao || !D) { form.hidden = true; return; }
+    var ligada = !!C.digitalDoRegistro(sessao.registro);
+    if (digitalSuportada === null) {
+      digitalSuportada = 'conferindo';
+      D.suportado().then(function (sim) { digitalSuportada = sim === true; renderDigital(); }, function () { digitalSuportada = false; renderDigital(); });
+    }
+    form.hidden = !ligada && digitalSuportada !== true;
+    $('digital-explicacao').textContent = ligada
+      ? 'Ligada: para abrir o painel, este navegador pede o usuário, o PIN e a confirmação da digital ou do Windows Hello. O código de recuperação continua abrindo se você trocar de aparelho.'
+      : 'Além do usuário e do PIN, a entrada passa a pedir a sua digital, o rosto ou o PIN do Windows Hello deste aparelho. Assim, nem quem copiar os arquivos do navegador abre os dados só adivinhando o PIN. Para ligar, você confirma duas vezes.';
+    $('digital-botao-texto').textContent = ligada ? 'Desligar a trava' : 'Ligar a trava';
+  }
+
+  $('form-digital').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var erro = $('digital-erro');
+    var atual = $('digital-pin-atual').value;
+    if (!sessao || !D) return;
+    if (!C.pinValido(atual)) { erro.textContent = 'Digite o PIN atual (4 a 6 números).'; return; }
+    var ligada = C.digitalDoRegistro(sessao.registro);
+    var naoConfere = {};
+    erro.textContent = 'Conferindo…';
+    filaDeGravacao = filaDeGravacao.then(function () {
+      return segredoDaTrava();
+    }).then(function (prf) {
+      return C.conferirPin(sessao.registro, sessao.usuario, atual, prf);
+    }).then(function (ok) {
+      if (!ok) throw naoConfere;
+      if (ligada) {
+        erro.textContent = 'Desligando…';
+        return C.definirAcesso(sessao, sessao.usuario, atual, { digital: null });
+      }
+      erro.textContent = 'Confirme com a digital ou o Windows Hello (são duas vezes)…';
+      return D.ativar().then(function (nova) {
+        erro.textContent = 'Ligando…';
+        return C.definirAcesso(sessao, sessao.usuario, atual, { digital: nova });
+      });
+    }).then(function (registro) {
+      armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(registro));
+      $('digital-pin-atual').value = '';
+      erro.textContent = '';
+      if (ligada) D.esquecer(ligada.id);
+      renderSeguranca();
+      avisar(ligada
+        ? 'Trava da digital desligada. A entrada volta a pedir só o usuário e o PIN.'
+        : 'Trava da digital ligada. Na próxima entrada, depois do PIN, confirme com a digital ou o Windows Hello.', { duracao: 10000 });
+    }).catch(function (falha) {
+      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.'
+        : ehFalhaDaDigital(falha) ? mensagemDaDigital(falha) : 'Não foi possível mudar a trava agora.';
+    });
+  });
+
   $('form-trocar-pin').addEventListener('submit', function (e) {
     e.preventDefault();
     var erro = $('trocar-pin-erro');
@@ -2912,8 +3003,10 @@
     erro.textContent = 'Conferindo…';
     var naoConfere = {};
     filaDeGravacao = filaDeGravacao.then(function () {
+      return segredoDaTrava();
+    }).then(function (prf) {
       // Confere com o que está gravado (vale mesmo se o PIN foi trocado em outra aba).
-      return C.conferirPin(sessao.registro, sessao.usuario, atual);
+      return C.conferirPin(sessao.registro, sessao.usuario, atual, prf);
     }).then(function (ok) {
       if (!ok) throw naoConfere;
       erro.textContent = 'Trocando…';
@@ -2925,7 +3018,8 @@
       erro.textContent = '';
       avisar('PIN trocado. Use o PIN novo na próxima entrada. O código de recuperação continua o mesmo.');
     }).catch(function (falha) {
-      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.' : 'Não foi possível trocar o PIN agora.';
+      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.'
+        : ehFalhaDaDigital(falha) ? mensagemDaDigital(falha) : 'Não foi possível trocar o PIN agora.';
     });
   });
 
@@ -2937,7 +3031,9 @@
     erro.textContent = 'Conferindo…';
     var naoConfere = {};
     filaDeGravacao = filaDeGravacao.then(function () {
-      return C.conferirPin(sessao.registro, sessao.usuario, atual);
+      return segredoDaTrava();
+    }).then(function (prf) {
+      return C.conferirPin(sessao.registro, sessao.usuario, atual, prf);
     }).then(function (ok) {
       if (!ok) throw naoConfere;
       sessao.pin = atual;
@@ -2949,7 +3045,8 @@
       erro.textContent = '';
       mostrarCodigo(r.codigo, 'Este é o seu código novo. O anterior não funciona mais.', $('codigo-pin-atual'));
     }).catch(function (falha) {
-      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.' : 'Não foi possível gerar o código agora.';
+      erro.textContent = falha === naoConfere ? 'O PIN atual não confere.'
+        : ehFalhaDaDigital(falha) ? mensagemDaDigital(falha) : 'Não foi possível gerar o código agora.';
     });
   });
 
@@ -2973,6 +3070,7 @@
     try { novo = JSON.parse(bruto); } catch (x) { return; }
     C.lerComSessao(sessao, novo).then(function (dados) {
       sessao.registro = novo;
+      renderSeguranca(); // a trava da digital pode ter sido ligada/desligada na outra aba
       if (temporizadorSalvar) return; // esta aba ainda vai gravar: grava por cima já com as fechaduras novas
       if (JSON.stringify(dados) === JSON.stringify(estado)) return;
       estado = A.prepararEstado(dados);
@@ -3074,6 +3172,8 @@
     $('conteudo').hidden = true; // só uma área principal visível por vez
     var registro = lerRegistroDoCofre();
     var criando = !registro;
+    var trava = criando ? null : C.digitalDoRegistro(registro); // trava da digital ligada?
+    var travaSemAmbiente = !!trava && !(D && D.ambienteOk());
     var legado = criando ? A.carregar(armazenamento, A.CHAVE) : null;
     var textoBotao = criando ? 'Criar acesso' : 'Entrar';
     $('grupo-pin-repetir').hidden = !criando;
@@ -3084,7 +3184,11 @@
       ? 'Primeira vez aqui: escolha um nome de usuário e um PIN de 4 a 6 números. Seus dados ficam criptografados neste navegador e só abrem com eles. ' +
         'O nome de usuário também é secreto (não fica gravado): use um que só você saiba. Depois aparece um código para recuperar o PIN se você esquecer.' +
         (legado && legado.situacao === 'ok' ? ' O que você já tinha anotado neste navegador vem junto.' : '')
-      : 'Digite seu nome de usuário e o PIN para abrir o painel.';
+      : travaSemAmbiente
+        ? 'Este acesso tem a trava da digital, que só funciona pelo endereço do site (https) num navegador com digital ou Windows Hello. Abra o painel por lá ou use “Esqueci meu PIN” com o código de recuperação.'
+        : trava
+          ? 'Digite seu nome de usuário e o PIN. Depois confirme com a digital ou o Windows Hello deste aparelho.'
+          : 'Digite seu nome de usuário e o PIN para abrir o painel.';
     focar($('entrada-usuario'));
 
     function ocupado(sim, texto) {
@@ -3126,8 +3230,18 @@
       var t = lerTentativas();
       var falta = t.ate - Date.now();
       if (falta > 0) { falhar('Muitas tentativas erradas. Espere ' + Math.ceil(falta / 1000) + ' s para tentar de novo.'); return; }
-      ocupado(true, 'Abrindo…');
-      C.abrir(registro, usuario, pin).then(function (r) {
+      // Com a trava ligada, a digital/Windows Hello vem primeiro: sem ela não dá nem para testar PINs.
+      var daDigital = {};
+      var segredo = !trava ? Promise.resolve(null)
+        : D ? D.obter(trava) : Promise.reject(Object.assign(new Error('sem módulo'), { codigo: 'indisponivel' }));
+      ocupado(true, trava ? 'Confirme a digital…' : 'Abrindo…');
+      segredo.then(function (prf) {
+        ocupado(true, 'Abrindo…');
+        return C.abrir(registro, usuario, pin, prf);
+      }, function (falha) {
+        daDigital.falha = falha;
+        throw daDigital;
+      }).then(function (r) {
         gravarTentativas({ falhas: 0, ate: 0 });
         estado = A.prepararEstado(r.estado);
         $('entrada-pin').value = '';
@@ -3147,6 +3261,16 @@
           avisar('Seu PIN é fácil de adivinhar. Troque em Configurações → Segurança.', { duracao: 12000 });
         }
       }).catch(function (erro) {
+        if (erro === daDigital) {
+          // Cancelar ou falhar a digital não conta como PIN errado.
+          var f = daDigital.falha;
+          $('entrada-erro').textContent = mensagemDaDigital(f) + (f && f.codigo === 'cancelado'
+            ? ' Se a chave deste aparelho foi apagada (por exemplo, ao formatar), use “Esqueci meu PIN” com o código de recuperação.'
+            : f && f.codigo !== 'falhou' ? ' Você ainda pode entrar com “Esqueci meu PIN” e o código de recuperação.' : '');
+          ocupado(false);
+          focar($('entrada-botao'));
+          return;
+        }
         if (erro.codigo !== 'credenciais') { falhar(erro.message || 'Não foi possível abrir os dados.'); return; }
         var falhas = t.falhas + 1;
         var espera = C.esperaAposFalhas(falhas);
@@ -3183,7 +3307,9 @@
       $('recuperar-botao').textContent = 'Abrindo…';
       C.abrirComCodigo(registro, codigo).then(function (r) {
         gravarTentativas({ falhas: 0, ate: 0 });
-        return C.definirAcesso(r.sessao, usuario, pin).then(function (novoRegistro) {
+        // A recuperação desliga a trava da digital (quem usa o código pode ter perdido o aparelho).
+        return C.definirAcesso(r.sessao, usuario, pin, { digital: null }).then(function (novoRegistro) {
+          if (trava && D) D.esquecer(trava.id);
           armazenamento.setItem(C.CHAVE_COFRE, JSON.stringify(novoRegistro));
           sessao = r.sessao;
           estado = A.prepararEstado(r.estado);
@@ -3193,7 +3319,8 @@
           $('recuperar-botao').textContent = 'Criar PIN novo e entrar';
           iniciarPainel();
           salvarAgora();
-          avisar('PIN novo criado. Da próxima vez, entre com o usuário e o PIN novos. O código de recuperação continua o mesmo.', { duracao: 12000 });
+          avisar('PIN novo criado. Da próxima vez, entre com o usuário e o PIN novos. O código de recuperação continua o mesmo.' +
+            (trava ? ' A trava da digital foi desligada; se quiser, ligue de novo em Configurações → Segurança.' : ''), { duracao: 12000 });
         });
       }).catch(function (falha) {
         if (falha && falha.codigo === 'sem-recuperacao') {

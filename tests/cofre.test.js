@@ -159,6 +159,93 @@ test('PINs fáceis de adivinhar são reconhecidos', () => {
   });
 });
 
+/* ---------------- trava da digital (segredo PRF do aparelho) ---------------- */
+
+const segredoDoAparelho = () => new Uint8Array(require('node:crypto').randomBytes(32));
+const travaFalsa = (prf) => ({ id: 'Y3JlZGVuY2lhbC10ZXN0ZQ', sal: Buffer.from(require('node:crypto').randomBytes(32)).toString('base64'), transportes: ['internal'], prf });
+
+test('trava da digital: sem o segredo do aparelho, o PIN certo não abre', async () => {
+  const estado = { diario: { '2026-12-02': { nota: 'só com a digital' } } };
+  const { sessao, codigoRecuperacao } = await C.criar('Luca', '4821', estado, RAPIDO);
+  const prf = segredoDoAparelho();
+  const trava = travaFalsa(prf);
+  const registro = await C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: trava }, RAPIDO));
+  assert.ok(C.registroValido(registro));
+  assert.deepEqual(C.digitalDoRegistro(registro), { id: trava.id, sal: trava.sal, transportes: ['internal'] });
+  const gravado = JSON.stringify(registro);
+  assert.ok(!gravado.includes(Buffer.from(prf).toString('base64')), 'o segredo do aparelho não é gravado');
+  // PIN certo sem a digital: pede a digital.
+  await assert.rejects(C.abrir(registro, 'Luca', '4821'), (e) => e.codigo === 'precisa-digital');
+  // PIN certo com o segredo de outro aparelho: não abre.
+  await assert.rejects(C.abrir(registro, 'Luca', '4821', segredoDoAparelho()), (e) => e.codigo === 'credenciais');
+  // PIN errado com o segredo certo: não abre.
+  await assert.rejects(C.abrir(registro, 'Luca', '4822', prf), (e) => e.codigo === 'credenciais');
+  // Os dois certos: abre, e a sessão guarda a trava em uso.
+  const aberto = await C.abrir(registro, 'luca', '4821', prf);
+  assert.deepEqual(aberto.estado, estado);
+  assert.equal(aberto.sessao.digital.id, trava.id);
+  assert.deepEqual(Array.from(aberto.sessao.digital.prf), Array.from(prf));
+  // O código de recuperação continua abrindo sem a digital (para quem troca de aparelho).
+  assert.deepEqual((await C.abrirComCodigo(registro, codigoRecuperacao)).estado, estado);
+});
+
+test('trava da digital: trocar o PIN mantém a trava; recuperar com o código desliga', async () => {
+  const { sessao, codigoRecuperacao } = await C.criar('Luca', '4821', { a: 1 }, RAPIDO);
+  const prf = segredoDoAparelho();
+  await C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: travaFalsa(prf) }, RAPIDO));
+  // Troca de PIN na mesma sessão: a trava continua.
+  const trocado = await C.definirAcesso(sessao, 'Luca', '739215', RAPIDO);
+  assert.ok(C.digitalDoRegistro(trocado));
+  await assert.rejects(C.abrir(trocado, 'Luca', '739215'), (e) => e.codigo === 'precisa-digital');
+  assert.deepEqual((await C.abrir(trocado, 'Luca', '739215', prf)).estado, { a: 1 });
+  // Sessão aberta pelo código não tem o segredo: trocar o PIN sem dizer o que fazer com a trava é recusado.
+  const pelaRecuperacao = (await C.abrirComCodigo(trocado, codigoRecuperacao)).sessao;
+  await assert.rejects(C.definirAcesso(pelaRecuperacao, 'Luca', '582913', RAPIDO), (e) => e.codigo === 'precisa-digital');
+  // Na recuperação a trava é desligada de propósito.
+  const recuperado = await C.definirAcesso(pelaRecuperacao, 'Luca', '582913', Object.assign({ digital: null }, RAPIDO));
+  assert.equal(C.digitalDoRegistro(recuperado), null);
+  assert.deepEqual((await C.abrir(recuperado, 'Luca', '582913')).estado, { a: 1 });
+});
+
+test('trava da digital: desligar volta a abrir só com usuário + PIN', async () => {
+  const { sessao } = await C.criar('Luca', '4821', { b: 2 }, RAPIDO);
+  const prf = segredoDoAparelho();
+  const ligado = await C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: travaFalsa(prf) }, RAPIDO));
+  assert.equal(await C.conferirPin(ligado, 'Luca', '4821', prf), true);
+  assert.equal(await C.conferirPin(ligado, 'Luca', '4821'), false);
+  assert.equal(await C.conferirPin(ligado, 'Luca', '4822', prf), false);
+  const desligado = await C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: null }, RAPIDO));
+  assert.equal(C.digitalDoRegistro(desligado), null);
+  assert.equal(sessao.digital, null);
+  assert.deepEqual((await C.abrir(desligado, 'Luca', '4821')).estado, { b: 2 });
+});
+
+test('trava da digital: regravar, outra aba e backup continuam funcionando', async () => {
+  const { sessao, codigoRecuperacao } = await C.criar('Luca', '4821', { n: 1 }, RAPIDO);
+  const prf = segredoDoAparelho();
+  const ligado = await C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: travaFalsa(prf) }, RAPIDO));
+  const regravado = await C.regravar(sessao, { n: 2 });
+  assert.deepEqual(regravado.pin, ligado.pin);
+  assert.deepEqual((await C.abrir(regravado, 'Luca', '4821', prf)).estado, { n: 2 });
+  // A outra aba (sem o segredo na sessão) lê com a chave dos dados.
+  const abaB = (await C.abrir(ligado, 'Luca', '4821', prf)).sessao;
+  abaB.digital = null;
+  assert.deepEqual(await C.lerComSessao(abaB, regravado), { n: 2 });
+  // Backup: com a trava ligada, usuário + PIN sozinhos não abrem; com o segredo ou com o código, sim.
+  const pacote = JSON.parse(JSON.stringify(await C.protegerBackup(sessao, '{"x":1}')));
+  await assert.rejects(C.abrirBackup(pacote, { usuario: 'Luca', pin: '4821' }), (e) => e.codigo === 'credenciais');
+  assert.equal(await C.abrirBackup(pacote, { usuario: 'Luca', pin: '4821', prf }), '{"x":1}');
+  assert.equal(await C.abrirBackup(pacote, { codigo: codigoRecuperacao }), '{"x":1}');
+});
+
+test('trava da digital: registro com trava malformada é recusado; segredo curto também', async () => {
+  const { registro, sessao } = await C.criar('Luca', '4821', {}, RAPIDO);
+  assert.equal(C.registroValido(Object.assign({}, registro, { pin: Object.assign({}, registro.pin, { digital: { id: '' , sal: 'x' } }) })), false);
+  assert.equal(C.registroValido(Object.assign({}, registro, { pin: Object.assign({}, registro.pin, { digital: { id: 'a', sal: 'b', transportes: [1] } }) })), false);
+  assert.equal(C.registroValido(Object.assign({}, registro, { recuperacao: Object.assign({}, registro.recuperacao, { digital: { id: 'a', sal: 'b' } }) })), false);
+  await assert.rejects(C.definirAcesso(sessao, 'Luca', '4821', Object.assign({ digital: travaFalsa(new Uint8Array(8)) }, RAPIDO)), /digital/);
+});
+
 test('a chave padrão usa 600 mil iterações', () => {
   assert.equal(C.ITERACOES, 600000);
 });

@@ -16,6 +16,12 @@
  * acertar também o nome de usuário (ele entra no cálculo e não fica gravado) e pagar 600 mil
  * rodadas de PBKDF2 por tentativa. Por isso PINs óbvios são recusados.
  *
+ * Trava extra opcional (digital, rosto ou PIN do Windows Hello): o aparelho devolve 32 bytes
+ * secretos (extensão PRF do WebAuthn, veja digital.js) só depois de conferir a pessoa. Com ela
+ * ligada, a fechadura do PIN passa a usar HKDF(PBKDF2(usuário + PIN) + segredo do aparelho):
+ * quem copiar os arquivos do navegador não abre nada só adivinhando o PIN. O código de
+ * recuperação continua abrindo (para quem troca de aparelho).
+ *
  * A versão 1 (chave derivada direto do usuário + PIN, sem recuperação) ainda abre e é
  * convertida para a versão 2 na primeira entrada.
  */
@@ -83,6 +89,10 @@
 
   function erroDanificado() {
     return Object.assign(new Error('Os dados protegidos estão danificados.'), { codigo: 'danificado' });
+  }
+
+  function erroPrecisaDigital() {
+    return Object.assign(new Error('Este acesso pede também a digital ou o Windows Hello deste aparelho.'), { codigo: 'precisa-digital' });
   }
 
   /* ---------------- usuário, PIN e código de recuperação ---------------- */
@@ -195,18 +205,84 @@
     });
   }
 
-  /** Guarda a chave dos dados cifrada com uma chave derivada de um segredo. */
-  function embrulhar(segredo, chaveBruta, iteracoes) {
-    var sal = aleatorio(16);
-    return derivarDeSegredo(segredo, sal, iteracoes).then(function (chave) {
-      return cifrarBytes(chave, chaveBruta);
-    }).then(function (pacote) {
-      return { iteracoes: iteracoes, sal: paraBase64(sal), iv: pacote.iv, dados: pacote.dados };
+  /* ---------------- trava da digital (segredo PRF do aparelho) ---------------- */
+
+  var INFO_DIGITAL = 'painel-da-vida/pin+digital/v1';
+
+  /** Bytes do segredo do aparelho (32 ou mais), ou null se não servir. */
+  function bytesDoSegredo(prf) {
+    if (!prf) return null;
+    var b = prf instanceof Uint8Array ? prf : (prf instanceof ArrayBuffer || ArrayBuffer.isView(prf) ? new Uint8Array(prf.buffer || prf, prf.byteOffset || 0, prf.byteLength) : null);
+    return b && b.length >= 32 ? b : null;
+  }
+
+  function digitalValida(d) {
+    return !!d && typeof d === 'object' && typeof d.id === 'string' && d.id.length > 0 && d.id.length <= 1400 &&
+      typeof d.sal === 'string' && d.sal.length > 0 &&
+      (d.transportes === undefined || (Array.isArray(d.transportes) && d.transportes.every(function (t) { return typeof t === 'string'; })));
+  }
+
+  /** O que fica gravado sobre a trava: só a identificação da chave do aparelho e o sal (nada secreto). */
+  function gravavelDaDigital(d) {
+    var g = { id: String(d.id), sal: String(d.sal) };
+    if (Array.isArray(d.transportes) && d.transportes.length) g.transportes = d.transportes.slice(0, 8).map(String);
+    return g;
+  }
+
+  /** A trava da digital do registro ({ id, sal, transportes }), ou null se não estiver ligada. */
+  function digitalDoRegistro(r) {
+    return r && r.versao === 2 && r.pin && r.pin.digital ? r.pin.digital : null;
+  }
+
+  /** Chave da fechadura do PIN com a trava ligada: HKDF(PBKDF2(usuário + PIN) || segredo do aparelho). */
+  function derivarComDigital(segredo, sal, iteracoes, prf) {
+    var c = cripto();
+    return c.subtle.importKey('raw', new TextEncoder().encode(segredo), 'PBKDF2', false, ['deriveBits']).then(function (material) {
+      return c.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: iteracoes, hash: 'SHA-256' }, material, 256);
+    }).then(function (bits) {
+      var juntos = new Uint8Array(32 + prf.length);
+      juntos.set(new Uint8Array(bits), 0);
+      juntos.set(prf, 32);
+      return c.subtle.importKey('raw', juntos, 'HKDF', false, ['deriveKey']);
+    }).then(function (material) {
+      return c.subtle.deriveKey(
+        { name: 'HKDF', hash: 'SHA-256', salt: sal, info: new TextEncoder().encode(INFO_DIGITAL) },
+        material,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
     });
   }
 
-  function desembrulhar(segredo, embrulho) {
-    return derivarDeSegredo(segredo, deBase64(embrulho.sal), embrulho.iteracoes).then(function (chave) {
+  /**
+   * Guarda a chave dos dados cifrada com uma chave derivada de um segredo.
+   * Com "digital" ({ id, sal, prf }), a chave também depende do segredo do aparelho.
+   */
+  function embrulhar(segredo, chaveBruta, iteracoes, digital) {
+    var sal = aleatorio(16);
+    var prf = digital ? bytesDoSegredo(digital.prf) : null;
+    if (digital && (!prf || !digitalValida(digital))) return Promise.reject(new Error('Trava da digital inválida.'));
+    var derivar = prf ? derivarComDigital(segredo, sal, iteracoes, prf) : derivarDeSegredo(segredo, sal, iteracoes);
+    return derivar.then(function (chave) {
+      return cifrarBytes(chave, chaveBruta);
+    }).then(function (pacote) {
+      var embrulho = { iteracoes: iteracoes, sal: paraBase64(sal), iv: pacote.iv, dados: pacote.dados };
+      if (prf) embrulho.digital = gravavelDaDigital(digital);
+      return embrulho;
+    });
+  }
+
+  function desembrulhar(segredo, embrulho, prf) {
+    var derivar;
+    if (embrulho.digital) {
+      var bytes = bytesDoSegredo(prf);
+      if (!bytes) return Promise.reject(erroPrecisaDigital());
+      derivar = derivarComDigital(segredo, deBase64(embrulho.sal), embrulho.iteracoes, bytes);
+    } else {
+      derivar = derivarDeSegredo(segredo, deBase64(embrulho.sal), embrulho.iteracoes);
+    }
+    return derivar.then(function (chave) {
       return decifrarBytes(chave, embrulho);
     });
   }
@@ -225,7 +301,10 @@
   function registroValido(r) {
     if (!r || typeof r !== 'object' || typeof r.iv !== 'string' || typeof r.dados !== 'string') return false;
     if (r.versao === 1) return typeof r.sal === 'string' && typeof r.iteracoes === 'number' && r.iteracoes >= 1000;
-    if (r.versao === 2) return embrulhoValido(r.pin) && embrulhoValido(r.recuperacao);
+    if (r.versao === 2) {
+      return embrulhoValido(r.pin) && embrulhoValido(r.recuperacao) && !r.recuperacao.digital &&
+        (r.pin.digital === undefined || digitalValida(r.pin.digital));
+    }
     return false;
   }
 
@@ -233,14 +312,22 @@
     return !!r && r.versao === 2;
   }
 
-  function novaSessao(chave, chaveBruta, registro, usuario, pin) {
+  /** A sessão guarda (só na memória) a trava em uso, com o segredo do aparelho, para trocar o PIN sem pedir a digital de novo. */
+  function novaSessao(chave, chaveBruta, registro, usuario, pin, digital) {
     return {
       chave: chave,
       chaveBruta: chaveBruta,
       registro: registro,
       usuario: usuario == null ? null : normalizarUsuario(usuario),
-      pin: pin == null ? null : String(pin)
+      pin: pin == null ? null : String(pin),
+      digital: digital || null
     };
+  }
+
+  function digitalDaSessao(gravada, prf) {
+    var d = gravavelDaDigital(gravada);
+    d.prf = bytesDoSegredo(prf);
+    return d;
   }
 
   /**
@@ -277,9 +364,13 @@
   /**
    * Abre o cofre com usuário + PIN. Rejeita com codigo "credenciais" se estiverem errados.
    * Num cofre da versão 1 devolve também { antigo: true }: quem chama deve recriá-lo (criar).
+   * Com a trava da digital ligada, "prf" é o segredo que o aparelho devolveu (digital.js);
+   * sem ele rejeita com codigo "precisa-digital".
    */
-  function abrir(registro, usuario, pin) {
+  function abrir(registro, usuario, pin, prf) {
     if (!registroValido(registro)) return Promise.reject(erroDanificado());
+    var digital = digitalDoRegistro(registro);
+    if (digital && !bytesDoSegredo(prf)) return Promise.reject(erroPrecisaDigital());
     if (registro.versao === 1) {
       return derivarChave(usuario, pin, deBase64(registro.sal), registro.iteracoes).then(function (chave) {
         return decifrarTexto(chave, registro).then(function (texto) {
@@ -289,12 +380,13 @@
         });
       });
     }
-    return desembrulhar(segredoDoPin(usuario, pin), registro.pin).then(null, function () {
+    return desembrulhar(segredoDoPin(usuario, pin), registro.pin, prf).then(null, function () {
       throw erroDeCredenciais();
     }).then(function (chaveBruta) {
       return importarChaveDosDados(chaveBruta).then(function (chave) {
         return abrirDados(chave, registro).then(function (estado) {
-          return { estado: estado, sessao: novaSessao(chave, chaveBruta, registro, usuario, pin) };
+          var naSessao = digital ? digitalDaSessao(digital, prf) : null;
+          return { estado: estado, sessao: novaSessao(chave, chaveBruta, registro, usuario, pin, naSessao) };
         });
       });
     });
@@ -319,17 +411,33 @@
     });
   }
 
-  /** Define usuário + PIN novos (troca de PIN ou depois da recuperação). Os dados não mudam. */
+  /**
+   * Define usuário + PIN novos (troca de PIN, depois da recuperação, ou ao ligar/desligar a
+   * trava da digital). Os dados não mudam.
+   * opcoes.digital: { id, sal, prf } liga (ou troca) a trava; null desliga. Sem essa opção,
+   * a trava que já está no registro continua ligada (a sessão precisa ter o segredo dela,
+   * senão rejeita com codigo "precisa-digital").
+   */
   function definirAcesso(sessao, usuario, pin, opcoes) {
     if (!usuarioValido(usuario)) return Promise.reject(new Error('O nome de usuário precisa ter de 2 a 40 caracteres.'));
     if (!pinValido(pin)) return Promise.reject(new Error('O PIN precisa ter de 4 a 6 números.'));
     if (!sessao || !sessao.chaveBruta || !temRecuperacao(sessao.registro)) return Promise.reject(new Error('Sessão inválida.'));
     var iteracoes = (opcoes && opcoes.iteracoes) || ITERACOES;
-    return embrulhar(segredoDoPin(usuario, pin), sessao.chaveBruta, iteracoes).then(function (embrulho) {
+    var digital;
+    if (opcoes && opcoes.digital !== undefined) {
+      digital = opcoes.digital;
+    } else {
+      var atual = digitalDoRegistro(sessao.registro);
+      if (!atual) digital = null;
+      else if (sessao.digital && sessao.digital.id === atual.id && sessao.digital.sal === atual.sal && bytesDoSegredo(sessao.digital.prf)) digital = sessao.digital;
+      else return Promise.reject(erroPrecisaDigital());
+    }
+    return embrulhar(segredoDoPin(usuario, pin), sessao.chaveBruta, iteracoes, digital).then(function (embrulho) {
       var registro = Object.assign({}, sessao.registro, { pin: embrulho });
       sessao.registro = registro;
       sessao.usuario = normalizarUsuario(usuario);
       sessao.pin = String(pin);
+      sessao.digital = digital ? digitalDaSessao(digital, digital.prf) : null;
       return registro;
     });
   }
@@ -361,15 +469,15 @@
     });
   }
 
-  /** Confere usuário + PIN contra o registro gravado (sem guardar nada). */
-  function conferirPin(registro, usuario, pin) {
+  /** Confere usuário + PIN (e o segredo do aparelho, se a trava estiver ligada) contra o registro gravado. */
+  function conferirPin(registro, usuario, pin, prf) {
     if (!pinValido(pin) || !registroValido(registro)) return Promise.resolve(false);
     if (registro.versao === 1) {
       return derivarChave(usuario, pin, deBase64(registro.sal), registro.iteracoes).then(function (chave) {
         return decifrarTexto(chave, registro).then(function () { return true; }, function () { return false; });
       });
     }
-    return desembrulhar(segredoDoPin(usuario, pin), registro.pin).then(function () { return true; }, function () { return false; });
+    return desembrulhar(segredoDoPin(usuario, pin), registro.pin, prf).then(function () { return true; }, function () { return false; });
   }
 
   /** Grava o estado de novo, com a mesma chave e um IV novo. */
@@ -395,7 +503,8 @@
   }
 
   /**
-   * Abre um backup protegido. "tentativas" pode ter: sessao (mesmo cofre), usuario + pin e codigo.
+   * Abre um backup protegido. "tentativas" pode ter: sessao (mesmo cofre), usuario + pin
+   * (+ prf, se o backup saiu com a trava da digital ligada) e codigo.
    * Formato 2 (antigo): só com usuário + PIN.
    */
   function abrirBackup(protegido, tentativas) {
@@ -407,7 +516,7 @@
       }
       if (t.usuario != null && t.pin != null) {
         caminho = caminho.then(null, function () {
-          return desembrulhar(segredoDoPin(t.usuario, t.pin), protegido.pin).then(importarChaveDosDados).then(function (chave) {
+          return desembrulhar(segredoDoPin(t.usuario, t.pin), protegido.pin, t.prf).then(importarChaveDosDados).then(function (chave) {
             return decifrarTexto(chave, protegido);
           });
         });
@@ -471,6 +580,7 @@
     normalizarCodigo: normalizarCodigo,
     registroValido: registroValido,
     temRecuperacao: temRecuperacao,
+    digitalDoRegistro: digitalDoRegistro,
     criar: criar,
     abrir: abrir,
     abrirComCodigo: abrirComCodigo,

@@ -30,6 +30,18 @@ Na primeira vez, o painel pede um **nome de usuário** e um **PIN de 4 a 6 núme
   e tem o botão **Trancar** na barra lateral; dá para **trocar o PIN** em Configurações (o código
   de recuperação continua o mesmo);
 - o backup exportado sai protegido: abre com o mesmo usuário e PIN ou com o código de recuperação;
+- **trava extra opcional: digital, rosto ou PIN do Windows Hello** (Configurações → Segurança →
+  "Trava extra"). Ligada, a entrada pede usuário + PIN **e** a confirmação do aparelho. Por
+  dentro, o aparelho devolve um segredo de 32 bytes (WebAuthn com a extensão PRF) que entra no
+  cálculo da chave junto com o PIN: sem este aparelho, nem quem copiar os arquivos do navegador
+  abre os dados só adivinhando o PIN. Para ligar, você confirma duas vezes (criar a chave e
+  testar a leitura). O código de recuperação continua abrindo (e desliga a trava), para o caso de
+  trocar de aparelho ou formatar. Com a trava ligada, o backup abre em outro aparelho só com o
+  código de recuperação. Só aparece onde funciona: no site publicado (https), num navegador com
+  digital/Windows Hello que ofereça a PRF (testado no Chrome e no Brave com autenticador virtual;
+  no Windows 11 o Brave informou suporte). Ao desligar, o painel pede ao aparelho para esquecer
+  a chave; se ela continuar listada, apague em Configurações do Windows → Contas → Chaves de
+  acesso (o nome é "Painel da Vida");
 - o site só carrega arquivos dele mesmo (política de segurança de conteúdo), não manda o
   endereço de origem para outros sites, pede para não aparecer em buscadores e não abre dentro
   de páginas de terceiros. As fontes vêm da própria pasta (nada é pedido ao Google).
@@ -38,7 +50,9 @@ Limite honesto: sem servidor, a proteção depende do que só você sabe. Contra
 adivinhar na tela, a espera entre erros resolve. Contra alguém que copie os arquivos do
 navegador, a pessoa teria que acertar o nome de usuário **e** o PIN, pagando 600 mil rodadas de
 PBKDF2 por tentativa; com um PIN curto e um nome de usuário fácil isso ainda é possível para quem
-tiver muito poder de computação. Mantenha o aparelho com bloqueio de tela. O código do site é
+tiver muito poder de computação. **Com a trava da digital ligada, esse ataque deixa de
+funcionar**: falta o segredo que só o aparelho calcula (e ele só sai depois da digital/Windows
+Hello). Mantenha o aparelho com bloqueio de tela. O código do site é
 público no GitHub, mas os seus dados nunca vão para lá.
 
 ## O que tem no painel
@@ -180,7 +194,8 @@ Em **Configurações**:
 
 - **Exportar backup** baixa um arquivo `painel-da-vida-backup-AAAA-MM-DD.json` com todos os seus
   dados, criptografado. Em outro aparelho ele abre com o mesmo usuário e PIN; se lá você usar
-  outro PIN, o painel pede o código de recuperação de quando o backup foi feito.
+  outro PIN (ou se a trava da digital estava ligada), o painel pede o código de recuperação de
+  quando o backup foi feito.
 - **Importar backup** lê esse arquivo, confere se é válido, mostra um resumo e só então
   substitui os dados (uma cópia dos dados anteriores fica guardada no navegador).
 - **Apagar tudo** pede confirmação duas vezes (é preciso digitar APAGAR).
@@ -196,11 +211,12 @@ ignora esses arquivos).
 node --test
 ```
 
-106 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
+119 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
 o UTC já virou o dia), virada do dia, sequência de hábitos, sorteio da ideia do dia, progressão
 do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, "Hoje na
 história" só em português, cofre criptografado (usuário + PIN, código de recuperação, troca de
-PIN, PINs fáceis, backup protegido), calendário até 2035, datas importantes, água, busca e vídeos.
+PIN, PINs fáceis, backup protegido, trava da digital com autenticador falso), calendário até
+2035, datas importantes, água, busca e vídeos.
 
 ## Detalhes úteis
 
@@ -226,6 +242,8 @@ css/estilo.css             temas claro e escuro
 css/fontes.css, fonts/     fontes locais (licença em fonts/LICENCAS.txt)
 js/nucleo.js               regras (datas, tarefas, hábitos, ideias, treino, histórico)
 js/armazenamento.js        localStorage, migração e backup
+js/cofre.js                criptografia (usuário + PIN, código de recuperação, trava da digital)
+js/digital.js              trava da digital / Windows Hello (WebAuthn + PRF)
 js/exercicios.js           57 exercícios e o plano semanal
 js/ideias.js               156 ideias e 30 perguntas de reflexão
 js/globo.js                globo pixelado (canvas)

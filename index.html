@@ -577,6 +577,19 @@
             <p class="entrada-erro" id="trocar-pin-erro" role="alert"></p>
             <button class="botao" type="submit"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span>Trocar PIN</span></button>
           </form>
+          <form id="form-digital" class="trocar-pin" novalidate hidden>
+            <input type="text" name="usuario" autocomplete="username" hidden>
+            <p class="rotulo-campo">Trava extra: digital ou Windows Hello</p>
+            <p class="dica" id="digital-explicacao"></p>
+            <div class="config-grade">
+              <div class="campo-grupo">
+                <label class="rotulo-campo" for="digital-pin-atual">PIN atual</label>
+                <input id="digital-pin-atual" class="campo campo-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+              </div>
+            </div>
+            <p class="entrada-erro" id="digital-erro" role="alert"></p>
+            <button class="botao" type="submit"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-cadeado"></use></svg><span id="digital-botao-texto">Ligar a trava</span></button>
+          </form>
           <form id="form-novo-codigo" class="trocar-pin" novalidate>
             <input type="text" name="usuario" autocomplete="username" hidden>
             <p class="rotulo-campo">Código de recuperação</p>
@@ -728,6 +741,7 @@
   <script src="js/nucleo.js"></script>
   <script src="js/armazenamento.js"></script>
   <script src="js/cofre.js"></script>
+  <script src="js/digital.js"></script>
   <script src="js/exercicios.js"></script>
   <script src="js/ideias.js"></script>
   <script src="js/globo.js"></script>
