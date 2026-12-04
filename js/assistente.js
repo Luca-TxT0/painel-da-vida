@@ -1,8 +1,9 @@
 /*
  * Painel da Vida — assistente com IA (só a lógica; a conversa na tela fica em painel-ia.js).
  *
- * Fala direto do navegador com a API que você escolher (Groq ou Gemini), usando a SUA chave.
- * A chave e a memória ficam no cofre criptografado. O que vai para a API em cada mensagem:
+ * Fala direto do navegador com o Groq e/ou o Gemini, usando as SUAS chaves. Com as duas salvas,
+ * quando uma falha (limite do plano grátis, chave recusada, fora do ar) a outra responde.
+ * As chaves e a memória ficam no cofre criptografado. O que vai para a API em cada mensagem:
  * suas instruções, a memória, um resumo do dia (se você deixar) e as últimas mensagens.
  *
  * A IA aprende com marcas no fim da resposta, que o painel tira do texto:
@@ -26,12 +27,14 @@
   var PROVEDORES = {
     groq: {
       nome: 'Groq',
+      curto: 'Groq',
       host: 'https://api.groq.com',
       linkChave: 'https://console.groq.com/keys',
       preferidos: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant']
     },
     gemini: {
       nome: 'Gemini (Google)',
+      curto: 'Gemini',
       host: 'https://generativelanguage.googleapis.com',
       linkChave: 'https://aistudio.google.com/apikey',
       preferidos: ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
@@ -54,14 +57,115 @@
     return Object.prototype.hasOwnProperty.call(PROVEDORES, p);
   }
 
+  function nomeCurto(p) {
+    return PROVEDORES[p] ? PROVEDORES[p].curto : 'serviço';
+  }
+
   /** Confere o formato da chave colada (sem espaços, tamanho razoável). Devolve um aviso ou ''. */
   function conferirChave(provedor, chave) {
     var c = typeof chave === 'string' ? chave.trim() : '';
     if (!c) return 'Cole a chave da API.';
     if (!/^[\w.-]{20,200}$/.test(c)) return 'Essa chave tem um formato estranho: confira se colou só a chave, inteira.';
     if (provedor === 'groq' && c.indexOf('gsk_') !== 0) return 'Chaves do Groq costumam começar com "gsk_". Confira se é a chave certa.';
-    if (provedor === 'gemini' && c.indexOf('AIza') !== 0) return 'Chaves do Gemini costumam começar com "AIza". Confira se é a chave certa.';
+    // O AI Studio passou a criar chaves que começam com "AQ."; as antigas começam com "AIza".
+    if (provedor === 'gemini' && !/^(AQ\.|AIza)/.test(c)) return 'Chaves do Gemini costumam começar com "AQ." ou "AIza". Confira se é a chave certa.';
     return '';
+  }
+
+  /* ---------------------------- duas chaves: a outra responde ---------------------------- */
+
+  var OUTRO = { groq: 'gemini', gemini: 'groq' };
+
+  function outroProvedor(p) {
+    return OUTRO[p] || 'gemini';
+  }
+
+  /** O serviço tem chave e modelo salvos? */
+  function prontoPara(a, p) {
+    return !!(a && a.chaves && a.modelos && a.chaves[p] && a.modelos[p]);
+  }
+
+  /**
+   * Em que ordem tentar: a IA escolhida primeiro e, com a troca ligada, a outra (só as que
+   * têm chave). "descanso" = { groq: atéMs, gemini: atéMs }: quem falhou há pouco (limite,
+   * fora do ar) vai para o fim da fila até o descanso acabar, para não esperar uma falha certa.
+   */
+  function ordemDeTentativa(a, descanso, agoraMs) {
+    var principal = provedorValido(a && a.provedor) ? a.provedor : 'groq';
+    var lista = [principal, outroProvedor(principal)].filter(function (p) { return prontoPara(a, p); });
+    if (!a.trocar) return lista.slice(0, 1);
+    var d = descanso || {};
+    function descansando(p) { return d[p] > agoraMs ? 1 : 0; }
+    return lista.sort(function (x, y) { return descansando(x) - descansando(y); });
+  }
+
+  /**
+   * Transforma o erro de uma tentativa em { provedor, codigo, status, texto }.
+   * codigo: cancelado | tempo | rede | http | formato | vazia | bloqueada
+   * (erros HTTP chegam como Error com .http = true e .status).
+   */
+  function classificarFalha(provedor, erro, cancelado) {
+    var f = { provedor: provedor, codigo: 'rede', status: 0, texto: '' };
+    var nome = PROVEDORES[provedor] ? PROVEDORES[provedor].nome : 'serviço';
+    if (erro && erro.name === 'AbortError') {
+      if (cancelado) f.codigo = 'cancelado';
+      else {
+        f.codigo = 'tempo';
+        f.texto = 'O ' + nome + ' demorou demais para responder. Tente de novo.';
+      }
+    } else if (erro && erro.http) {
+      f.codigo = 'http';
+      f.status = Number(erro.status) || 0;
+      f.texto = erro.message;
+    } else if (erro && (erro.codigo === 'vazia' || erro.codigo === 'bloqueada')) {
+      f.codigo = erro.codigo;
+      f.texto = erro.message;
+    } else if (erro instanceof SyntaxError) {
+      f.codigo = 'formato';
+      f.texto = 'A resposta do ' + nome + ' veio num formato estranho. Tente de novo.';
+    } else {
+      f.texto = erroAmigavel(provedor, 0);
+    }
+    return f;
+  }
+
+  /** Vale passar para a outra IA? Não quando você cancelou nem quando a IA recusou o conteúdo. */
+  function erroTrocavel(f) {
+    return !!f && f.codigo !== 'cancelado' && f.codigo !== 'bloqueada';
+  }
+
+  /** Por quanto tempo (ms) essa IA fica no fim da fila depois da falha. */
+  function tempoDeDescanso(f) {
+    if (!f) return 0;
+    if (f.codigo === 'http') {
+      if (f.status === 429 || f.status === 413) return 2 * 60000; // limite por minuto do plano grátis
+      if (f.status === 400 || f.status === 401 || f.status === 403 || f.status === 404) return 10 * 60000; // chave ou modelo
+      return 60000;
+    }
+    if (f.codigo === 'tempo' || f.codigo === 'rede' || f.codigo === 'formato') return 60000;
+    return 0;
+  }
+
+  /** Frase curta para mostrar quando a outra IA respondeu. */
+  function avisoDeTroca(f, usado) {
+    var motivo = 'não respondeu';
+    if (f.codigo === 'http') {
+      if (f.status === 429 || f.status === 413) motivo = 'atingiu o limite do plano grátis';
+      else if (f.status === 401 || f.status === 403) motivo = 'não aceitou a chave';
+      else if (f.status === 404) motivo = 'não achou o modelo';
+      else if (f.status >= 500) motivo = 'está com problema';
+      else motivo = 'recusou o pedido';
+    } else if (f.codigo === 'tempo') motivo = 'demorou demais';
+    else if (f.codigo === 'vazia') motivo = 'mandou uma resposta vazia';
+    else if (f.codigo === 'formato') motivo = 'mandou uma resposta estranha';
+    return 'O ' + nomeCurto(f.provedor) + ' ' + motivo + ', então quem respondeu foi o ' + nomeCurto(usado) + '.';
+  }
+
+  /** Texto do erro quando nenhuma IA respondeu. */
+  function textoDasFalhas(falhas) {
+    var comTexto = (falhas || []).filter(function (f) { return f && f.texto; });
+    if (comTexto.length <= 1) return comTexto.length ? comTexto[0].texto : '';
+    return 'Nenhuma das duas IAs respondeu agora. ' + comTexto.map(function (f) { return f.texto; }).join(' ');
   }
 
   /* ---------------------------- pedidos ---------------------------- */
@@ -197,12 +301,20 @@
       var e = j && (Array.isArray(j) ? j[0] && j[0].error : j.error);
       if (e && typeof e.message === 'string') detalhe = e.message;
     } catch (x) { /* corpo não é JSON */ }
+    var bruto = typeof corpo === 'string' ? corpo : corpo ? JSON.stringify(corpo) : '';
     if (!status) return 'Não consegui falar com o ' + nome + '. Confira a internet e tente de novo.';
+    // Problemas conhecidos das chaves novas do Google (as que começam com "AQ.").
+    if (/ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(bruto)) {
+      return 'O ' + nome + ' não aceitou esse tipo de chave. Crie uma chave nova em aistudio.google.com/apikey e cole de novo.';
+    }
+    if (/API_KEY_SERVICE_BLOCKED|SERVICE_DISABLED/.test(bruto)) {
+      return 'A API do ' + nome + ' está bloqueada no projeto dessa chave. Crie uma chave nova em aistudio.google.com/apikey (de preferência num projeto novo).';
+    }
     if (status === 401 || status === 403 || /API key not valid|invalid api key|API_KEY_INVALID/i.test(detalhe)) {
       return 'A chave do ' + nome + ' não foi aceita. Confira se colou a chave inteira ou crie outra.';
     }
     if (status === 429) return 'Limite do plano grátis do ' + nome + ' atingido. Espere um minuto (ou até amanhã, se for o limite do dia) e tente de novo.';
-    if (status === 404) return 'O modelo escolhido não existe mais no ' + nome + '. Toque em "Conectar" de novo para escolher outro.';
+    if (status === 404) return 'O modelo escolhido não existe mais no ' + nome + '. Abra os ajustes e toque em "Reconectar" para escolher outro.';
     if (status === 413) return 'A mensagem ficou grande demais. Apague a conversa ou escreva algo mais curto.';
     if (status >= 500) return 'O ' + nome + ' está com problema agora (erro ' + status + '). Tente daqui a pouco.';
     return 'O ' + nome + ' recusou o pedido (erro ' + status + ')' + (detalhe ? ': ' + detalhe.slice(0, 160) : '.');
@@ -383,7 +495,16 @@
     LIMITE_MEMORIA: LIMITE_MEMORIA,
     LIMITE_CONVERSA: LIMITE_CONVERSA,
     provedorValido: provedorValido,
+    nomeCurto: nomeCurto,
     conferirChave: conferirChave,
+    outroProvedor: outroProvedor,
+    prontoPara: prontoPara,
+    ordemDeTentativa: ordemDeTentativa,
+    classificarFalha: classificarFalha,
+    erroTrocavel: erroTrocavel,
+    tempoDeDescanso: tempoDeDescanso,
+    avisoDeTroca: avisoDeTroca,
+    textoDasFalhas: textoDasFalhas,
     pedidoModelos: pedidoModelos,
     lerModelos: lerModelos,
     escolherModelo: escolherModelo,

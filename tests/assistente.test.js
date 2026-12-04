@@ -11,9 +11,110 @@ test('conferirChave: vazia, formato estranho, prefixo diferente e ok', () => {
   assert.equal(A.conferirChave('groq', '   '), 'Cole a chave da API.');
   assert.match(A.conferirChave('groq', 'gsk_ com espaço ' + 'a'.repeat(20)), /formato estranho/);
   assert.match(A.conferirChave('groq', 'x'.repeat(30)), /costumam começar com "gsk_"/);
-  assert.match(A.conferirChave('gemini', 'x'.repeat(30)), /costumam começar com "AIza"/);
+  assert.match(A.conferirChave('gemini', 'x'.repeat(30)), /costumam começar com "AQ\." ou "AIza"/);
   assert.equal(A.conferirChave('groq', '  ' + CHAVE_GROQ + '\n'), '');
   assert.equal(A.conferirChave('gemini', CHAVE_GEMINI), '');
+  // O AI Studio agora cria chaves que começam com "AQ." (com ponto): não pode dar aviso falso.
+  assert.equal(A.conferirChave('gemini', 'AQ.' + 'Ab_c-1'.repeat(8)), '');
+  assert.match(A.conferirChave('gemini', 'AQ' + 'x'.repeat(30)), /costumam começar/);
+});
+
+/* ---------------------------- duas chaves ---------------------------- */
+
+function comChaves(extra) {
+  return Object.assign({
+    provedor: 'groq',
+    chaves: { groq: CHAVE_GROQ, gemini: CHAVE_GEMINI },
+    modelos: { groq: 'openai/gpt-oss-120b', gemini: 'gemini-3.5-flash' },
+    trocar: true
+  }, extra);
+}
+
+test('ordemDeTentativa: a primeira IA, depois a outra; só as que têm chave', () => {
+  assert.deepEqual(A.ordemDeTentativa(comChaves(), {}, 0), ['groq', 'gemini']);
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ provedor: 'gemini' }), {}, 0), ['gemini', 'groq']);
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ trocar: false }), {}, 0), ['groq'], 'troca desligada: só a primeira');
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ chaves: { groq: '', gemini: CHAVE_GEMINI } }), {}, 0), ['gemini']);
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ chaves: { groq: '', gemini: CHAVE_GEMINI }, trocar: false }), {}, 0), ['gemini'],
+    'sem a chave da primeira, a outra responde mesmo com a troca desligada');
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ modelos: { groq: 'x', gemini: '' } }), {}, 0), ['groq'], 'sem modelo não conta');
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ chaves: { groq: '', gemini: '' } }), {}, 0), []);
+  assert.equal(A.prontoPara(comChaves(), 'groq'), true);
+  assert.equal(A.prontoPara({}, 'groq'), false);
+  assert.equal(A.outroProvedor('groq'), 'gemini');
+  assert.equal(A.outroProvedor('gemini'), 'groq');
+});
+
+test('ordemDeTentativa: quem está descansando vai para o fim até o descanso acabar', () => {
+  const agora = 1000000;
+  assert.deepEqual(A.ordemDeTentativa(comChaves(), { groq: agora + 5000 }, agora), ['gemini', 'groq']);
+  assert.deepEqual(A.ordemDeTentativa(comChaves(), { groq: agora - 1 }, agora), ['groq', 'gemini'], 'descanso acabou');
+  assert.deepEqual(A.ordemDeTentativa(comChaves(), { groq: agora + 5000, gemini: agora + 5000 }, agora), ['groq', 'gemini'],
+    'as duas descansando: mantém a ordem e tenta mesmo assim');
+  assert.deepEqual(A.ordemDeTentativa(comChaves({ trocar: false }), { groq: agora + 5000 }, agora), ['groq'],
+    'troca desligada: nunca muda de IA sozinha');
+});
+
+test('classificarFalha: limite, chave, demora, cancelamento, rede, formato e respostas vazias', () => {
+  const http = (status) => Object.assign(new Error('msg ' + status), { http: true, status });
+  const abort = () => Object.assign(new Error('abortado'), { name: 'AbortError' });
+  assert.deepEqual(A.classificarFalha('groq', http(429), false), { provedor: 'groq', codigo: 'http', status: 429, texto: 'msg 429' });
+  const tempo = A.classificarFalha('gemini', abort(), false);
+  assert.equal(tempo.codigo, 'tempo');
+  assert.match(tempo.texto, /Gemini \(Google\) demorou demais/);
+  assert.equal(A.classificarFalha('groq', abort(), true).codigo, 'cancelado');
+  const rede = A.classificarFalha('groq', new TypeError('Failed to fetch'), false);
+  assert.equal(rede.codigo, 'rede');
+  assert.match(rede.texto, /Confira a internet/);
+  assert.equal(A.classificarFalha('groq', new SyntaxError('x'), false).codigo, 'formato');
+  assert.equal(A.classificarFalha('groq', Object.assign(new Error('vazia'), { codigo: 'vazia' }), false).codigo, 'vazia');
+  assert.equal(A.classificarFalha('gemini', Object.assign(new Error('filtro'), { codigo: 'bloqueada' }), false).codigo, 'bloqueada');
+});
+
+test('erroTrocavel: troca em limite, chave, servidor, demora e rede; nunca quando você cancelou ou a IA recusou', () => {
+  [429, 413, 400, 401, 403, 404, 500, 503].forEach((status) => {
+    assert.equal(A.erroTrocavel({ codigo: 'http', status }), true, 'status ' + status);
+  });
+  ['tempo', 'rede', 'formato', 'vazia'].forEach((codigo) => assert.equal(A.erroTrocavel({ codigo }), true, codigo));
+  assert.equal(A.erroTrocavel({ codigo: 'cancelado' }), false);
+  assert.equal(A.erroTrocavel({ codigo: 'bloqueada' }), false, 'o filtro de segurança não é contornado com a outra IA');
+  assert.equal(A.erroTrocavel(null), false);
+});
+
+test('tempoDeDescanso: limite descansa 2 min, chave/modelo 10 min, fora do ar 1 min', () => {
+  assert.equal(A.tempoDeDescanso({ codigo: 'http', status: 429 }), 120000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'http', status: 413 }), 120000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'http', status: 401 }), 600000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'http', status: 404 }), 600000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'http', status: 503 }), 60000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'tempo' }), 60000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'rede' }), 60000);
+  assert.equal(A.tempoDeDescanso({ codigo: 'vazia' }), 0);
+  assert.equal(A.tempoDeDescanso({ codigo: 'cancelado' }), 0);
+  assert.equal(A.tempoDeDescanso(null), 0);
+});
+
+test('avisoDeTroca e textoDasFalhas: frases claras', () => {
+  assert.equal(A.avisoDeTroca({ provedor: 'groq', codigo: 'http', status: 429 }, 'gemini'),
+    'O Groq atingiu o limite do plano grátis, então quem respondeu foi o Gemini.');
+  assert.equal(A.avisoDeTroca({ provedor: 'gemini', codigo: 'http', status: 401 }, 'groq'),
+    'O Gemini não aceitou a chave, então quem respondeu foi o Groq.');
+  assert.match(A.avisoDeTroca({ provedor: 'groq', codigo: 'http', status: 503 }, 'gemini'), /Groq está com problema/);
+  assert.match(A.avisoDeTroca({ provedor: 'groq', codigo: 'tempo' }, 'gemini'), /Groq demorou demais/);
+  assert.match(A.avisoDeTroca({ provedor: 'groq', codigo: 'rede' }, 'gemini'), /Groq não respondeu/);
+
+  assert.equal(A.textoDasFalhas([{ texto: 'Só uma.' }]), 'Só uma.');
+  assert.equal(A.textoDasFalhas([{ texto: 'Groq: limite.' }, { texto: 'Gemini: chave.' }]),
+    'Nenhuma das duas IAs respondeu agora. Groq: limite. Gemini: chave.');
+  assert.equal(A.textoDasFalhas([{ codigo: 'cancelado', texto: '' }]), '');
+  assert.equal(A.textoDasFalhas([]), '');
+});
+
+test('erroAmigavel: problemas conhecidos das chaves novas do Google', () => {
+  const tipo = JSON.stringify({ error: { code: 401, status: 'UNAUTHENTICATED', details: [{ reason: 'ACCESS_TOKEN_TYPE_UNSUPPORTED' }] } });
+  assert.match(A.erroAmigavel('gemini', 401, tipo), /não aceitou esse tipo de chave\. Crie uma chave nova em aistudio\.google\.com\/apikey/);
+  const bloqueada = { error: { code: 403, details: [{ reason: 'API_KEY_SERVICE_BLOCKED' }] } };
+  assert.match(A.erroAmigavel('gemini', 403, bloqueada), /bloqueada no projeto dessa chave/);
 });
 
 test('a chave vai no cabeçalho, nunca no endereço', () => {

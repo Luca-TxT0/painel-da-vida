@@ -33,14 +33,16 @@ test('migração: dados sem versão (esquema 0) viram esquema atual com padrões
   assert.deepEqual(e.habitos, []);
 });
 
-test('migração 1 -> 2 -> 3: dados da primeira versão ganham datas, anotações, água, bloqueio, lembretes, basquete e assistente', () => {
+test('migração 1 -> 2 -> 3 -> 4: dados da primeira versão ganham datas, anotações, água, bloqueio, lembretes, basquete e assistente', () => {
   const v1 = { versaoEsquema: 1, config: { nome: 'Luca', tema: 'escuro' }, tarefas: [], diario: { '2026-12-01': { aprendi: 'x', nota: '' } } };
   const e = A.prepararEstado(v1);
-  assert.equal(e.versaoEsquema, 3);
+  assert.equal(e.versaoEsquema, 4);
   assert.deepEqual(e.lembretes, { itens: [], resumo: { ligado: false, hora: '08:00' }, avisados: {}, feitos: {} });
   assert.deepEqual(e.basquete, { time: null, trocas: {}, quiz: {}, arremesso: { recorde: 0, dias: {} } });
   assert.equal(e.assistente.provedor, 'groq');
-  assert.equal(e.assistente.chave, '');
+  assert.deepEqual(e.assistente.chaves, { groq: '', gemini: '' });
+  assert.deepEqual(e.assistente.modelos, { groq: '', gemini: '' });
+  assert.equal(e.assistente.trocar, true, 'a troca automática já vem ligada');
   assert.equal(e.assistente.lerDiario, false, 'o diário fica fora da IA até você ligar');
   assert.deepEqual(e.datas, []);
   assert.deepEqual(e.notas, []);
@@ -48,6 +50,51 @@ test('migração 1 -> 2 -> 3: dados da primeira versão ganham datas, anotaçõe
   assert.equal(e.config.bloqueioMin, 10);
   assert.equal(e.config.tema, 'escuro');
   assert.equal(e.diario['2026-12-01'].humor, null);
+});
+
+// Chaves falsas, só com o formato certo (nenhuma chave de verdade nos testes).
+const CHAVE_GROQ = 'gsk_' + 'a'.repeat(40);
+const CHAVE_GEMINI = 'AQ.' + 'b'.repeat(40);
+
+test('migração 3 -> 4: a chave única vira a chave do serviço que estava escolhido', () => {
+  const v3 = {
+    versaoEsquema: 3,
+    assistente: { provedor: 'gemini', chave: CHAVE_GEMINI, modelo: 'gemini-3.5-flash', estilo: 'curto', memorias: [{ texto: 'gosta de NBA' }] }
+  };
+  const e = A.prepararEstado(v3);
+  assert.equal(e.versaoEsquema, 4);
+  assert.equal(e.assistente.provedor, 'gemini');
+  assert.deepEqual(e.assistente.chaves, { groq: '', gemini: CHAVE_GEMINI });
+  assert.deepEqual(e.assistente.modelos, { groq: '', gemini: 'gemini-3.5-flash' });
+  assert.equal(e.assistente.trocar, true);
+  assert.equal(e.assistente.estilo, 'curto');
+  assert.equal(e.assistente.memorias[0].texto, 'gosta de NBA');
+  assert.equal('chave' in e.assistente, false, 'o campo antigo some');
+  assert.equal('modelo' in e.assistente, false);
+
+  const semChave = A.prepararEstado({ versaoEsquema: 3, assistente: { provedor: 'groq', chave: '', modelo: '' } });
+  assert.deepEqual(semChave.assistente.chaves, { groq: '', gemini: '' });
+});
+
+test('assistente: duas chaves, chave inválida descartada e a primeira IA sempre com chave', () => {
+  const e = A.normalizar({
+    assistente: {
+      provedor: 'groq',
+      chaves: { groq: 'curta', gemini: CHAVE_GEMINI, outra: CHAVE_GROQ },
+      modelos: { groq: 'llama-3.3-70b-versatile', gemini: 'gemini 3 <script>' },
+      trocar: false
+    }
+  });
+  assert.deepEqual(e.assistente.chaves, { groq: '', gemini: CHAVE_GEMINI }, 'só groq e gemini, e só chaves com formato válido');
+  assert.equal(e.assistente.modelos.groq, '', 'sem chave, sem modelo');
+  assert.equal(e.assistente.modelos.gemini, '', 'modelo com caracteres estranhos é descartado');
+  assert.equal(e.assistente.provedor, 'gemini', 'o Groq ficou sem chave: o Gemini passa a ser o primeiro');
+  assert.equal(e.assistente.trocar, false);
+
+  const duas = A.normalizar({ assistente: { provedor: 'gemini', chaves: { groq: CHAVE_GROQ, gemini: CHAVE_GEMINI }, modelos: { groq: 'openai/gpt-oss-120b', gemini: 'gemini-3.5-flash' } } });
+  assert.equal(duas.assistente.provedor, 'gemini');
+  assert.equal(duas.assistente.modelos.groq, 'openai/gpt-oss-120b');
+  assert.equal(duas.assistente.trocar, true);
 });
 
 test('datas, anotações e água inválidas são descartadas', () => {

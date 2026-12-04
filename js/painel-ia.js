@@ -2,8 +2,10 @@
  * Painel da Vida — a gaveta da assistente (conversa, chave, jeito e memória).
  *
  * A lógica (pedidos, leitura das respostas, marcas, memória) fica em assistente.js.
- * A conversa vai direto do navegador para o Groq ou o Gemini com a chave que você colou;
- * a chave, a memória e a conversa ficam no cofre criptografado do painel.
+ * A conversa vai direto do navegador para o Groq ou o Gemini com a chave que você colou.
+ * Com as duas chaves salvas, se a primeira IA falhar (limite do plano grátis, chave recusada,
+ * fora do ar), a outra responde na mesma hora.
+ * As chaves, a memória e a conversa ficam no cofre criptografado do painel.
  * As ações que a IA sugere (tarefa, lembrete, data, meta, hábito) só acontecem com o seu clique.
  */
 (function (raiz) {
@@ -33,7 +35,7 @@
     ],
     gemini: [
       ['Entre em ', ['aistudio.google.com/apikey', 'https://aistudio.google.com/apikey'], ' com a sua conta Google.'],
-      ['Toque em "Create API key" (Criar chave de API) e copie a chave. Ela começa com AIza.'],
+      ['Toque em "Create API key" (Criar chave de API) e copie a chave. Ela começa com AQ. (as mais antigas começam com AIza).'],
       ['Cole abaixo e toque em Conectar.']
     ]
   };
@@ -43,12 +45,16 @@
     gemini: 'Grátis e sem cartão, mas só para maiores de 18 anos (regra do Google). No plano grátis, o Google pode usar as conversas para melhorar os produtos dele, e pessoas podem revisar trechos. Não mande senhas, documentos nem dados de outras pessoas.'
   };
 
+  var AVISO_DUAS = 'Com as duas chaves salvas, a conversa pode ir para qualquer um dos dois serviços.';
+
   var sessao = novaSessao();
 
   function novaSessao() {
     return {
-      controle: null, enviando: false, cancelado: false, erro: null,
-      conectando: false, provedorForm: null, modelos: [], modelosDe: '', buscandoModelos: false,
+      pedido: null, enviando: false, tentando: '', erro: null,
+      descanso: {}, trocas: {},
+      conectando: false, provedorForm: null,
+      modelos: { groq: [], gemini: [] }, modelosDe: {}, buscando: {},
       acoes: {}, aprendeu: {}, abridor: null, assinatura: ''
     };
   }
@@ -58,7 +64,11 @@
   function gavetaAberta() { var g = $('painel-ia'); return !!g && !g.hidden; }
   function ia() { return api.estado().assistente; }
   function nomeDo(provedor) { return A.PROVEDORES[provedor] ? A.PROVEDORES[provedor].nome : provedor; }
-  function conectada() { var a = ia(); return !!(a.chave && a.modelo); }
+  function curto(provedor) { return A.nomeCurto(provedor); }
+  /** Ordem em que as IAs seriam tentadas agora (vazia = nenhuma conectada). */
+  function ordem() { return A.ordemDeTentativa(ia(), sessao.descanso, Date.now()); }
+  function conectada() { var a = ia(); return A.prontoPara(a, 'groq') || A.prontoPara(a, 'gemini'); }
+  function duasProntas() { var a = ia(); return A.prontoPara(a, 'groq') && A.prontoPara(a, 'gemini'); }
 
   function buscar(url, opcoes, limiteMs, controleExterno) {
     var controle = controleExterno || (typeof AbortController === 'function' ? new AbortController() : null);
@@ -130,26 +140,38 @@
 
   /* ---------------------------- ajustes ---------------------------- */
 
+  /** O serviço escolhido nos botões Groq/Gemini (é a chave que o formulário mostra e edita). */
   function provedorDoForm() {
-    var marcado = document.querySelector('input[name="ia-provedor"]:checked');
-    return marcado && A.provedorValido(marcado.value) ? marcado.value : ia().provedor;
+    var p = sessao.provedorForm;
+    return A.provedorValido(p) ? p : ia().provedor;
   }
 
   function renderStatus() {
     var s = $('ia-status');
     if (!s || !aberto()) return;
     var a = ia();
-    if (!conectada()) s.textContent = 'nenhuma IA conectada';
-    else s.textContent = (sessao.enviando ? 'pensando… · ' : '') + nomeDo(a.provedor) + ' · ' + a.modelo;
+    var fila = ordem();
+    if (!fila.length) {
+      s.textContent = 'nenhuma IA conectada';
+      return;
+    }
+    var agora = sessao.enviando && sessao.tentando ? sessao.tentando : fila[0];
+    var reserva = fila.filter(function (p) { return p !== agora; })[0];
+    s.textContent = (sessao.enviando ? 'pensando… · ' : '') + nomeDo(agora) + ' · ' + a.modelos[agora] +
+      (reserva ? ' · reserva: ' + curto(reserva) : '');
   }
 
   function renderAjustes() {
     if (!aberto()) return;
     var a = ia();
-    var prov = sessao.provedorForm || a.provedor;
+    var prov = provedorDoForm();
+    var duas = duasProntas();
     Array.prototype.forEach.call(document.querySelectorAll('input[name="ia-provedor"]'), function (r) {
       r.checked = r.value === prov;
     });
+    $('ia-chaves-situacao').textContent = ['groq', 'gemini'].map(function (p) {
+      return curto(p) + ': ' + (A.prontoPara(a, p) ? 'chave salva' + (a.provedor === p && duas ? ' (usada primeiro)' : '') : 'sem chave');
+    }).join(' · ');
 
     var passos = $('ia-passos');
     limpar(passos);
@@ -158,15 +180,29 @@
         return Array.isArray(p) ? el('a', { href: p[1], target: '_blank', rel: 'noopener noreferrer', texto: p[0] }) : p;
       })));
     });
-    $('ia-privacidade').textContent = PRIVACIDADE[prov];
+    $('ia-privacidade').textContent = PRIVACIDADE[prov] + (duas ? ' ' + AVISO_DUAS : '');
 
-    var mesma = !!a.chave && a.provedor === prov;
+    var salva = !!a.chaves[prov];
     var campo = $('ia-chave');
-    campo.placeholder = mesma ? 'Chave salva (cole outra para trocar)' : (prov === 'groq' ? 'gsk_…' : 'AIza…');
-    $('ia-esquecer').hidden = !a.chave;
+    $('ia-chave-rotulo').textContent = 'Chave do ' + curto(prov);
+    campo.placeholder = salva ? 'Chave salva (cole outra para trocar)' : (prov === 'groq' ? 'gsk_…' : 'AQ.… ou AIza…');
+    var esquecer = $('ia-esquecer');
+    esquecer.hidden = !salva;
+    esquecer.textContent = 'Esquecer a chave do ' + curto(prov);
     var conectar = $('ia-conectar');
-    conectar.textContent = sessao.conectando ? 'Conectando…' : mesma ? 'Reconectar' : 'Conectar';
+    conectar.textContent = sessao.conectando ? 'Conectando…' : salva ? 'Reconectar' : 'Conectar';
     conectar.disabled = sessao.conectando;
+
+    var faltam = ['groq', 'gemini'].filter(function (p) { return !A.prontoPara(a, p); });
+    $('ia-duas-dica').textContent = duas
+      ? 'As duas chaves estão salvas. Quando a primeira estourar o limite do plano grátis, recusar a chave ou sair do ar, a outra responde na hora.'
+      : (faltam.length === 2 ? 'Salve a chave do Groq e a do Gemini' : 'Salve também a chave do ' + curto(faltam[0])) +
+        ': quando uma IA estourar o limite do plano grátis, a outra responde na hora.';
+    var principal = $('ia-principal');
+    if (document.activeElement !== principal) principal.value = a.provedor;
+    principal.disabled = !duas;
+    $('ia-trocar').checked = a.trocar;
+    $('ia-trocar').disabled = !duas;
 
     if (document.activeElement !== $('ia-estilo')) $('ia-estilo').value = a.estilo;
     $('ia-compartilhar').checked = a.compartilharDia;
@@ -176,52 +212,56 @@
     renderMemorias();
   }
 
+  /** Seletor de modelo do serviço escolhido no formulário. */
   function renderModelos() {
     var sel = $('ia-modelo');
     var a = ia();
+    var prov = provedorDoForm();
+    $('ia-modelo-rotulo').textContent = 'Modelo do ' + curto(prov);
     if (document.activeElement === sel) return;
     limpar(sel);
-    var lista = sessao.modelosDe === a.provedor ? sessao.modelos.slice() : [];
-    if (a.modelo && lista.indexOf(a.modelo) < 0) lista.unshift(a.modelo);
-    if (!a.chave || !lista.length) {
-      sel.appendChild(el('option', { value: '', texto: 'Conecte uma IA primeiro' }));
+    var lista = sessao.modelosDe[prov] ? sessao.modelos[prov].slice() : [];
+    var salvo = a.modelos[prov];
+    if (salvo && lista.indexOf(salvo) < 0) lista.unshift(salvo);
+    if (!a.chaves[prov] || !lista.length) {
+      sel.appendChild(el('option', { value: '', texto: 'Conecte o ' + curto(prov) + ' primeiro' }));
       sel.disabled = true;
       return;
     }
     sel.disabled = false;
-    var recomendado = A.escolherModelo(a.provedor, lista);
-    var preferidos = A.PROVEDORES[a.provedor].preferidos;
-    function ordem(id) { var i = preferidos.indexOf(id); return i < 0 ? 99 : i; }
-    lista.sort(function (x, y) { return ordem(x) - ordem(y) || (x < y ? -1 : 1); }).forEach(function (id) {
+    var recomendado = A.escolherModelo(prov, lista);
+    var preferidos = A.PROVEDORES[prov].preferidos;
+    function posicao(id) { var i = preferidos.indexOf(id); return i < 0 ? 99 : i; }
+    lista.sort(function (x, y) { return posicao(x) - posicao(y) || (x < y ? -1 : 1); }).forEach(function (id) {
       sel.appendChild(el('option', { value: id, texto: id + (id === recomendado ? ' (recomendado)' : '') }));
     });
-    sel.value = a.modelo;
+    sel.value = salvo;
   }
 
-  /** Busca a lista de modelos da chave salva (uma vez por sessão), para o seletor. */
+  /** Busca a lista de modelos da chave salva do serviço do formulário (uma vez por sessão). */
   function carregarModelos() {
     var a = ia();
-    if (!a.chave || sessao.buscandoModelos || sessao.modelosDe === a.provedor) return;
-    sessao.buscandoModelos = true;
-    var provedor = a.provedor;
-    var chave = a.chave;
+    var provedor = provedorDoForm();
+    var chave = a.chaves[provedor];
+    if (!chave || sessao.buscando[provedor] || sessao.modelosDe[provedor]) return;
+    sessao.buscando[provedor] = true;
     var p = A.pedidoModelos(provedor, chave);
     buscar(p.url, p.opcoes, 15000).then(function (r) {
       if (!r.ok) return;
       var modelos = A.lerModelos(provedor, JSON.parse(r.corpo));
       if (!modelos.length || !aberto()) return;
       var atual = ia();
-      if (atual.provedor !== provedor || atual.chave !== chave) return;
-      sessao.modelos = modelos;
-      sessao.modelosDe = provedor;
-      if (modelos.indexOf(atual.modelo) < 0) {
-        atual.modelo = A.escolherModelo(provedor, modelos);
+      if (atual.chaves[provedor] !== chave) return;
+      sessao.modelos[provedor] = modelos;
+      sessao.modelosDe[provedor] = true;
+      if (modelos.indexOf(atual.modelos[provedor]) < 0) {
+        atual.modelos[provedor] = A.escolherModelo(provedor, modelos);
         api.persistir();
         renderStatus();
       }
       renderModelos();
     }).catch(function () { /* sem lista: fica o modelo salvo */ }).then(function () {
-      sessao.buscandoModelos = false;
+      sessao.buscando[provedor] = false;
     });
   }
 
@@ -233,7 +273,7 @@
     var campo = $('ia-chave');
     var erroEl = $('ia-chave-erro');
     var chave = campo.value.trim();
-    if (!chave && a.chave && a.provedor === provedor) chave = a.chave;
+    if (!chave && a.chaves[provedor]) chave = a.chaves[provedor];
     var aviso = A.conferirChave(provedor, chave);
     if (aviso && !/costumam começar/.test(aviso)) {
       erroEl.textContent = aviso;
@@ -250,17 +290,21 @@
       if (!modelos.length) throw Object.assign(new Error('A chave funcionou, mas não veio nenhum modelo de conversa. Tente mais tarde.'), { http: true });
       if (!aberto()) return;
       var atual = ia();
-      atual.provedor = provedor;
-      atual.chave = chave;
-      atual.modelo = A.escolherModelo(provedor, modelos);
-      sessao.modelos = modelos;
-      sessao.modelosDe = provedor;
+      atual.chaves[provedor] = chave;
+      atual.modelos[provedor] = A.escolherModelo(provedor, modelos);
+      // A primeira chave salva vira a IA usada primeiro; a segunda entra como reserva.
+      if (!A.prontoPara(atual, A.outroProvedor(provedor))) atual.provedor = provedor;
+      delete sessao.descanso[provedor];
+      sessao.modelos[provedor] = modelos;
+      sessao.modelosDe[provedor] = true;
       sessao.provedorForm = null;
       api.persistir();
       campo.value = '';
       sessao.conectando = false;
       renderStatus();
-      api.avisar('Assistente conectada ao ' + nomeDo(provedor) + '. Modelo: ' + atual.modelo + '.');
+      var duas = duasProntas();
+      api.avisar(curto(provedor) + ' conectado. Modelo: ' + atual.modelos[provedor] + '.' +
+        (duas ? ' As duas chaves estão salvas: se ' + (atual.trocar ? 'uma falhar ou estourar o limite, a outra responde.' : 'quiser a troca automática, ligue nos ajustes.') : ''));
       mostrarAjustes(false);
     }).catch(function (erro) {
       sessao.conectando = false;
@@ -277,18 +321,23 @@
   function esquecerChave() {
     if (!aberto()) return;
     var a = ia();
-    var provedor = a.provedor;
+    var provedor = provedorDoForm();
+    var outro = A.outroProvedor(provedor);
+    if (!a.chaves[provedor]) return;
     pararPedido();
-    a.chave = '';
-    a.modelo = '';
-    sessao.modelos = [];
-    sessao.modelosDe = '';
+    a.chaves[provedor] = '';
+    a.modelos[provedor] = '';
+    if (a.provedor === provedor && A.prontoPara(a, outro)) a.provedor = outro;
+    delete sessao.descanso[provedor];
+    sessao.modelos[provedor] = [];
+    sessao.modelosDe[provedor] = false;
     api.persistir();
     renderAjustes();
     renderStatus();
     $('ia-chave-erro').textContent = '';
     focar($('ia-chave'));
-    api.avisar('Chave apagada do painel. Para desligar de vez, apague a chave também no site do ' + nomeDo(provedor) + '.');
+    api.avisar('Chave do ' + curto(provedor) + ' apagada do painel. Para desligar de vez, apague a chave também no site do ' + nomeDo(provedor) + '.' +
+      (A.prontoPara(a, outro) ? ' A assistente continua com o ' + curto(outro) + '.' : ''));
   }
 
   /* ---------------------------- memória ---------------------------- */
@@ -546,6 +595,7 @@
       filhos.push(el('p', { texto: m.texto }));
     } else {
       filhos = filhos.concat(blocos(m.texto));
+      if (m.em && sessao.trocas[m.em]) filhos.push(el('p', { classe: 'dica', texto: sessao.trocas[m.em] }));
       var grupo = m.em ? sessao.acoes[m.em] : null;
       if (grupo) {
         filhos.push(el('div', { classe: 'ia-acoes', role: 'group', 'aria-label': 'Sugestões para confirmar' }, grupo.lista.map(function (acao, k) {
@@ -584,7 +634,8 @@
     if (!ol || !aberto() || !gavetaAberta()) return;
     var a = ia();
     var ultima = a.conversa[a.conversa.length - 1];
-    var assinatura = [a.conversa.length, ultima ? ultima.em : 0, sessao.enviando, sessao.erro ? sessao.erro.texto : '', conectada(), a.memorias.length].join('|');
+    var fila = A.ordemDeTentativa(a, {}, 0);
+    var assinatura = [a.conversa.length, ultima ? ultima.em : 0, sessao.enviando, sessao.erro ? sessao.erro.texto : '', fila.join(','), a.compartilharDia, a.memorias.length].join('|');
     if (!forcar && assinatura === sessao.assinatura) return;
     sessao.assinatura = assinatura;
     limpar(ol);
@@ -599,12 +650,17 @@
     }
 
     if (!a.conversa.length && !sessao.enviando) {
+      var destino = fila.length > 1
+        ? 'o ' + curto(fila[0]) + ' (ou o ' + curto(fila[1]) + ', se o ' + curto(fila[0]) + ' falhar)'
+        : 'o ' + nomeDo(fila[0]);
+      var falta = fila.length === 1 && !A.prontoPara(a, A.outroProvedor(fila[0])) ? A.outroProvedor(fila[0]) : '';
       ol.appendChild(el('li', { classe: 'ia-boas-vindas' }, [
         el('p', { texto: 'Pergunte o que quiser: organizar o dia, treino, estudos, NBA… Eu também deixo tarefas, lembretes e datas prontos para você confirmar com um clique.' }),
         el('p', {
           classe: 'dica',
-          texto: 'Vai para o ' + nomeDo(a.provedor) + ': a sua mensagem, o que eu sei sobre você' +
-            (a.compartilharDia ? ' e um resumo do dia' : '') + '. Dá para mudar isso nos ajustes.'
+          texto: 'Vai para ' + destino + ': a sua mensagem, o que eu sei sobre você' +
+            (a.compartilharDia ? ' e um resumo do dia' : '') + '. Dá para mudar isso nos ajustes.' +
+            (falta ? ' Dica: salve também a chave do ' + curto(falta) + ' nos ajustes. Se o ' + curto(fila[0]) + ' estourar o limite, o ' + curto(falta) + ' responde.' : '')
         })
       ]));
     }
@@ -674,38 +730,72 @@
   }
 
   function pararPedido() {
-    if (sessao.controle) {
-      sessao.cancelado = true;
-      sessao.controle.abort();
+    var p = sessao.pedido;
+    if (p) {
+      p.cancelado = true;
+      if (p.controle) p.controle.abort();
     }
-    sessao.controle = null;
+    sessao.pedido = null;
     sessao.enviando = false;
+    sessao.tentando = '';
   }
 
+  /**
+   * Manda a conversa para a primeira IA da fila. Se ela falhar (limite, chave, fora do ar,
+   * demora) e a troca estiver ligada, manda na hora para a outra. Quem falhou fica um tempo
+   * no fim da fila, para a próxima mensagem não esperar outra falha.
+   */
   function pedirResposta() {
     var e = api.estado();
     var a = e.assistente;
-    var provedor = a.provedor;
+    var fila = ordem();
+    if (!fila.length) {
+      mostrarAjustes(true);
+      return;
+    }
     var sistema = A.montarSistema({
       nome: e.config.nome,
       estilo: a.estilo,
       memorias: a.memorias.map(function (m) { return m.texto; }),
       contexto: a.compartilharDia ? contexto() : ''
     });
-    var pedido = A.pedidoConversa(provedor, a.modelo, a.chave, sistema, a.conversa);
-    var controle = typeof AbortController === 'function' ? new AbortController() : null;
-    sessao.controle = controle;
-    sessao.cancelado = false;
+    var pedido = { cancelado: false, controle: null };
+    var falhas = [];
+    var limiteMs = fila.length > 1 ? 45000 : 60000;
+    sessao.pedido = pedido;
     sessao.enviando = true;
+    sessao.tentando = fila[0];
     renderStatus();
     renderConversa(true);
     $('ia-anuncio').textContent = 'Mensagem enviada. Esperando a resposta.';
 
-    buscar(pedido.url, pedido.opcoes, 60000, controle).then(function (r) {
-      if (!r.ok) throw Object.assign(new Error(A.erroAmigavel(provedor, r.status, r.corpo)), { http: true });
-      return A.lerResposta(provedor, JSON.parse(r.corpo));
-    }).then(function (res) {
-      if (sessao.controle !== controle || !aberto()) return;
+    function tentar(i) {
+      var provedor = fila[i];
+      var atual = ia();
+      var p = A.pedidoConversa(provedor, atual.modelos[provedor], atual.chaves[provedor], sistema, atual.conversa);
+      pedido.controle = typeof AbortController === 'function' ? new AbortController() : null;
+      sessao.tentando = provedor;
+      renderStatus();
+      return buscar(p.url, p.opcoes, limiteMs, pedido.controle).then(function (r) {
+        if (!r.ok) throw Object.assign(new Error(A.erroAmigavel(provedor, r.status, r.corpo)), { http: true, status: r.status });
+        return { provedor: provedor, res: A.lerResposta(provedor, JSON.parse(r.corpo)) };
+      }).catch(function (erro) {
+        var f = A.classificarFalha(provedor, erro, pedido.cancelado);
+        if (sessao.pedido !== pedido || f.codigo === 'cancelado') throw f;
+        falhas.push(f);
+        var pausa = A.tempoDeDescanso(f);
+        if (pausa) sessao.descanso[provedor] = Date.now() + pausa;
+        if (i + 1 < fila.length && A.erroTrocavel(f) && aberto()) {
+          $('ia-anuncio').textContent = 'O ' + curto(provedor) + ' falhou. Tentando o ' + curto(fila[i + 1]) + '.';
+          return tentar(i + 1);
+        }
+        throw f;
+      });
+    }
+
+    tentar(0).then(function (ok) {
+      if (sessao.pedido !== pedido || !aberto()) return;
+      var res = ok.res;
       var bruto = res.texto.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       var marcas = A.extrairMarcas(bruto);
       var texto = marcas.texto || (marcas.acoes.length ? 'Deixei pronto para você confirmar:' : 'Anotado!');
@@ -717,21 +807,22 @@
       var entraram = A.guardarMemorias(atual.memorias, marcas.memorias, api.hoje());
       if (marcas.acoes.length) sessao.acoes[em] = { lista: marcas.acoes, feitas: {} };
       if (entraram.length) sessao.aprendeu[em] = entraram.map(function (m) { return m.id; });
+      if (falhas.length) sessao.trocas[em] = A.avisoDeTroca(falhas[0], ok.provedor);
       api.persistir();
-      $('ia-anuncio').textContent = 'Resposta: ' + (texto.length > 600 ? texto.slice(0, 599) + '…' : texto);
+      $('ia-anuncio').textContent = (falhas.length ? sessao.trocas[em] + ' ' : '') +
+        'Resposta: ' + (texto.length > 600 ? texto.slice(0, 599) + '…' : texto);
     }).catch(function (erro) {
-      if (sessao.controle !== controle) return;
-      var texto;
-      if (erro && erro.name === 'AbortError') texto = sessao.cancelado ? '' : 'A IA demorou demais para responder. Tente de novo.';
-      else if (erro && (erro.http || erro.codigo)) texto = erro.message;
-      else if (erro instanceof SyntaxError) texto = 'A resposta veio num formato estranho. Tente de novo.';
-      else texto = A.erroAmigavel(provedor, 0);
+      if (sessao.pedido !== pedido) return;
+      // "erro" normalmente já é uma falha classificada; se não for, classifica aqui.
+      var f = erro && erro.provedor && erro.codigo ? erro : A.classificarFalha(sessao.tentando || fila[0], erro, pedido.cancelado);
+      var texto = f.codigo === 'cancelado' ? '' : A.textoDasFalhas(falhas.indexOf(f) >= 0 ? falhas : falhas.concat([f]));
       sessao.erro = texto ? { texto: texto } : null;
       if (texto) $('ia-anuncio').textContent = texto;
     }).then(function () {
-      if (sessao.controle === controle) {
-        sessao.controle = null;
+      if (sessao.pedido === pedido) {
+        sessao.pedido = null;
         sessao.enviando = false;
+        sessao.tentando = '';
       }
       if (!aberto()) return;
       renderStatus();
@@ -750,6 +841,7 @@
     sessao.erro = null;
     sessao.acoes = {};
     sessao.aprendeu = {};
+    sessao.trocas = {};
     api.persistir();
     renderStatus();
     renderConversa(true);
@@ -810,21 +902,37 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="ia-provedor"]'), function (r) {
       r.addEventListener('change', function () {
-        sessao.provedorForm = provedorDoForm();
+        if (!aberto() || !r.checked || !A.provedorValido(r.value)) return;
+        sessao.provedorForm = r.value;
         $('ia-chave-erro').textContent = '';
         renderAjustes();
+        carregarModelos();
       });
     });
     $('form-ia-chave').addEventListener('submit', conectar);
     $('ia-esquecer').addEventListener('click', esquecerChave);
+    $('ia-principal').addEventListener('change', function (ev) {
+      if (!aberto() || !A.prontoPara(ia(), ev.target.value)) return;
+      ia().provedor = ev.target.value;
+      api.persistir();
+      renderStatus();
+      renderAjustes();
+    });
+    $('ia-trocar').addEventListener('change', function (ev) {
+      if (!aberto()) return;
+      ia().trocar = ev.target.checked;
+      api.persistir();
+      renderStatus();
+    });
     $('ia-estilo').addEventListener('change', function (ev) {
       if (!aberto() || !A.ESTILOS[ev.target.value]) return;
       ia().estilo = ev.target.value;
       api.persistir();
     });
     $('ia-modelo').addEventListener('change', function (ev) {
-      if (!aberto() || !ev.target.value) return;
-      ia().modelo = ev.target.value;
+      var prov = provedorDoForm();
+      if (!aberto() || !ev.target.value || !ia().chaves[prov]) return;
+      ia().modelos[prov] = ev.target.value;
       api.persistir();
       renderStatus();
     });

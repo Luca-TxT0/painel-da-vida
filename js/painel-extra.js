@@ -796,10 +796,22 @@
     ]);
   }
 
-  function renderDestaque(dest, time) {
+  function renderDestaque(dest, time, jogos) {
     var caixa = $('nba-destaque');
     limpar(caixa);
-    if (!dest) return;
+    if (!dest) {
+      // Tem jogos, mas nenhum para destacar (ex.: cópia antiga, sem placar): explica em vez de deixar vazio.
+      if (jogos && jogos.length) {
+        var semPlacar = jogos.every(function (j) { return j.estado === 'parcial'; });
+        caixa.appendChild(el('p', {
+          classe: 'placar-situacao',
+          texto: semPlacar
+            ? 'Sem placar atualizado agora: a lista abaixo é da última cópia guardada. Toque num jogo para ver os detalhes.'
+            : 'Nenhum jogo em destaque agora. Toque num jogo da lista para ver os detalhes.'
+        }));
+      }
+      return;
+    }
     var j = dest.jogo;
     caixa.appendChild(el('span', { classe: 'placar-motivo', texto: dest.motivo }));
     caixa.appendChild(el('div', { classe: 'placar-times' }, [
@@ -873,7 +885,7 @@
     var todos = deHoje.concat(deOntem);
     var escolhido = nba.escolhido ? todos.filter(function (j) { return j.id === nba.escolhido; })[0] : null;
     if (!escolhido) nba.escolhido = null;
-    renderDestaque(escolhido ? { jogo: escolhido, motivo: 'Jogo escolhido' } : B.jogoEmDestaque(todos, b.time, Date.now()), b.time);
+    renderDestaque(escolhido ? { jogo: escolhido, motivo: 'Jogo escolhido' } : B.jogoEmDestaque(todos, b.time, Date.now()), b.time, todos);
 
     var lista = dia === 'hoje' ? deHoje : deOntem;
     var ul = $('lista-jogos');

@@ -24,7 +24,7 @@
   'use strict';
 
   var CHAVE = 'painel.v1';
-  var VERSAO_ESQUEMA = 3;
+  var VERSAO_ESQUEMA = 4;
   var APP_ID = 'painel-da-vida';
   var TAMANHO_MAXIMO_BACKUP = 5 * 1024 * 1024; // 5 MB
   var SUFIXOS_DE_COPIA = ['.antes-da-importacao', '.copia-corrompida'];
@@ -45,10 +45,15 @@
   function basquetePadrao() {
     return { time: null, trocas: {}, quiz: {}, arremesso: { recorde: 0, dias: {} } };
   }
+  /*
+   * "provedor" é a IA usada primeiro. Cada serviço tem a sua chave e o seu modelo; com
+   * "trocar" ligado e as duas chaves salvas, quando uma falha (limite, chave, fora do ar)
+   * a outra responde.
+   */
   function assistentePadrao() {
     return {
-      provedor: 'groq', modelo: '', chave: '', estilo: 'equilibrado',
-      compartilharDia: true, lerDiario: false, memorias: [], conversa: []
+      provedor: 'groq', chaves: { groq: '', gemini: '' }, modelos: { groq: '', gemini: '' }, trocar: true,
+      estilo: 'equilibrado', compartilharDia: true, lerDiario: false, memorias: [], conversa: []
     };
   }
 
@@ -371,10 +376,25 @@
     });
   }
 
+  function chaveDaIa(v) {
+    return typeof v === 'string' && /^[\w.-]{20,200}$/.test(v) ? v : '';
+  }
+  function modeloDaIa(v) {
+    return typeof v === 'string' && /^[\w.\/:-]{1,100}$/.test(v) ? v : '';
+  }
+
   function normalizarAssistente(a, e, ignorar) {
     e.provedor = a.provedor === 'gemini' ? 'gemini' : 'groq';
-    e.modelo = typeof a.modelo === 'string' && /^[\w.\/:-]{1,100}$/.test(a.modelo) ? a.modelo : '';
-    e.chave = typeof a.chave === 'string' && /^[\w.-]{20,200}$/.test(a.chave) ? a.chave : '';
+    var chaves = obj(a.chaves);
+    var modelos = obj(a.modelos);
+    ['groq', 'gemini'].forEach(function (p) {
+      e.chaves[p] = chaveDaIa(chaves[p]);
+      e.modelos[p] = e.chaves[p] ? modeloDaIa(modelos[p]) : '';
+    });
+    // A IA usada primeiro precisa ter chave; se só a outra tem, ela passa a ser a primeira.
+    var outro = e.provedor === 'groq' ? 'gemini' : 'groq';
+    if (!e.chaves[e.provedor] && e.chaves[outro]) e.provedor = outro;
+    e.trocar = a.trocar !== false;
     e.estilo = ESTILOS_IA.indexOf(a.estilo) >= 0 ? a.estilo : 'equilibrado';
     e.compartilharDia = a.compartilharDia !== false;
     e.lerDiario = a.lerDiario === true;
@@ -421,6 +441,24 @@
       if (!ehObjeto(novo.lembretes)) novo.lembretes = lembretesPadrao();
       if (!ehObjeto(novo.basquete)) novo.basquete = basquetePadrao();
       if (!ehObjeto(novo.assistente)) novo.assistente = assistentePadrao();
+      return novo;
+    },
+    // 3 -> 4: a assistente passa a guardar uma chave (e um modelo) por serviço, para trocar
+    // sozinha quando uma estourar o limite. A chave antiga vira a chave do serviço que estava escolhido.
+    3: function (dados) {
+      var novo = Object.assign({}, dados);
+      var a = obj(novo.assistente);
+      if (!ehObjeto(a.chaves)) {
+        var prov = a.provedor === 'gemini' ? 'gemini' : 'groq';
+        var chaves = { groq: '', gemini: '' };
+        var modelos = { groq: '', gemini: '' };
+        chaves[prov] = typeof a.chave === 'string' ? a.chave : '';
+        modelos[prov] = typeof a.modelo === 'string' ? a.modelo : '';
+        a = Object.assign({}, a, { provedor: prov, chaves: chaves, modelos: modelos });
+        delete a.chave;
+        delete a.modelo;
+      }
+      novo.assistente = a;
       return novo;
     }
   };

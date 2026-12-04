@@ -87,12 +87,22 @@ Como pegar a chave grátis (sem cartão; os dois serviços são só para **maior
 
 - **Groq** (rápido; recomendado): entre em <https://console.groq.com/keys>, crie uma chave e cole
   no painel. O Groq não usa as conversas para treinar IA, mas pode guardar registros por até 30 dias.
-- **Gemini** (Google): <https://aistudio.google.com/apikey>. No plano grátis o Google pode usar as
+- **Gemini** (Google): <https://aistudio.google.com/apikey>. As chaves novas começam com `AQ.`
+  (as antigas, com `AIza`); o painel aceita as duas. No plano grátis o Google pode usar as
   conversas para melhorar os produtos dele, e pessoas podem revisar trechos.
 
-O painel escolhe sozinho o melhor modelo disponível para a chave (dá para trocar em Ajustes).
-A chave fica **dentro do cofre criptografado** e vai direto do navegador para o serviço
-escolhido, no cabeçalho do pedido (nunca no endereço). Em cada mensagem vão: as instruções, a
+**Dá para salvar as duas chaves.** Em Ajustes, escolha Groq ou Gemini, cole a chave e toque em
+Conectar; depois faça o mesmo com o outro. Em "Usar as duas chaves" você escolhe qual vem primeiro
+e liga "Trocar sozinha": quando a primeira estoura o limite do plano grátis, recusa a chave, sai do
+ar ou demora demais, a outra responde na mesma hora, e a mensagem mostra uma nota ("O Groq atingiu o
+limite…, então quem respondeu foi o Gemini."). A que falhou fica uns minutos no fim da fila (2 min
+no limite, 10 min se a chave foi recusada) para a próxima mensagem não esperar outra falha. Se a
+IA recusar o conteúdo pelo filtro de segurança, a outra **não** é usada. Com as duas chaves, a
+conversa pode ir para qualquer um dos dois serviços.
+
+O painel escolhe sozinho o melhor modelo disponível para cada chave (dá para trocar em Ajustes).
+As chaves ficam **dentro do cofre criptografado** e vão direto do navegador para o serviço,
+no cabeçalho do pedido (nunca no endereço). Em cada mensagem vão: as instruções, a
 memória, as últimas 12 mensagens e, se a opção estiver ligada, um resumo do dia (tarefas,
 hábitos, água, treino, lembretes, clima e jogos). O diário só vai se você ligar "Deixar ler o
 diário". Não mande senhas, documentos nem dados de outras pessoas. Os planos grátis têm limite
@@ -267,7 +277,7 @@ ignora esses arquivos).
 node --test
 ```
 
-181 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
+190 testes com `node:test`, sem dependências: data local (inclusive às 22h30 em Cuiabá, quando
 o UTC já virou o dia), virada do dia, sequência de hábitos, sorteio da ideia do dia, progressão
 do treino, migração e validação do backup, leitura, limpeza e filtragem das notícias, "Hoje na
 história" só em português, cofre criptografado (usuário + PIN, código de recuperação, troca de
@@ -277,7 +287,8 @@ treinar; horários dos lembretes (água, treino, resumo, sem repetir aviso); pla
 quebrados descartados, cópia velha vira "placar parcial"), destaque do jogo, quiz sem repetir
 pergunta no dia e a física do arremesso (centro da faixa sempre cai, fora da faixa nunca); e a
 assistente (chave só no cabeçalho, mensagens do Groq e do Gemini, memória sem repetir, ações e
-resumo do dia com no máximo 4.000 caracteres, sem supor pronomes).
+resumo do dia com no máximo 4.000 caracteres, sem supor pronomes, e a troca entre as duas chaves:
+ordem, descanso de quem falhou, quando trocar e quando não trocar).
 
 ## Detalhes úteis
 
@@ -294,6 +305,9 @@ resumo do dia com no máximo 4.000 caracteres, sem supor pronomes).
   abra `index.html?simular=2026-12-06T20:30`. Ele usa uma chave separada (`painel.v1.simulacao`).
 - **Migração de dados**: o esquema tem número de versão. Para mudar no futuro, aumente
   `VERSAO_ESQUEMA` em `js/armazenamento.js` e acrescente o passo em `MIGRACOES`.
+- **Cache depois de publicar**: os scripts e o CSS são carregados com `?v=AAAA-MM-DD` no
+  `index.html`. Ao publicar uma versão nova, troque essa data em todas as linhas para o navegador
+  não misturar arquivos novos com antigos guardados no cache.
 
 ## Estrutura
 

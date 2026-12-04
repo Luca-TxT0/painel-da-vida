@@ -12,9 +12,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src https://api.open-meteo.com https://site.api.espn.com https://api.groq.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <script src="js/tema.js"></script>
-  <link rel="stylesheet" href="css/fontes.css">
-  <link rel="stylesheet" href="css/estilo.css">
+  <!-- O "?v=" muda a cada versão publicada: assim o navegador nunca mistura arquivos novos com antigos do cache. -->
+  <script src="js/tema.js?v=2026-12-04"></script>
+  <link rel="stylesheet" href="css/fontes.css?v=2026-12-04">
+  <link rel="stylesheet" href="css/estilo.css?v=2026-12-04">
 </head>
 <body>
   <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
@@ -916,11 +917,12 @@
             <label class="opcao"><input type="radio" name="ia-provedor" value="gemini"><span>Gemini</span></label>
           </div>
         </fieldset>
+        <p class="dica" id="ia-chaves-situacao"></p>
         <ol class="ia-passos" id="ia-passos"></ol>
         <p class="aviso-discreto" id="ia-privacidade"></p>
         <input type="text" name="usuario" autocomplete="username" hidden>
         <div class="campo-grupo">
-          <label class="rotulo-campo" for="ia-chave">Chave da API</label>
+          <label class="rotulo-campo" for="ia-chave" id="ia-chave-rotulo">Chave da API</label>
           <input id="ia-chave" class="campo campo-codigo-ia" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="200">
         </div>
         <p class="entrada-erro" id="ia-chave-erro" role="alert"></p>
@@ -929,6 +931,20 @@
           <button id="ia-esquecer" class="botao botao-perigo" type="button" hidden>Esquecer a chave</button>
         </div>
       </form>
+      <div class="config-secao">
+        <h3>Usar as duas chaves</h3>
+        <p class="dica" id="ia-duas-dica"></p>
+        <div class="config-grade">
+          <div class="campo-grupo">
+            <label class="rotulo-campo" for="ia-principal">Usar primeiro</label>
+            <select id="ia-principal" class="campo">
+              <option value="groq">Groq</option>
+              <option value="gemini">Gemini</option>
+            </select>
+          </div>
+        </div>
+        <label class="linha-check"><span class="alvo-caixa"><input id="ia-trocar" class="caixa" type="checkbox"></span><span>Trocar sozinha para a outra quando a primeira falhar ou estourar o limite</span></label>
+      </div>
       <div class="config-secao">
         <h3>Jeito da assistente</h3>
         <div class="config-grade">
@@ -942,7 +958,7 @@
             </select>
           </div>
           <div class="campo-grupo">
-            <label class="rotulo-campo" for="ia-modelo">Modelo</label>
+            <label class="rotulo-campo" for="ia-modelo" id="ia-modelo-rotulo">Modelo</label>
             <select id="ia-modelo" class="campo"></select>
           </div>
         </div>
@@ -995,20 +1011,20 @@
   </dialog>
 
   <script src="data/dia.js"></script>
-  <script src="js/nucleo.js"></script>
-  <script src="js/armazenamento.js"></script>
-  <script src="js/cofre.js"></script>
-  <script src="js/digital.js"></script>
-  <script src="js/exercicios.js"></script>
-  <script src="js/ideias.js"></script>
-  <script src="js/globo.js"></script>
-  <script src="js/clima.js"></script>
-  <script src="js/basquete.js"></script>
-  <script src="js/lembretes.js"></script>
-  <script src="js/assistente.js"></script>
-  <script src="js/arremesso.js"></script>
-  <script src="js/painel-extra.js"></script>
-  <script src="js/painel-ia.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/nucleo.js?v=2026-12-04"></script>
+  <script src="js/armazenamento.js?v=2026-12-04"></script>
+  <script src="js/cofre.js?v=2026-12-04"></script>
+  <script src="js/digital.js?v=2026-12-04"></script>
+  <script src="js/exercicios.js?v=2026-12-04"></script>
+  <script src="js/ideias.js?v=2026-12-04"></script>
+  <script src="js/globo.js?v=2026-12-04"></script>
+  <script src="js/clima.js?v=2026-12-04"></script>
+  <script src="js/basquete.js?v=2026-12-04"></script>
+  <script src="js/lembretes.js?v=2026-12-04"></script>
+  <script src="js/assistente.js?v=2026-12-04"></script>
+  <script src="js/arremesso.js?v=2026-12-04"></script>
+  <script src="js/painel-extra.js?v=2026-12-04"></script>
+  <script src="js/painel-ia.js?v=2026-12-04"></script>
+  <script src="js/app.js?v=2026-12-04"></script>
 </body>
 </html>
