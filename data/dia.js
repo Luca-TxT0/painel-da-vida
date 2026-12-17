@@ -1,488 +1,272 @@
 /* Gerado automaticamente por scripts/atualizar-dados.mjs. Não edite à mão. */
 window.DADOS_DO_DIA = {
   "versao": 1,
-  "geradoEm": 1797415189166,
-  "dia": "2026-12-16",
+  "geradoEm": 1797501388717,
+  "dia": "2026-12-17",
   "fusoHorario": "America/Cuiaba",
   "noticias": [
     {
-      "titulo": "Doação privada para a ciência ganha terreno no Brasil",
-      "link": "https://revistapesquisa.fapesp.br/doacao-privada-para-a-ciencia-ganha-terreno-no-brasil/",
+      "titulo": "A mineração do futuro e o futuro da mineração",
+      "link": "https://revistapesquisa.fapesp.br/a-mineracao-do-futuro-e-o-futuro-da-mineracao/",
       "fonte": "Revista Pesquisa FAPESP",
       "categoria": "ciencia",
       "idioma": "pt",
-      "data": 1797336236000,
-      "resumo": "Falta de incentivo fiscal e desconfiança da academia ainda limitam a filantropia científica"
+      "data": 1797432180000,
+      "resumo": "Indústria 4.0 chega às minas, puxada também pela demanda da transição energética, enquanto cai o número de engenheiros formados no país"
     },
     {
-      "titulo": "Composição química da madeira pode ajudar a identificar sua origem geográfica",
-      "link": "https://jornal.usp.br/ciencias/composicao-quimica-da-madeira-pode-ajudar-a-identificar-sua-origem-geografica/",
+      "titulo": "Perda de gene em bactéria reduz virulência e eleva sensibilidade a antibióticos",
+      "link": "https://jornal.usp.br/ciencias/perda-de-gene-em-bacteria-reduz-virulencia-e-eleva-sensibilidade-a-antibioticos/",
       "fonte": "Jornal da USP",
       "categoria": "ciencia",
       "idioma": "pt",
-      "data": 1797331661000,
-      "resumo": "Pesquisadores da USP e de outras instituições brasileiras desenvolveram material de referência certificado de ipê para aprimorar técnicas de rastreabilidade"
+      "data": 1797426219000,
+      "resumo": "Estudo da USP mostra que alterar o gene phoU em \"Pseudomonas aeruginosa\", associada a infecções hospitalares, enfraquece a bactéria e abre pistas para saúde e limpeza de efluentes"
     },
     {
-      "titulo": "Sofrimento mental prejudica jovens antes mesmo de um diagnóstico formal, aponta estudo",
-      "link": "https://jornal.usp.br/ciencias/sofrimento-mental-prejudica-jovens-antes-mesmo-de-um-diagnostico-formal-aponta-estudo/",
+      "titulo": "Comer mal não é só uma escolha: o ambiente urbano influencia o que você vai consumir",
+      "link": "https://jornal.usp.br/ciencias/comer-mal-nao-e-so-uma-escolha-o-ambiente-urbano-influencia-o-que-voce-vai-consumir/",
       "fonte": "Jornal da USP",
       "categoria": "ciencia",
       "idioma": "pt",
-      "data": 1797330802000,
-      "resumo": "Pesquisa com 1.288 jovens de São Paulo e Porto Alegre revela que quadros abaixo do limiar diagnóstico já elevam risco de abandono escolar e idas ao pronto-socorro; maioria não recebe tratamento"
+      "data": 1797425574000,
+      "resumo": "Pesquisa realizada em Belo Horizonte (MG) mostra que pontos de ônibus e estações de Metrô estão cercados por comércios que vendem alimentos ultraprocessados"
     },
     {
-      "titulo": "Memória com esquecimento programado tornará IA mais eficiente",
-      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=memoria-esquecimento-programado&id=010110261215",
+      "titulo": "Cactos viram painéis solares vivos",
+      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=cactos-paineis-solares-vivos&id=010125261216",
       "fonte": "Inovação Tecnológica",
       "categoria": "ciencia",
       "idioma": "pt",
-      "data": 1797304440000,
-      "resumo": "Uma nova célula de memória imita a memória de curto prazo humana, esquecendo as informações automaticamente após um período ajustável."
+      "data": 1797415887000,
+      "resumo": "Pesquisadores extraíram eletricidade de cactos, criando painéis solares vivos que poderão ser utilizados para monitorar culturas agrícolas."
     },
     {
-      "titulo": "Ondas são aprisionadas dentro um material sólido",
-      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=ondas-eletrons-aprisionadas&id=010115261215",
+      "titulo": "Microscópio eletrônico-óptico combina o melhor da luz e dos elétrons",
+      "link": "https://www.inovacaotecnologica.com.br/noticias/noticia.php?artigo=microscopio-optico-eletronico&id=010165261216",
       "fonte": "Inovação Tecnológica",
       "categoria": "ciencia",
       "idioma": "pt",
-      "data": 1797304320000,
-      "resumo": "Pequenas imperfeições na estrutura de um metal elucidaram um mistério quântico que durava um século: É possível aprisionar uma onda."
+      "data": 1797415847000,
+      "resumo": "É o melhor dos microscópios ópticos, que não danificam as amostras, e dos microscópios eletrônicos, que enxergam muito mais detalhes."
     },
     {
-      "titulo": "CEO da Nvidia admite outros casos com estrangeiras, diz agência",
-      "link": "https://g1.globo.com/tecnologia/noticia/2026/12/16/ceo-da-nvidia-admite-outros-casos-com-estrangeiras-diz-agencia.ghtml",
-      "fonte": "g1 Tecnologia",
-      "categoria": "tecnologia",
-      "idioma": "pt",
-      "data": 1797414837000,
-      "resumo": "CEO da Nvidia Jensen Huang depõe no Senado dos EUA Kevin Lamarque / Reuters O CEO da Nvidia, Jensen Huang, admitiu ter mantido vários casos com cidadãs estrangeiras durante uma audiência secreta no…"
-    },
-    {
-      "titulo": "Natal é com o Olhar Digital: o presente certo para cada orçamento",
-      "link": "https://olhardigital.com.br/2026/12/16/reviews/natal-e-com-o-olhar-digital-o-presente-certo-para-cada-orcamento/",
+      "titulo": "Resumo do OD: regras para as big techs no Brasil; Starship vai decolar",
+      "link": "https://olhardigital.com.br/2026/12/17/pro/resumo-do-od-regras-para-as-big-techs-no-brasil-starship-vai-decolar/",
       "fonte": "Olhar Digital",
       "categoria": "tecnologia",
       "idioma": "pt",
-      "data": 1797411220000,
-      "resumo": "Cem, quinhentos ou mil reais? Seja qual for o seu orçamento para os presentes de Natal, o OD pode te ajudar! O post Natal é com o Olhar Digital: o presente certo para cada orçamento apareceu primeiro…"
+      "data": 1797498505000,
+      "resumo": "Olhar Digital vai transmitir o voo da Starship marcado para domingo; lançamento pode ter feito inédito O post Resumo do OD: regras para as big techs no Brasil; Starship vai decolar apareceu primeiro…"
     },
     {
-      "titulo": "Nova espécie de dinossauro é descoberta com garras extremamente preservadas",
-      "link": "https://olhardigital.com.br/2026/12/16/ciencia-e-espaco/nova-especie-de-dinossauro-e-descoberta-com-garras-extremamente-preservadas/",
+      "titulo": "Câmara funerária de faraó é descoberta em pirâmide após erro de quase 200 anos",
+      "link": "https://olhardigital.com.br/2026/12/17/ciencia-e-espaco/camara-funeraria-de-farao-e-descoberta-em-piramide-apos-erro-de-quase-200-anos/",
       "fonte": "Olhar Digital",
       "categoria": "tecnologia",
       "idioma": "pt",
-      "data": 1797408600000,
-      "resumo": "Fóssil encontrado na Mongólia também revelou detalhes dos braços curtos do predador e ajuda a basear estudos sobre a evolução dos dinossauros O post Nova espécie de dinossauro é descoberta com garras…"
+      "data": 1797496200000,
+      "resumo": "Arqueólogos encontraram o verdadeiro local de sepultamento de Sahure, governante do Egito Antigo; sala identificada como câmara funerária em 1837 era, na verdade, uma antecâmara O post Câmara…"
     },
     {
-      "titulo": "Conselho de Segurança analisa sanções aos que financiam gangues no Haiti",
-      "link": "https://news.un.org/feed/view/pt/story/2026/12/1855185",
-      "fonte": "ONU News",
+      "titulo": "Hubble revela aglomerações escuras onde novas estrelas estão nascendo",
+      "link": "https://olhardigital.com.br/2026/12/17/ciencia-e-espaco/hubble-revela-aglomeracoes-escuras-onde-novas-estrelas-estao-nascendo/",
+      "fonte": "Olhar Digital",
+      "categoria": "tecnologia",
+      "idioma": "pt",
+      "data": 1797494400000,
+      "resumo": "Imagem do telescópio mostra aglomerados de gás e poeira que resistem à radiação de estrelas e ainda permitem o nascimento de novos astros O post Hubble revela aglomerações escuras onde novas estrelas…"
+    },
+    {
+      "titulo": "Trump está prestes a promover uma mudança de regime em Cuba?",
+      "link": "https://www.dw.com/pt-br/trump-est%C3%A1-prestes-a-promover-uma-mudan%C3%A7a-de-regime-em-cuba/a-80239524?maca=bra-rss-br-all-1030-rdf",
+      "fonte": "DW Brasil",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1797415189166,
-      "resumo": "Ofensiva em Carrefour com tropas salvadorenhas deixa ao menos 297 mortos e 16 mil deslocados; alto comissário da ONU Volker Turk pede investigação independente e rigor no embargo de armas lembrando…"
+      "data": 1797500160000,
+      "resumo": "Imprensa americana diz que EUA estariam pressionando liderança cubana a seguir para o exílio e paralelamente planejando operação militar nos moldes da que derrubou Nicolás Maduro."
     },
     {
-      "titulo": "Podcast ONU News: como educação e cultura podem transformar vidas",
-      "link": "https://news.un.org/feed/view/pt/story/2026/12/1855179",
-      "fonte": "ONU News",
+      "titulo": "Filipinas aprova impeachment da vice-presidente Sara Duterte",
+      "link": "https://g1.globo.com/mundo/noticia/2026/12/17/filipinas-aprova-impeachment-da-vice-presidente-sara-duterte.ghtml",
+      "fonte": "g1 Mundo",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1797415189166,
-      "resumo": "Valcides de Araújo Silva é diretor regional do Sesc-DF, em Brasília; em 2028, a entidade deve inaugurar o Sesc Cultural, um dos maiores complexos do setor na capital brasileira; nesta entrevista, ele…"
+      "data": 1797499975000,
+      "resumo": "O Senado das Filipinas aprovou nesta quinta-feira (17) a destituição da vice-presidente Sara Duterte e sua inabilitação permanente para ocupar cargos públicos, devido a acusações de patrimônio de…"
     },
     {
-      "titulo": "Violência no Sudão força fuga de mais de 130 mil crianças no Nilo Azul",
-      "link": "https://news.un.org/feed/view/pt/story/2026/12/1855186",
-      "fonte": "ONU News",
+      "titulo": "Sobe para 33 o número de mortes em explosão em mina de carvão na Índia",
+      "link": "https://g1.globo.com/mundo/noticia/2026/12/17/sobe-para-33-mortes-explosao-mina-de-carvao-india.ghtml",
+      "fonte": "g1 Mundo",
       "categoria": "brasil-mundo",
       "idioma": "pt",
-      "data": 1797415189166,
-      "resumo": "ONU segue dando auxílio sob bombardeios e falta de combustível; Ocha registra 11 mil consultas médicas em nove dias; Unicef vacina mais de 250 mil crianças contra a pólio; OMS entrega 28 toneladas de…"
+      "data": 1797499597000,
+      "resumo": "Operação de busca e salvamento de dezenas de mineiros que ficaram presos após explosão na Bengala Ocidental, na Índia, em dezembro de 2026. REUTERS/Sahiba Chawdhary A explosão em uma mina de carvão…"
     },
     {
-      "titulo": "Arqueólogos desenterram piso original da maior igreja da Núbia medieval, no Sudão",
-      "link": "https://super.abril.com.br/historia/arqueologos-desenterram-piso-original-da-maior-igreja-da-nubia-medieval-no-sudao/",
+      "titulo": "Espécie rara de rato consegue respirar através da pele, diz estudo",
+      "link": "https://super.abril.com.br/ciencia/especie-rara-de-rato-consegue-respirar-atraves-da-pele-diz-estudo/",
       "fonte": "Superinteressante",
       "categoria": "curiosidades",
       "idioma": "pt",
-      "data": 1797411620000,
-      "resumo": "A equipe também encontrou uma escadaria de 11 metros que leva ao piso do sítio arqueológico da Grande Igreja de Jesus, na margem leste do rio Nilo."
+      "data": 1797498025000,
+      "resumo": "Apesar de ser um mamífero, o rato-toupeira-pelado compartilha algumas características com os anfíbios. Entenda por quê."
     },
     {
-      "titulo": "O maior data center de IA dos EUA está emitindo poluição que pode ser vista do espaço",
-      "link": "https://super.abril.com.br/ciencia/o-maior-data-center-de-ia-dos-eua-esta-emitindo-poluicao-que-pode-ser-vista-do-espaco/",
-      "fonte": "Superinteressante",
+      "titulo": "Estranho rato toupeira pelado consegue respirar pela pele, descobre estudo",
+      "link": "https://revistagalileu.globo.com/ciencia/biologia/noticia/2026/12/estranho-rato-toupeira-pelado-consegue-respirar-pela-pele-descobre-estudo.ghtml",
+      "fonte": "Revista Galileu",
       "categoria": "curiosidades",
       "idioma": "pt",
-      "data": 1797372468000,
-      "resumo": "Explorando uma brecha na legislação, este data center de IA da SpaceX nos EUA emite 19 vezes mais gases tóxicos do que seria permitido"
+      "data": 1797456191000,
+      "resumo": "Ratos-toupeira-pelados são mais do que um rostinho bonito - ou quase isso. A espécie chama a atenção por acumular características exóticas. Além de serem ultra resistentes ao câncer, vivem até 30…"
     },
     {
-      "titulo": "NBA barra retorno de Damian Lillard após nova suspeita de trombose na perna",
-      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/16/nba-barra-retorno-de-damian-lillard-apos-nova-suspeita-de-trombose-na-perna.ghtml",
+      "titulo": "Cooper Flagg bate novo recorde na NBA após superar duas marcas de LeBron James",
+      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/17/cooper-flagg-bate-novo-recorde-na-nba-apos-superar-duas-marcas-de-lebron-james.ghtml",
       "fonte": "ge",
       "categoria": "esportes",
       "idioma": "pt",
-      "data": 1797394565000,
-      "resumo": "Anitta vai a jogo da NBA e reforça torcida do Miami Heat A NBA barrou o retorno de Damian Lillard às quadras enquanto um comitê médico investiga uma possível nova ocorrência de coágulo sanguíneo na…"
+      "data": 1797476496000,
+      "resumo": "Dallas Mavericks 122 x 129 San Antonio Spurs | Melhores momentos | NBA 2026/27 Cooper Flagg segue fazendo história na NBA. Dois dias depois de superar duas marcas de LeBron James, o jogador de 19…"
     },
     {
-      "titulo": "Briga na NBA termina com jogadores no meio da torcida; veja vídeo",
-      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/15/briga-na-nba-termina-com-jogadores-no-meio-da-torcida-veja-video.ghtml",
-      "fonte": "ge Basquete",
+      "titulo": "Haliburton sente dores na perna e deixa jogo dos Pacers contra os Warriors; veja vídeo",
+      "link": "https://ge.globo.com/basquete/nba/noticia/2026/12/16/haliburton-sente-dores-na-perna-e-deixa-jogo-dos-pacers-contra-os-warriors-veja-video.ghtml",
+      "fonte": "ge",
       "categoria": "esportes",
       "idioma": "pt",
-      "data": 1797317785000,
-      "resumo": "Anitta vai a jogo da NBA e reforça torcida do Miami Heat Uma briga entre P.J. Washington e Ryan Rollins marcou a partida entre Dallas Mavericks e Milwaukee Bucks, nesta segunda-feira, pela NBA. Os…"
+      "data": 1797475598000,
+      "resumo": "Indiana Pacers 138 x 110 Miami Heat | Melhores momentos | NBA 2026/27 Tyrese Haliburton voltou a preocupar o Indiana Pacers nesta quarta-feira (16). O armador de 26 anos deixou a partida contra o…"
     }
   ],
   "historia": {
-    "dia": "2026-12-16",
+    "dia": "2026-12-17",
     "idioma": "pt",
     "fonte": "Wikipédia",
     "itens": [
       {
-        "ano": 1653,
-        "texto": "Oliver Cromwell torna-se Lorde Protetor de Inglaterra, Escócia e Irlanda, em substituição à figura do rei.",
-        "link": "https://pt.wikipedia.org/wiki/Oliver_Cromwell",
-        "titulo": "Oliver Cromwell"
+        "ano": 1819,
+        "texto": "Simón Bolívar proclama a independência da Grã-Colômbia.",
+        "link": "https://pt.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+        "titulo": "Simón Bolívar"
       },
       {
-        "ano": 1815,
-        "texto": "D. João VI de Portugal eleva o Brasil à categoria de reino.",
-        "link": "https://pt.wikipedia.org/wiki/Jo%C3%A3o_VI_de_Portugal",
-        "titulo": "João VI de Portugal"
+        "ano": 1903,
+        "texto": "História da aviação: primeiro voo do Wright Flyer, primeira aeronave motorizada dos irmãos Wright.",
+        "link": "https://pt.wikipedia.org/wiki/Hist%C3%B3ria_da_avia%C3%A7%C3%A3o",
+        "titulo": "História da aviação"
       },
       {
-        "ano": 1971,
-        "texto": "A rendição do Paquistão encerra a Guerra de Independência de Bangladesh e a Guerra Indo-Paquistanesa de 1971.",
-        "link": "https://pt.wikipedia.org/wiki/Paquist%C3%A3o",
-        "titulo": "Paquistão"
+        "ano": 1961,
+        "texto": "Incêndio criminoso no Gran Circus Norte-Americano causa 503 mortes em Niterói, Brasil.",
+        "link": "https://pt.wikipedia.org/wiki/Inc%C3%AAndio_(crime)",
+        "titulo": "Incêndio (crime)"
       }
     ]
   },
   "clima": {
     "cidade": "Nova Mutum (MT)",
-    "geradoEm": 1797415189166,
+    "geradoEm": 1797501388717,
     "agora": {
-      "ms": 1797414300000,
-      "temp": 22,
+      "ms": 1797500700000,
+      "temp": 23,
       "sensacao": 27,
       "umidade": 98,
-      "vento": 6,
-      "codigo": 2,
+      "vento": 7,
+      "codigo": 3,
       "dia": true,
       "chuvaMm": 0
     },
     "horas": [
       {
-        "ms": 1797393600000,
-        "chave": "2026-12-16",
-        "hora": "00:00",
-        "temp": 23,
-        "chuva": 87,
-        "codigo": 80,
-        "dia": false
-      },
-      {
-        "ms": 1797397200000,
-        "chave": "2026-12-16",
-        "hora": "01:00",
-        "temp": 23,
-        "chuva": 83,
-        "codigo": 51,
-        "dia": false
-      },
-      {
-        "ms": 1797400800000,
-        "chave": "2026-12-16",
-        "hora": "02:00",
-        "temp": 23,
-        "chuva": 76,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797404400000,
-        "chave": "2026-12-16",
-        "hora": "03:00",
-        "temp": 23,
-        "chuva": 67,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797408000000,
-        "chave": "2026-12-16",
-        "hora": "04:00",
-        "temp": 23,
-        "chuva": 57,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797411600000,
-        "chave": "2026-12-16",
-        "hora": "05:00",
-        "temp": 22,
-        "chuva": 47,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797415200000,
-        "chave": "2026-12-16",
-        "hora": "06:00",
-        "temp": 23,
-        "chuva": 38,
-        "codigo": 2,
-        "dia": true
-      },
-      {
-        "ms": 1797418800000,
-        "chave": "2026-12-16",
-        "hora": "07:00",
-        "temp": 24,
-        "chuva": 29,
-        "codigo": 1,
-        "dia": true
-      },
-      {
-        "ms": 1797422400000,
-        "chave": "2026-12-16",
-        "hora": "08:00",
-        "temp": 26,
-        "chuva": 22,
-        "codigo": 2,
-        "dia": true
-      },
-      {
-        "ms": 1797426000000,
-        "chave": "2026-12-16",
-        "hora": "09:00",
-        "temp": 28,
-        "chuva": 17,
-        "codigo": 3,
-        "dia": true
-      },
-      {
-        "ms": 1797429600000,
-        "chave": "2026-12-16",
-        "hora": "10:00",
-        "temp": 29,
-        "chuva": 13,
-        "codigo": 3,
-        "dia": true
-      },
-      {
-        "ms": 1797433200000,
-        "chave": "2026-12-16",
-        "hora": "11:00",
-        "temp": 29,
-        "chuva": 16,
-        "codigo": 3,
-        "dia": true
-      },
-      {
-        "ms": 1797436800000,
-        "chave": "2026-12-16",
-        "hora": "12:00",
-        "temp": 30,
-        "chuva": 29,
-        "codigo": 3,
-        "dia": true
-      },
-      {
-        "ms": 1797440400000,
-        "chave": "2026-12-16",
-        "hora": "13:00",
-        "temp": 29,
-        "chuva": 49,
-        "codigo": 53,
-        "dia": true
-      },
-      {
-        "ms": 1797444000000,
-        "chave": "2026-12-16",
-        "hora": "14:00",
-        "temp": 28,
-        "chuva": 63,
-        "codigo": 80,
-        "dia": true
-      },
-      {
-        "ms": 1797447600000,
-        "chave": "2026-12-16",
-        "hora": "15:00",
-        "temp": 27,
-        "chuva": 68,
-        "codigo": 80,
-        "dia": true
-      },
-      {
-        "ms": 1797451200000,
-        "chave": "2026-12-16",
-        "hora": "16:00",
-        "temp": 26,
-        "chuva": 69,
-        "codigo": 53,
-        "dia": true
-      },
-      {
-        "ms": 1797454800000,
-        "chave": "2026-12-16",
-        "hora": "17:00",
-        "temp": 27,
-        "chuva": 65,
-        "codigo": 80,
-        "dia": true
-      },
-      {
-        "ms": 1797458400000,
-        "chave": "2026-12-16",
-        "hora": "18:00",
-        "temp": 26,
-        "chuva": 56,
-        "codigo": 51,
-        "dia": true
-      },
-      {
-        "ms": 1797462000000,
-        "chave": "2026-12-16",
-        "hora": "19:00",
-        "temp": 25,
-        "chuva": 43,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797465600000,
-        "chave": "2026-12-16",
-        "hora": "20:00",
-        "temp": 25,
-        "chuva": 33,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797469200000,
-        "chave": "2026-12-16",
-        "hora": "21:00",
-        "temp": 25,
-        "chuva": 31,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797472800000,
-        "chave": "2026-12-16",
-        "hora": "22:00",
-        "temp": 24,
-        "chuva": 32,
-        "codigo": 3,
-        "dia": false
-      },
-      {
-        "ms": 1797476400000,
-        "chave": "2026-12-16",
-        "hora": "23:00",
-        "temp": 24,
-        "chuva": 33,
-        "codigo": 51,
-        "dia": false
-      },
-      {
         "ms": 1797480000000,
         "chave": "2026-12-17",
         "hora": "00:00",
-        "temp": 24,
-        "chuva": 32,
-        "codigo": 53,
+        "temp": 23,
+        "chuva": 51,
+        "codigo": 51,
         "dia": false
       },
       {
         "ms": 1797483600000,
         "chave": "2026-12-17",
         "hora": "01:00",
-        "temp": 24,
-        "chuva": 31,
-        "codigo": 95,
+        "temp": 23,
+        "chuva": 36,
+        "codigo": 3,
         "dia": false
       },
       {
         "ms": 1797487200000,
         "chave": "2026-12-17",
         "hora": "02:00",
-        "temp": 24,
-        "chuva": 31,
-        "codigo": 80,
+        "temp": 23,
+        "chuva": 25,
+        "codigo": 3,
         "dia": false
       },
       {
         "ms": 1797490800000,
         "chave": "2026-12-17",
         "hora": "03:00",
-        "temp": 24,
-        "chuva": 34,
-        "codigo": 80,
+        "temp": 22,
+        "chuva": 24,
+        "codigo": 3,
         "dia": false
       },
       {
         "ms": 1797494400000,
         "chave": "2026-12-17",
         "hora": "04:00",
-        "temp": 24,
-        "chuva": 38,
-        "codigo": 95,
+        "temp": 22,
+        "chuva": 28,
+        "codigo": 3,
         "dia": false
       },
       {
         "ms": 1797498000000,
         "chave": "2026-12-17",
         "hora": "05:00",
-        "temp": 24,
-        "chuva": 41,
-        "codigo": 95,
+        "temp": 22,
+        "chuva": 31,
+        "codigo": 3,
         "dia": false
       },
       {
         "ms": 1797501600000,
         "chave": "2026-12-17",
         "hora": "06:00",
-        "temp": 24,
-        "chuva": 43,
-        "codigo": 80,
+        "temp": 23,
+        "chuva": 29,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797505200000,
         "chave": "2026-12-17",
         "hora": "07:00",
-        "temp": 25,
-        "chuva": 45,
-        "codigo": 80,
+        "temp": 24,
+        "chuva": 26,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797508800000,
         "chave": "2026-12-17",
         "hora": "08:00",
-        "temp": 25,
-        "chuva": 47,
-        "codigo": 53,
+        "temp": 26,
+        "chuva": 27,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797512400000,
         "chave": "2026-12-17",
         "hora": "09:00",
-        "temp": 26,
-        "chuva": 50,
+        "temp": 28,
+        "chuva": 34,
         "codigo": 51,
         "dia": true
       },
@@ -490,8 +274,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797516000000,
         "chave": "2026-12-17",
         "hora": "10:00",
-        "temp": 26,
-        "chuva": 53,
+        "temp": 28,
+        "chuva": 45,
         "codigo": 51,
         "dia": true
       },
@@ -499,8 +283,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797519600000,
         "chave": "2026-12-17",
         "hora": "11:00",
-        "temp": 26,
-        "chuva": 57,
+        "temp": 28,
+        "chuva": 55,
         "codigo": 51,
         "dia": true
       },
@@ -509,26 +293,26 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "12:00",
         "temp": 27,
-        "chuva": 65,
-        "codigo": 51,
+        "chuva": 62,
+        "codigo": 53,
         "dia": true
       },
       {
         "ms": 1797526800000,
         "chave": "2026-12-17",
         "hora": "13:00",
-        "temp": 28,
-        "chuva": 74,
-        "codigo": 51,
+        "temp": 25,
+        "chuva": 69,
+        "codigo": 95,
         "dia": true
       },
       {
         "ms": 1797530400000,
         "chave": "2026-12-17",
         "hora": "14:00",
-        "temp": 29,
-        "chuva": 80,
-        "codigo": 51,
+        "temp": 25,
+        "chuva": 73,
+        "codigo": 55,
         "dia": true
       },
       {
@@ -536,17 +320,17 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "15:00",
         "temp": 25,
-        "chuva": 82,
-        "codigo": 95,
+        "chuva": 76,
+        "codigo": 53,
         "dia": true
       },
       {
         "ms": 1797537600000,
         "chave": "2026-12-17",
         "hora": "16:00",
-        "temp": 25,
-        "chuva": 81,
-        "codigo": 53,
+        "temp": 26,
+        "chuva": 77,
+        "codigo": 51,
         "dia": true
       },
       {
@@ -554,8 +338,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "17:00",
         "temp": 26,
-        "chuva": 78,
-        "codigo": 3,
+        "chuva": 75,
+        "codigo": 51,
         "dia": true
       },
       {
@@ -563,7 +347,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "18:00",
         "temp": 25,
-        "chuva": 71,
+        "chuva": 68,
         "codigo": 3,
         "dia": true
       },
@@ -571,8 +355,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797548400000,
         "chave": "2026-12-17",
         "hora": "19:00",
-        "temp": 24,
-        "chuva": 62,
+        "temp": 25,
+        "chuva": 57,
         "codigo": 3,
         "dia": false
       },
@@ -581,7 +365,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "20:00",
         "temp": 24,
-        "chuva": 53,
+        "chuva": 47,
         "codigo": 3,
         "dia": false
       },
@@ -590,7 +374,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "21:00",
         "temp": 24,
-        "chuva": 46,
+        "chuva": 39,
         "codigo": 3,
         "dia": false
       },
@@ -599,7 +383,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "22:00",
         "temp": 24,
-        "chuva": 40,
+        "chuva": 32,
         "codigo": 3,
         "dia": false
       },
@@ -608,7 +392,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-17",
         "hora": "23:00",
         "temp": 24,
-        "chuva": 37,
+        "chuva": 27,
         "codigo": 3,
         "dia": false
       },
@@ -616,8 +400,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797566400000,
         "chave": "2026-12-18",
         "hora": "00:00",
-        "temp": 24,
-        "chuva": 38,
+        "temp": 23,
+        "chuva": 23,
         "codigo": 3,
         "dia": false
       },
@@ -625,17 +409,17 @@ window.DADOS_DO_DIA = {
         "ms": 1797570000000,
         "chave": "2026-12-18",
         "hora": "01:00",
-        "temp": 24,
-        "chuva": 42,
-        "codigo": 3,
+        "temp": 23,
+        "chuva": 21,
+        "codigo": 51,
         "dia": false
       },
       {
         "ms": 1797573600000,
         "chave": "2026-12-18",
         "hora": "02:00",
-        "temp": 24,
-        "chuva": 45,
+        "temp": 23,
+        "chuva": 22,
         "codigo": 3,
         "dia": false
       },
@@ -643,9 +427,9 @@ window.DADOS_DO_DIA = {
         "ms": 1797577200000,
         "chave": "2026-12-18",
         "hora": "03:00",
-        "temp": 24,
-        "chuva": 47,
-        "codigo": 51,
+        "temp": 23,
+        "chuva": 27,
+        "codigo": 3,
         "dia": false
       },
       {
@@ -653,7 +437,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "04:00",
         "temp": 23,
-        "chuva": 49,
+        "chuva": 34,
         "codigo": 3,
         "dia": false
       },
@@ -662,7 +446,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "05:00",
         "temp": 23,
-        "chuva": 49,
+        "chuva": 39,
         "codigo": 3,
         "dia": false
       },
@@ -670,54 +454,54 @@ window.DADOS_DO_DIA = {
         "ms": 1797588000000,
         "chave": "2026-12-18",
         "hora": "06:00",
-        "temp": 24,
-        "chuva": 46,
-        "codigo": 51,
+        "temp": 23,
+        "chuva": 38,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797591600000,
         "chave": "2026-12-18",
         "hora": "07:00",
-        "temp": 25,
-        "chuva": 42,
-        "codigo": 51,
+        "temp": 24,
+        "chuva": 34,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797595200000,
         "chave": "2026-12-18",
         "hora": "08:00",
-        "temp": 25,
-        "chuva": 41,
-        "codigo": 53,
+        "temp": 26,
+        "chuva": 31,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797598800000,
         "chave": "2026-12-18",
         "hora": "09:00",
-        "temp": 23,
-        "chuva": 44,
-        "codigo": 55,
+        "temp": 26,
+        "chuva": 30,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797602400000,
         "chave": "2026-12-18",
         "hora": "10:00",
-        "temp": 23,
-        "chuva": 50,
-        "codigo": 80,
+        "temp": 27,
+        "chuva": 29,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797606000000,
         "chave": "2026-12-18",
         "hora": "11:00",
-        "temp": 25,
-        "chuva": 55,
-        "codigo": 51,
+        "temp": 27,
+        "chuva": 31,
+        "codigo": 3,
         "dia": true
       },
       {
@@ -725,25 +509,25 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "12:00",
         "temp": 28,
-        "chuva": 61,
-        "codigo": 51,
+        "chuva": 36,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797613200000,
         "chave": "2026-12-18",
         "hora": "13:00",
-        "temp": 28,
-        "chuva": 66,
-        "codigo": 3,
+        "temp": 29,
+        "chuva": 44,
+        "codigo": 51,
         "dia": true
       },
       {
         "ms": 1797616800000,
         "chave": "2026-12-18",
         "hora": "14:00",
-        "temp": 29,
-        "chuva": 69,
+        "temp": 30,
+        "chuva": 49,
         "codigo": 51,
         "dia": true
       },
@@ -751,9 +535,9 @@ window.DADOS_DO_DIA = {
         "ms": 1797620400000,
         "chave": "2026-12-18",
         "hora": "15:00",
-        "temp": 29,
-        "chuva": 68,
-        "codigo": 3,
+        "temp": 30,
+        "chuva": 50,
+        "codigo": 51,
         "dia": true
       },
       {
@@ -761,35 +545,35 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "16:00",
         "temp": 29,
-        "chuva": 63,
-        "codigo": 3,
+        "chuva": 49,
+        "codigo": 2,
         "dia": true
       },
       {
         "ms": 1797627600000,
         "chave": "2026-12-18",
         "hora": "17:00",
-        "temp": 28,
-        "chuva": 57,
-        "codigo": 3,
+        "temp": 26,
+        "chuva": 45,
+        "codigo": 80,
         "dia": true
       },
       {
         "ms": 1797631200000,
         "chave": "2026-12-18",
         "hora": "18:00",
-        "temp": 27,
-        "chuva": 48,
-        "codigo": 3,
+        "temp": 25,
+        "chuva": 38,
+        "codigo": 53,
         "dia": true
       },
       {
         "ms": 1797634800000,
         "chave": "2026-12-18",
         "hora": "19:00",
-        "temp": 23,
-        "chuva": 37,
-        "codigo": 95,
+        "temp": 24,
+        "chuva": 28,
+        "codigo": 3,
         "dia": false
       },
       {
@@ -797,8 +581,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "20:00",
         "temp": 23,
-        "chuva": 27,
-        "codigo": 80,
+        "chuva": 22,
+        "codigo": 2,
         "dia": false
       },
       {
@@ -806,8 +590,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "21:00",
         "temp": 23,
-        "chuva": 20,
-        "codigo": 53,
+        "chuva": 23,
+        "codigo": 3,
         "dia": false
       },
       {
@@ -815,8 +599,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "22:00",
         "temp": 23,
-        "chuva": 15,
-        "codigo": 51,
+        "chuva": 28,
+        "codigo": 3,
         "dia": false
       },
       {
@@ -824,7 +608,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-18",
         "hora": "23:00",
         "temp": 23,
-        "chuva": 12,
+        "chuva": 31,
         "codigo": 3,
         "dia": false
       },
@@ -832,8 +616,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797652800000,
         "chave": "2026-12-19",
         "hora": "00:00",
-        "temp": 22,
-        "chuva": 11,
+        "temp": 23,
+        "chuva": 31,
         "codigo": 3,
         "dia": false
       },
@@ -841,8 +625,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797656400000,
         "chave": "2026-12-19",
         "hora": "01:00",
-        "temp": 22,
-        "chuva": 11,
+        "temp": 23,
+        "chuva": 30,
         "codigo": 3,
         "dia": false
       },
@@ -850,8 +634,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797660000000,
         "chave": "2026-12-19",
         "hora": "02:00",
-        "temp": 22,
-        "chuva": 12,
+        "temp": 23,
+        "chuva": 29,
         "codigo": 3,
         "dia": false
       },
@@ -860,7 +644,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "03:00",
         "temp": 23,
-        "chuva": 14,
+        "chuva": 30,
         "codigo": 3,
         "dia": false
       },
@@ -868,8 +652,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797667200000,
         "chave": "2026-12-19",
         "hora": "04:00",
-        "temp": 22,
-        "chuva": 18,
+        "temp": 23,
+        "chuva": 31,
         "codigo": 3,
         "dia": false
       },
@@ -877,8 +661,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797670800000,
         "chave": "2026-12-19",
         "hora": "05:00",
-        "temp": 22,
-        "chuva": 20,
+        "temp": 23,
+        "chuva": 31,
         "codigo": 51,
         "dia": false
       },
@@ -886,26 +670,26 @@ window.DADOS_DO_DIA = {
         "ms": 1797674400000,
         "chave": "2026-12-19",
         "hora": "06:00",
-        "temp": 22,
-        "chuva": 20,
-        "codigo": 51,
+        "temp": 24,
+        "chuva": 30,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797678000000,
         "chave": "2026-12-19",
         "hora": "07:00",
-        "temp": 23,
-        "chuva": 19,
-        "codigo": 51,
+        "temp": 25,
+        "chuva": 28,
+        "codigo": 2,
         "dia": true
       },
       {
         "ms": 1797681600000,
         "chave": "2026-12-19",
         "hora": "08:00",
-        "temp": 25,
-        "chuva": 18,
+        "temp": 26,
+        "chuva": 25,
         "codigo": 3,
         "dia": true
       },
@@ -913,16 +697,16 @@ window.DADOS_DO_DIA = {
         "ms": 1797685200000,
         "chave": "2026-12-19",
         "hora": "09:00",
-        "temp": 25,
-        "chuva": 17,
-        "codigo": 3,
+        "temp": 28,
+        "chuva": 20,
+        "codigo": 2,
         "dia": true
       },
       {
         "ms": 1797688800000,
         "chave": "2026-12-19",
         "hora": "10:00",
-        "temp": 27,
+        "temp": 29,
         "chuva": 15,
         "codigo": 3,
         "dia": true
@@ -931,8 +715,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797692400000,
         "chave": "2026-12-19",
         "hora": "11:00",
-        "temp": 28,
-        "chuva": 16,
+        "temp": 29,
+        "chuva": 12,
         "codigo": 3,
         "dia": true
       },
@@ -941,7 +725,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "12:00",
         "temp": 28,
-        "chuva": 21,
+        "chuva": 14,
         "codigo": 3,
         "dia": true
       },
@@ -949,8 +733,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797699600000,
         "chave": "2026-12-19",
         "hora": "13:00",
-        "temp": 27,
-        "chuva": 28,
+        "temp": 28,
+        "chuva": 19,
         "codigo": 3,
         "dia": true
       },
@@ -958,9 +742,9 @@ window.DADOS_DO_DIA = {
         "ms": 1797703200000,
         "chave": "2026-12-19",
         "hora": "14:00",
-        "temp": 29,
-        "chuva": 35,
-        "codigo": 51,
+        "temp": 28,
+        "chuva": 24,
+        "codigo": 1,
         "dia": true
       },
       {
@@ -968,8 +752,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "15:00",
         "temp": 29,
-        "chuva": 44,
-        "codigo": 51,
+        "chuva": 32,
+        "codigo": 1,
         "dia": true
       },
       {
@@ -977,8 +761,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "16:00",
         "temp": 29,
-        "chuva": 53,
-        "codigo": 51,
+        "chuva": 40,
+        "codigo": 0,
         "dia": true
       },
       {
@@ -986,17 +770,17 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "17:00",
         "temp": 28,
-        "chuva": 55,
-        "codigo": 51,
+        "chuva": 43,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797717600000,
         "chave": "2026-12-19",
         "hora": "18:00",
-        "temp": 27,
-        "chuva": 43,
-        "codigo": 1,
+        "temp": 26,
+        "chuva": 35,
+        "codigo": 0,
         "dia": true
       },
       {
@@ -1004,8 +788,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "19:00",
         "temp": 25,
-        "chuva": 24,
-        "codigo": 2,
+        "chuva": 20,
+        "codigo": 0,
         "dia": false
       },
       {
@@ -1014,7 +798,7 @@ window.DADOS_DO_DIA = {
         "hora": "20:00",
         "temp": 24,
         "chuva": 10,
-        "codigo": 3,
+        "codigo": 1,
         "dia": false
       },
       {
@@ -1023,7 +807,7 @@ window.DADOS_DO_DIA = {
         "hora": "21:00",
         "temp": 24,
         "chuva": 8,
-        "codigo": 3,
+        "codigo": 2,
         "dia": false
       },
       {
@@ -1031,7 +815,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-19",
         "hora": "22:00",
         "temp": 24,
-        "chuva": 12,
+        "chuva": 10,
         "codigo": 3,
         "dia": false
       },
@@ -1039,8 +823,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797735600000,
         "chave": "2026-12-19",
         "hora": "23:00",
-        "temp": 23,
-        "chuva": 16,
+        "temp": 24,
+        "chuva": 12,
         "codigo": 3,
         "dia": false
       },
@@ -1048,8 +832,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797739200000,
         "chave": "2026-12-20",
         "hora": "00:00",
-        "temp": 23,
-        "chuva": 17,
+        "temp": 24,
+        "chuva": 12,
         "codigo": 3,
         "dia": false
       },
@@ -1057,8 +841,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797742800000,
         "chave": "2026-12-20",
         "hora": "01:00",
-        "temp": 23,
-        "chuva": 18,
+        "temp": 24,
+        "chuva": 12,
         "codigo": 3,
         "dia": false
       },
@@ -1066,8 +850,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797746400000,
         "chave": "2026-12-20",
         "hora": "02:00",
-        "temp": 23,
-        "chuva": 18,
+        "temp": 24,
+        "chuva": 12,
         "codigo": 3,
         "dia": false
       },
@@ -1075,8 +859,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797750000000,
         "chave": "2026-12-20",
         "hora": "03:00",
-        "temp": 22,
-        "chuva": 17,
+        "temp": 24,
+        "chuva": 13,
         "codigo": 3,
         "dia": false
       },
@@ -1084,7 +868,7 @@ window.DADOS_DO_DIA = {
         "ms": 1797753600000,
         "chave": "2026-12-20",
         "hora": "04:00",
-        "temp": 22,
+        "temp": 24,
         "chuva": 14,
         "codigo": 3,
         "dia": false
@@ -1094,8 +878,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "05:00",
         "temp": 23,
-        "chuva": 12,
-        "codigo": 3,
+        "chuva": 14,
+        "codigo": 1,
         "dia": false
       },
       {
@@ -1103,7 +887,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "06:00",
         "temp": 24,
-        "chuva": 10,
+        "chuva": 12,
         "codigo": 2,
         "dia": true
       },
@@ -1112,8 +896,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "07:00",
         "temp": 25,
-        "chuva": 9,
-        "codigo": 1,
+        "chuva": 8,
+        "codigo": 0,
         "dia": true
       },
       {
@@ -1121,16 +905,16 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "08:00",
         "temp": 27,
-        "chuva": 8,
-        "codigo": 0,
+        "chuva": 6,
+        "codigo": 1,
         "dia": true
       },
       {
         "ms": 1797771600000,
         "chave": "2026-12-20",
         "hora": "09:00",
-        "temp": 28,
-        "chuva": 6,
+        "temp": 29,
+        "chuva": 5,
         "codigo": 0,
         "dia": true
       },
@@ -1139,7 +923,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "10:00",
         "temp": 30,
-        "chuva": 5,
+        "chuva": 4,
         "codigo": 0,
         "dia": true
       },
@@ -1147,9 +931,9 @@ window.DADOS_DO_DIA = {
         "ms": 1797778800000,
         "chave": "2026-12-20",
         "hora": "11:00",
-        "temp": 31,
+        "temp": 32,
         "chuva": 6,
-        "codigo": 0,
+        "codigo": 2,
         "dia": true
       },
       {
@@ -1158,7 +942,7 @@ window.DADOS_DO_DIA = {
         "hora": "12:00",
         "temp": 32,
         "chuva": 11,
-        "codigo": 51,
+        "codigo": 3,
         "dia": true
       },
       {
@@ -1166,8 +950,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "13:00",
         "temp": 32,
-        "chuva": 18,
-        "codigo": 51,
+        "chuva": 19,
+        "codigo": 3,
         "dia": true
       },
       {
@@ -1176,16 +960,16 @@ window.DADOS_DO_DIA = {
         "hora": "14:00",
         "temp": 32,
         "chuva": 27,
-        "codigo": 51,
+        "codigo": 3,
         "dia": true
       },
       {
         "ms": 1797793200000,
         "chave": "2026-12-20",
         "hora": "15:00",
-        "temp": 31,
-        "chuva": 41,
-        "codigo": 51,
+        "temp": 32,
+        "chuva": 39,
+        "codigo": 2,
         "dia": true
       },
       {
@@ -1193,26 +977,26 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "16:00",
         "temp": 31,
-        "chuva": 58,
-        "codigo": 51,
+        "chuva": 51,
+        "codigo": 1,
         "dia": true
       },
       {
         "ms": 1797800400000,
         "chave": "2026-12-20",
         "hora": "17:00",
-        "temp": 30,
-        "chuva": 65,
-        "codigo": 51,
+        "temp": 31,
+        "chuva": 57,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797804000000,
         "chave": "2026-12-20",
         "hora": "18:00",
-        "temp": 28,
-        "chuva": 55,
-        "codigo": 1,
+        "temp": 29,
+        "chuva": 49,
+        "codigo": 0,
         "dia": true
       },
       {
@@ -1220,8 +1004,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "19:00",
         "temp": 27,
-        "chuva": 37,
-        "codigo": 1,
+        "chuva": 34,
+        "codigo": 0,
         "dia": false
       },
       {
@@ -1229,7 +1013,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "20:00",
         "temp": 26,
-        "chuva": 24,
+        "chuva": 25,
         "codigo": 1,
         "dia": false
       },
@@ -1237,17 +1021,17 @@ window.DADOS_DO_DIA = {
         "ms": 1797814800000,
         "chave": "2026-12-20",
         "hora": "21:00",
-        "temp": 25,
-        "chuva": 24,
-        "codigo": 2,
+        "temp": 26,
+        "chuva": 29,
+        "codigo": 1,
         "dia": false
       },
       {
         "ms": 1797818400000,
         "chave": "2026-12-20",
         "hora": "22:00",
-        "temp": 25,
-        "chuva": 29,
+        "temp": 26,
+        "chuva": 40,
         "codigo": 2,
         "dia": false
       },
@@ -1256,8 +1040,8 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-20",
         "hora": "23:00",
         "temp": 25,
-        "chuva": 31,
-        "codigo": 2,
+        "chuva": 45,
+        "codigo": 3,
         "dia": false
       },
       {
@@ -1265,7 +1049,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "00:00",
         "temp": 25,
-        "chuva": 27,
+        "chuva": 40,
         "codigo": 3,
         "dia": false
       },
@@ -1273,8 +1057,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797829200000,
         "chave": "2026-12-21",
         "hora": "01:00",
-        "temp": 24,
-        "chuva": 21,
+        "temp": 25,
+        "chuva": 29,
         "codigo": 3,
         "dia": false
       },
@@ -1283,7 +1067,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "02:00",
         "temp": 24,
-        "chuva": 16,
+        "chuva": 20,
         "codigo": 3,
         "dia": false
       },
@@ -1292,7 +1076,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "03:00",
         "temp": 24,
-        "chuva": 14,
+        "chuva": 15,
         "codigo": 51,
         "dia": false
       },
@@ -1301,7 +1085,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "04:00",
         "temp": 23,
-        "chuva": 13,
+        "chuva": 11,
         "codigo": 51,
         "dia": false
       },
@@ -1310,7 +1094,7 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "05:00",
         "temp": 23,
-        "chuva": 12,
+        "chuva": 8,
         "codigo": 51,
         "dia": false
       },
@@ -1319,71 +1103,71 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "06:00",
         "temp": 24,
-        "chuva": 9,
-        "codigo": 51,
+        "chuva": 7,
+        "codigo": 2,
         "dia": true
       },
       {
         "ms": 1797850800000,
         "chave": "2026-12-21",
         "hora": "07:00",
-        "temp": 24,
-        "chuva": 6,
-        "codigo": 51,
+        "temp": 26,
+        "chuva": 8,
+        "codigo": 1,
         "dia": true
       },
       {
         "ms": 1797854400000,
         "chave": "2026-12-21",
         "hora": "08:00",
-        "temp": 25,
-        "chuva": 4,
-        "codigo": 51,
+        "temp": 28,
+        "chuva": 8,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797858000000,
         "chave": "2026-12-21",
         "hora": "09:00",
-        "temp": 27,
-        "chuva": 3,
-        "codigo": 1,
+        "temp": 29,
+        "chuva": 5,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797861600000,
         "chave": "2026-12-21",
         "hora": "10:00",
-        "temp": 29,
-        "chuva": 3,
-        "codigo": 1,
+        "temp": 31,
+        "chuva": 1,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797865200000,
         "chave": "2026-12-21",
         "hora": "11:00",
-        "temp": 31,
-        "chuva": 6,
-        "codigo": 1,
+        "temp": 32,
+        "chuva": 2,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797868800000,
         "chave": "2026-12-21",
         "hora": "12:00",
-        "temp": 32,
-        "chuva": 12,
-        "codigo": 1,
+        "temp": 33,
+        "chuva": 11,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797872400000,
         "chave": "2026-12-21",
         "hora": "13:00",
-        "temp": 33,
-        "chuva": 21,
-        "codigo": 2,
+        "temp": 34,
+        "chuva": 24,
+        "codigo": 0,
         "dia": true
       },
       {
@@ -1391,16 +1175,16 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "14:00",
         "temp": 33,
-        "chuva": 29,
-        "codigo": 2,
+        "chuva": 37,
+        "codigo": 0,
         "dia": true
       },
       {
         "ms": 1797879600000,
         "chave": "2026-12-21",
         "hora": "15:00",
-        "temp": 31,
-        "chuva": 37,
+        "temp": 32,
+        "chuva": 50,
         "codigo": 53,
         "dia": true
       },
@@ -1408,8 +1192,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797883200000,
         "chave": "2026-12-21",
         "hora": "16:00",
-        "temp": 28,
-        "chuva": 45,
+        "temp": 30,
+        "chuva": 64,
         "codigo": 53,
         "dia": true
       },
@@ -1417,8 +1201,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797886800000,
         "chave": "2026-12-21",
         "hora": "17:00",
-        "temp": 26,
-        "chuva": 52,
+        "temp": 28,
+        "chuva": 69,
         "codigo": 53,
         "dia": true
       },
@@ -1426,9 +1210,9 @@ window.DADOS_DO_DIA = {
         "ms": 1797890400000,
         "chave": "2026-12-21",
         "hora": "18:00",
-        "temp": 28,
-        "chuva": 57,
-        "codigo": 3,
+        "temp": 27,
+        "chuva": 61,
+        "codigo": 1,
         "dia": true
       },
       {
@@ -1436,16 +1220,16 @@ window.DADOS_DO_DIA = {
         "chave": "2026-12-21",
         "hora": "19:00",
         "temp": 26,
-        "chuva": 60,
-        "codigo": 3,
+        "chuva": 45,
+        "codigo": 2,
         "dia": false
       },
       {
         "ms": 1797897600000,
         "chave": "2026-12-21",
         "hora": "20:00",
-        "temp": 25,
-        "chuva": 61,
+        "temp": 26,
+        "chuva": 31,
         "codigo": 3,
         "dia": false
       },
@@ -1453,8 +1237,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797901200000,
         "chave": "2026-12-21",
         "hora": "21:00",
-        "temp": 24,
-        "chuva": 59,
+        "temp": 25,
+        "chuva": 22,
         "codigo": 3,
         "dia": false
       },
@@ -1462,8 +1246,8 @@ window.DADOS_DO_DIA = {
         "ms": 1797904800000,
         "chave": "2026-12-21",
         "hora": "22:00",
-        "temp": 24,
-        "chuva": 55,
+        "temp": 25,
+        "chuva": 16,
         "codigo": 3,
         "dia": false
       },
@@ -1471,64 +1255,269 @@ window.DADOS_DO_DIA = {
         "ms": 1797908400000,
         "chave": "2026-12-21",
         "hora": "23:00",
+        "temp": 25,
+        "chuva": 12,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797912000000,
+        "chave": "2026-12-22",
+        "hora": "00:00",
         "temp": 24,
-        "chuva": 51,
+        "chuva": 12,
+        "codigo": 55,
+        "dia": false
+      },
+      {
+        "ms": 1797915600000,
+        "chave": "2026-12-22",
+        "hora": "01:00",
+        "temp": 23,
+        "chuva": 15,
+        "codigo": 55,
+        "dia": false
+      },
+      {
+        "ms": 1797919200000,
+        "chave": "2026-12-22",
+        "hora": "02:00",
+        "temp": 23,
+        "chuva": 18,
+        "codigo": 55,
+        "dia": false
+      },
+      {
+        "ms": 1797922800000,
+        "chave": "2026-12-22",
+        "hora": "03:00",
+        "temp": 23,
+        "chuva": 21,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797926400000,
+        "chave": "2026-12-22",
+        "hora": "04:00",
+        "temp": 23,
+        "chuva": 24,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797930000000,
+        "chave": "2026-12-22",
+        "hora": "05:00",
+        "temp": 23,
+        "chuva": 25,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797933600000,
+        "chave": "2026-12-22",
+        "hora": "06:00",
+        "temp": 24,
+        "chuva": 22,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797937200000,
+        "chave": "2026-12-22",
+        "hora": "07:00",
+        "temp": 25,
+        "chuva": 18,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797940800000,
+        "chave": "2026-12-22",
+        "hora": "08:00",
+        "temp": 26,
+        "chuva": 14,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797944400000,
+        "chave": "2026-12-22",
+        "hora": "09:00",
+        "temp": 27,
+        "chuva": 12,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797948000000,
+        "chave": "2026-12-22",
+        "hora": "10:00",
+        "temp": 28,
+        "chuva": 11,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797951600000,
+        "chave": "2026-12-22",
+        "hora": "11:00",
+        "temp": 29,
+        "chuva": 12,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797955200000,
+        "chave": "2026-12-22",
+        "hora": "12:00",
+        "temp": 30,
+        "chuva": 14,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797958800000,
+        "chave": "2026-12-22",
+        "hora": "13:00",
+        "temp": 31,
+        "chuva": 18,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797962400000,
+        "chave": "2026-12-22",
+        "hora": "14:00",
+        "temp": 31,
+        "chuva": 22,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797966000000,
+        "chave": "2026-12-22",
+        "hora": "15:00",
+        "temp": 31,
+        "chuva": 25,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797969600000,
+        "chave": "2026-12-22",
+        "hora": "16:00",
+        "temp": 31,
+        "chuva": 28,
+        "codigo": 2,
+        "dia": true
+      },
+      {
+        "ms": 1797973200000,
+        "chave": "2026-12-22",
+        "hora": "17:00",
+        "temp": 31,
+        "chuva": 31,
+        "codigo": 2,
+        "dia": true
+      },
+      {
+        "ms": 1797976800000,
+        "chave": "2026-12-22",
+        "hora": "18:00",
+        "temp": 28,
+        "chuva": 35,
+        "codigo": 3,
+        "dia": true
+      },
+      {
+        "ms": 1797980400000,
+        "chave": "2026-12-22",
+        "hora": "19:00",
+        "temp": 27,
+        "chuva": 39,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797984000000,
+        "chave": "2026-12-22",
+        "hora": "20:00",
+        "temp": 26,
+        "chuva": 41,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797987600000,
+        "chave": "2026-12-22",
+        "hora": "21:00",
+        "temp": 26,
+        "chuva": 39,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797991200000,
+        "chave": "2026-12-22",
+        "hora": "22:00",
+        "temp": 25,
+        "chuva": 34,
+        "codigo": 3,
+        "dia": false
+      },
+      {
+        "ms": 1797994800000,
+        "chave": "2026-12-22",
+        "hora": "23:00",
+        "temp": 25,
+        "chuva": 29,
         "codigo": 3,
         "dia": false
       }
     ],
     "dias": [
       {
-        "dia": "2026-12-16",
-        "max": 30,
-        "min": 22,
-        "chuva": 87,
-        "chuvaMm": 9.4,
-        "codigo": 80,
-        "uv": 8.55,
-        "nascer": "05:11",
-        "por": "18:08"
-      },
-      {
         "dia": "2026-12-17",
-        "max": 29,
-        "min": 24,
-        "chuva": 82,
-        "chuvaMm": 21,
+        "max": 28,
+        "min": 22,
+        "chuva": 77,
+        "chuvaMm": 8.6,
         "codigo": 95,
-        "uv": 4.4,
+        "uv": 8.7,
         "nascer": "05:12",
         "por": "18:08"
       },
       {
         "dia": "2026-12-18",
-        "max": 29,
+        "max": 30,
         "min": 22,
-        "chuva": 69,
-        "chuvaMm": 9.7,
-        "codigo": 95,
-        "uv": 4.65,
+        "chuva": 50,
+        "chuvaMm": 2.2,
+        "codigo": 80,
+        "uv": 3.55,
         "nascer": "05:12",
         "por": "18:09"
       },
       {
         "dia": "2026-12-19",
         "max": 29,
-        "min": 22,
-        "chuva": 55,
-        "chuvaMm": 1.2,
+        "min": 23,
+        "chuva": 43,
+        "chuvaMm": 0.1,
         "codigo": 51,
-        "uv": 2.55,
+        "uv": 2.9,
         "nascer": "05:13",
         "por": "18:09"
       },
       {
         "dia": "2026-12-20",
         "max": 32,
-        "min": 22,
-        "chuva": 65,
-        "chuvaMm": 0.9,
-        "codigo": 51,
+        "min": 23,
+        "chuva": 57,
+        "chuvaMm": 0,
+        "codigo": 3,
         "uv": 9.55,
         "nascer": "05:13",
         "por": "18:10"
@@ -1537,37 +1526,276 @@ window.DADOS_DO_DIA = {
         "dia": "2026-12-21",
         "max": 33,
         "min": 23,
-        "chuva": 61,
-        "chuvaMm": 3.9,
+        "chuva": 69,
+        "chuvaMm": 2.7,
         "codigo": 53,
-        "uv": 9.3,
+        "uv": 9.4,
         "nascer": "05:14",
         "por": "18:10"
+      },
+      {
+        "dia": "2026-12-22",
+        "max": 31,
+        "min": 23,
+        "chuva": 41,
+        "chuvaMm": 3,
+        "codigo": 55,
+        "uv": 8.5,
+        "nascer": "05:14",
+        "por": "18:11"
       }
     ]
   },
   "nba": {
-    "atualizadoEm": 1797415189166,
+    "atualizadoEm": 1797501388717,
     "dias": {
-      "2026-12-15": [
+      "2026-12-16": [
         {
-          "id": "401910115",
-          "inicio": 1797382800000,
+          "id": "401910117",
+          "inicio": 1797465600000,
           "estado": "post",
           "situacao": "final",
           "periodo": 4,
-          "relogio": "0.0",
+          "relogio": "12:00",
           "casa": {
+            "sigla": "BOS",
+            "nome": "Boston Celtics",
+            "apelido": "Celtics",
+            "cor": "#008348",
+            "corAlt": "#ffffff",
+            "placar": 119,
+            "recorde": "19-8",
+            "venceu": true,
+            "cestinha": {
+              "nome": "J. Tatum",
+              "pontos": 36
+            }
+          },
+          "fora": {
+            "sigla": "WSH",
+            "nome": "Washington Wizards",
+            "apelido": "Wizards",
+            "cor": "#e31837",
+            "corAlt": "#002b5c",
+            "placar": 114,
+            "recorde": "9-18",
+            "venceu": false,
+            "cestinha": {
+              "nome": "A. Davis",
+              "pontos": 31
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910117/wizards-celtics",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910117"
+        },
+        {
+          "id": "401910118",
+          "inicio": 1797465600000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "CHA",
+            "nome": "Charlotte Hornets",
+            "apelido": "Hornets",
+            "cor": "#008ca8",
+            "corAlt": "#1d1060",
+            "placar": 109,
+            "recorde": "8-17",
+            "venceu": true,
+            "cestinha": {
+              "nome": "B. Miller",
+              "pontos": 23
+            }
+          },
+          "fora": {
+            "sigla": "LAC",
+            "nome": "LA Clippers",
+            "apelido": "Clippers",
+            "cor": "#12173f",
+            "corAlt": "#c8102e",
+            "placar": 86,
+            "recorde": "5-20",
+            "venceu": false,
+            "cestinha": {
+              "nome": "K. Wagler",
+              "pontos": 14
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910118/clippers-hornets",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910118"
+        },
+        {
+          "id": "401910119",
+          "inicio": 1797465600000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "DET",
+            "nome": "Detroit Pistons",
+            "apelido": "Pistons",
+            "cor": "#1d428a",
+            "corAlt": "#c8102e",
+            "placar": 108,
+            "recorde": "15-11",
+            "venceu": false,
+            "cestinha": {
+              "nome": "D. Robinson",
+              "pontos": 17
+            }
+          },
+          "fora": {
+            "sigla": "PHX",
+            "nome": "Phoenix Suns",
+            "apelido": "Suns",
+            "cor": "#29127a",
+            "corAlt": "#e56020",
+            "placar": 120,
+            "recorde": "12-14",
+            "venceu": true,
+            "cestinha": {
+              "nome": "D. Booker",
+              "pontos": 40
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910119/suns-pistons",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910119"
+        },
+        {
+          "id": "401910120",
+          "inicio": 1797465600000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "IND",
+            "nome": "Indiana Pacers",
+            "apelido": "Pacers",
+            "cor": "#0c2340",
+            "corAlt": "#ffd520",
+            "placar": 129,
+            "recorde": "11-15",
+            "venceu": true,
+            "cestinha": {
+              "nome": "K. Oubre Jr.",
+              "pontos": 33
+            }
+          },
+          "fora": {
+            "sigla": "GS",
+            "nome": "Golden State Warriors",
+            "apelido": "Warriors",
+            "cor": "#fdb927",
+            "corAlt": "#1d428a",
+            "placar": 106,
+            "recorde": "14-12",
+            "venceu": false,
+            "cestinha": {
+              "nome": "B. Podziemski",
+              "pontos": 26
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910120/warriors-pacers",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910120"
+        },
+        {
+          "id": "401910121",
+          "inicio": 1797465600000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "ORL",
+            "nome": "Orlando Magic",
+            "apelido": "Magic",
+            "cor": "#0150b5",
+            "corAlt": "#9ca0a3",
+            "placar": 112,
+            "recorde": "13-12",
+            "venceu": false,
+            "cestinha": {
+              "nome": "D. Bane",
+              "pontos": 22
+            }
+          },
+          "fora": {
             "sigla": "CLE",
             "nome": "Cleveland Cavaliers",
             "apelido": "Cavaliers",
             "cor": "#860038",
             "corAlt": "#bc945c",
-            "placar": 113,
+            "placar": 130,
+            "recorde": "11-16",
+            "venceu": true,
+            "cestinha": {
+              "nome": "J. Harden",
+              "pontos": 26
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910121/cavaliers-magic",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910121"
+        },
+        {
+          "id": "401910122",
+          "inicio": 1797467400000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "BKN",
+            "nome": "Brooklyn Nets",
+            "apelido": "Nets",
+            "cor": "#000000",
+            "corAlt": "#ffffff",
+            "placar": 118,
+            "recorde": "9-17",
+            "venceu": false,
+            "cestinha": {
+              "nome": "J. Randle",
+              "pontos": 28
+            }
+          },
+          "fora": {
+            "sigla": "DAL",
+            "nome": "Dallas Mavericks",
+            "apelido": "Mavericks",
+            "cor": "#0064b1",
+            "corAlt": "#bbc4ca",
+            "placar": 124,
+            "recorde": "15-10",
+            "venceu": true,
+            "cestinha": {
+              "nome": "C. Flagg",
+              "pontos": 35
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910122/mavericks-nets",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910122"
+        },
+        {
+          "id": "401910123",
+          "inicio": 1797467400000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "TOR",
+            "nome": "Toronto Raptors",
+            "apelido": "Raptors",
+            "cor": "#d91244",
+            "corAlt": "#000000",
+            "placar": 93,
             "recorde": "10-16",
             "venceu": false,
             "cestinha": {
-              "nome": "J. Harden",
+              "nome": "J. Poeltl",
               "pontos": 24
             }
           },
@@ -1577,156 +1805,250 @@ window.DADOS_DO_DIA = {
             "apelido": "Spurs",
             "cor": "#000000",
             "corAlt": "#c4ced4",
-            "placar": 117,
-            "recorde": "22-5",
+            "placar": 106,
+            "recorde": "23-5",
             "venceu": true,
             "cestinha": {
               "nome": "V. Wembanyama",
-              "pontos": 39
+              "pontos": 26
             }
           },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910115/spurs-cavaliers",
-          "destaques": "https://www.espn.com/nba/video?gameId=401910115"
+          "link": "https://www.espn.com/nba/game/_/gameId/401910123/spurs-raptors",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910123"
         },
         {
-          "id": "401910116",
-          "inicio": 1797393600000,
+          "id": "401910124",
+          "inicio": 1797469200000,
           "estado": "post",
           "situacao": "final",
           "periodo": 4,
           "relogio": "12:00",
           "casa": {
-            "sigla": "POR",
-            "nome": "Portland Trail Blazers",
-            "apelido": "Trail Blazers",
-            "cor": "#e03a3e",
+            "sigla": "CHI",
+            "nome": "Chicago Bulls",
+            "apelido": "Bulls",
+            "cor": "#ce1141",
             "corAlt": "#000000",
-            "placar": 111,
-            "recorde": "15-11",
-            "venceu": false,
+            "placar": 131,
+            "recorde": "11-15",
+            "venceu": true,
             "cestinha": {
-              "nome": "D. Avdija",
-              "pontos": 25
+              "nome": "M. Buzelis",
+              "pontos": 19
             }
           },
           "fora": {
-            "sigla": "DEN",
-            "nome": "Denver Nuggets",
-            "apelido": "Nuggets",
-            "cor": "#0e2240",
-            "corAlt": "#fec524",
-            "placar": 120,
-            "recorde": "14-10",
+            "sigla": "UTAH",
+            "nome": "Utah Jazz",
+            "apelido": "Jazz",
+            "cor": "#4e008e",
+            "corAlt": "#79a3dc",
+            "placar": 96,
+            "recorde": "7-21",
+            "venceu": false,
+            "cestinha": {
+              "nome": "K. George",
+              "pontos": 17
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910124/jazz-bulls",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910124"
+        },
+        {
+          "id": "401910125",
+          "inicio": 1797469200000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "MEM",
+            "nome": "Memphis Grizzlies",
+            "apelido": "Grizzlies",
+            "cor": "#5d76a9",
+            "corAlt": "#12173f",
+            "placar": 113,
+            "recorde": "19-9",
             "venceu": true,
             "cestinha": {
-              "nome": "N. Jokic",
+              "nome": "C. Coward",
+              "pontos": 27
+            }
+          },
+          "fora": {
+            "sigla": "MIA",
+            "nome": "Miami Heat",
+            "apelido": "Heat",
+            "cor": "#98002e",
+            "corAlt": "#000000",
+            "placar": 106,
+            "recorde": "17-9",
+            "venceu": false,
+            "cestinha": {
+              "nome": "B. Adebayo",
               "pontos": 30
             }
           },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910116/nuggets-trail-blazers",
-          "destaques": "https://www.espn.com/nba/video?gameId=401910116"
+          "link": "https://www.espn.com/nba/game/_/gameId/401910125/heat-grizzlies",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910125"
+        },
+        {
+          "id": "401910126",
+          "inicio": 1797469200000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "0.0",
+          "casa": {
+            "sigla": "NO",
+            "nome": "New Orleans Pelicans",
+            "apelido": "Pelicans",
+            "cor": "#0a2240",
+            "corAlt": "#b4975a",
+            "placar": 113,
+            "recorde": "8-20",
+            "venceu": false,
+            "cestinha": {
+              "nome": "Z. Williamson",
+              "pontos": 28
+            }
+          },
+          "fora": {
+            "sigla": "NY",
+            "nome": "New York Knicks",
+            "apelido": "Knicks",
+            "cor": "#1d428a",
+            "corAlt": "#f58426",
+            "placar": 114,
+            "recorde": "15-12",
+            "venceu": true,
+            "cestinha": {
+              "nome": "J. Brunson",
+              "pontos": 25
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910126/knicks-pelicans",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910126"
+        },
+        {
+          "id": "401910127",
+          "inicio": 1797469200000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "OKC",
+            "nome": "Oklahoma City Thunder",
+            "apelido": "Thunder",
+            "cor": "#007ac1",
+            "corAlt": "#ef3b24",
+            "placar": 113,
+            "recorde": "14-12",
+            "venceu": true,
+            "cestinha": {
+              "nome": "S. Gilgeous-Alexander",
+              "pontos": 27
+            }
+          },
+          "fora": {
+            "sigla": "SAC",
+            "nome": "Sacramento Kings",
+            "apelido": "Kings",
+            "cor": "#5a2d81",
+            "corAlt": "#6a7a82",
+            "placar": 102,
+            "recorde": "3-22",
+            "venceu": false,
+            "cestinha": {
+              "nome": "D. Hunter",
+              "pontos": 14
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910127/kings-thunder",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910127"
+        },
+        {
+          "id": "401910128",
+          "inicio": 1797471000000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "HOU",
+            "nome": "Houston Rockets",
+            "apelido": "Rockets",
+            "cor": "#ce0e2d",
+            "corAlt": "#000000",
+            "placar": 122,
+            "recorde": "20-7",
+            "venceu": true,
+            "cestinha": {
+              "nome": "K. Durant",
+              "pontos": 21
+            }
+          },
+          "fora": {
+            "sigla": "MIL",
+            "nome": "Milwaukee Bucks",
+            "apelido": "Bucks",
+            "cor": "#00471b",
+            "corAlt": "#eee1c6",
+            "placar": 111,
+            "recorde": "5-23",
+            "venceu": false,
+            "cestinha": {
+              "nome": "B. Burries",
+              "pontos": 18
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910128/bucks-rockets",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910128"
+        },
+        {
+          "id": "401910129",
+          "inicio": 1797475620000,
+          "estado": "post",
+          "situacao": "final",
+          "periodo": 4,
+          "relogio": "12:00",
+          "casa": {
+            "sigla": "MIN",
+            "nome": "Minnesota Timberwolves",
+            "apelido": "Timberwolves",
+            "cor": "#266092",
+            "corAlt": "#79bc43",
+            "placar": 118,
+            "recorde": "20-8",
+            "venceu": false,
+            "cestinha": {
+              "nome": "A. Dosunmu",
+              "pontos": 28
+            }
+          },
+          "fora": {
+            "sigla": "LAL",
+            "nome": "Los Angeles Lakers",
+            "apelido": "Lakers",
+            "cor": "#552583",
+            "corAlt": "#fdb927",
+            "placar": 121,
+            "recorde": "20-6",
+            "venceu": true,
+            "cestinha": {
+              "nome": "L. Doncic",
+              "pontos": 42
+            }
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910129/lakers-timberwolves",
+          "destaques": "https://www.espn.com/nba/video?gameId=401910129"
         }
       ],
-      "2026-12-16": [
+      "2026-12-17": [
         {
-          "id": "401910117",
-          "inicio": 1797465600000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "BOS",
-            "nome": "Boston Celtics",
-            "apelido": "Celtics",
-            "cor": "#008348",
-            "corAlt": "#ffffff",
-            "placar": 0,
-            "recorde": "18-8",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "WSH",
-            "nome": "Washington Wizards",
-            "apelido": "Wizards",
-            "cor": "#e31837",
-            "corAlt": "#002b5c",
-            "placar": 0,
-            "recorde": "9-17",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910117/wizards-celtics",
-          "destaques": null
-        },
-        {
-          "id": "401910118",
-          "inicio": 1797465600000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "CHA",
-            "nome": "Charlotte Hornets",
-            "apelido": "Hornets",
-            "cor": "#008ca8",
-            "corAlt": "#1d1060",
-            "placar": 0,
-            "recorde": "7-17",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "LAC",
-            "nome": "LA Clippers",
-            "apelido": "Clippers",
-            "cor": "#12173f",
-            "corAlt": "#c8102e",
-            "placar": 0,
-            "recorde": "5-19",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910118/clippers-hornets",
-          "destaques": null
-        },
-        {
-          "id": "401910119",
-          "inicio": 1797465600000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "DET",
-            "nome": "Detroit Pistons",
-            "apelido": "Pistons",
-            "cor": "#1d428a",
-            "corAlt": "#c8102e",
-            "placar": 0,
-            "recorde": "15-10",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "PHX",
-            "nome": "Phoenix Suns",
-            "apelido": "Suns",
-            "cor": "#29127a",
-            "corAlt": "#e56020",
-            "placar": 0,
-            "recorde": "11-14",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910119/suns-pistons",
-          "destaques": null
-        },
-        {
-          "id": "401910120",
-          "inicio": 1797465600000,
+          "id": "401910130",
+          "inicio": 1797552000000,
           "estado": "pre",
           "situacao": "agendado",
           "periodo": 0,
@@ -1738,71 +2060,39 @@ window.DADOS_DO_DIA = {
             "cor": "#0c2340",
             "corAlt": "#ffd520",
             "placar": 0,
-            "recorde": "10-15",
+            "recorde": "11-15",
             "venceu": false,
             "cestinha": null
           },
           "fora": {
-            "sigla": "GS",
-            "nome": "Golden State Warriors",
-            "apelido": "Warriors",
-            "cor": "#fdb927",
-            "corAlt": "#1d428a",
+            "sigla": "POR",
+            "nome": "Portland Trail Blazers",
+            "apelido": "Trail Blazers",
+            "cor": "#e03a3e",
+            "corAlt": "#000000",
             "placar": 0,
-            "recorde": "14-11",
+            "recorde": "15-11",
             "venceu": false,
             "cestinha": null
           },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910120/warriors-pacers",
+          "link": "https://www.espn.com/nba/game/_/gameId/401910130/trail-blazers-pacers",
           "destaques": null
         },
         {
-          "id": "401910121",
-          "inicio": 1797465600000,
+          "id": "401910131",
+          "inicio": 1797552000000,
           "estado": "pre",
           "situacao": "agendado",
           "periodo": 0,
           "relogio": "0.0",
           "casa": {
-            "sigla": "ORL",
-            "nome": "Orlando Magic",
-            "apelido": "Magic",
-            "cor": "#0150b5",
-            "corAlt": "#9ca0a3",
+            "sigla": "PHI",
+            "nome": "Philadelphia 76ers",
+            "apelido": "76ers",
+            "cor": "#1d428a",
+            "corAlt": "#e01234",
             "placar": 0,
-            "recorde": "13-11",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "CLE",
-            "nome": "Cleveland Cavaliers",
-            "apelido": "Cavaliers",
-            "cor": "#860038",
-            "corAlt": "#bc945c",
-            "placar": 0,
-            "recorde": "10-16",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910121/cavaliers-magic",
-          "destaques": null
-        },
-        {
-          "id": "401910122",
-          "inicio": 1797467400000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "BKN",
-            "nome": "Brooklyn Nets",
-            "apelido": "Nets",
-            "cor": "#000000",
-            "corAlt": "#ffffff",
-            "placar": 0,
-            "recorde": "9-16",
+            "recorde": "18-9",
             "venceu": false,
             "cestinha": null
           },
@@ -1813,235 +2103,43 @@ window.DADOS_DO_DIA = {
             "cor": "#0064b1",
             "corAlt": "#bbc4ca",
             "placar": 0,
+            "recorde": "15-10",
+            "venceu": false,
+            "cestinha": null
+          },
+          "link": "https://www.espn.com/nba/game/_/gameId/401910131/mavericks-76ers",
+          "destaques": null
+        },
+        {
+          "id": "401910132",
+          "inicio": 1797559200000,
+          "estado": "pre",
+          "situacao": "agendado",
+          "periodo": 0,
+          "relogio": "0.0",
+          "casa": {
+            "sigla": "DEN",
+            "nome": "Denver Nuggets",
+            "apelido": "Nuggets",
+            "cor": "#0e2240",
+            "corAlt": "#fec524",
+            "placar": 0,
             "recorde": "14-10",
             "venceu": false,
             "cestinha": null
           },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910122/mavericks-nets",
-          "destaques": null
-        },
-        {
-          "id": "401910123",
-          "inicio": 1797467400000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "TOR",
-            "nome": "Toronto Raptors",
-            "apelido": "Raptors",
-            "cor": "#d91244",
-            "corAlt": "#000000",
-            "placar": 0,
-            "recorde": "10-15",
-            "venceu": false,
-            "cestinha": null
-          },
           "fora": {
-            "sigla": "SA",
-            "nome": "San Antonio Spurs",
-            "apelido": "Spurs",
-            "cor": "#000000",
-            "corAlt": "#c4ced4",
-            "placar": 0,
-            "recorde": "22-5",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910123/spurs-raptors",
-          "destaques": null
-        },
-        {
-          "id": "401910124",
-          "inicio": 1797469200000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "CHI",
-            "nome": "Chicago Bulls",
-            "apelido": "Bulls",
-            "cor": "#ce1141",
-            "corAlt": "#000000",
-            "placar": 0,
-            "recorde": "10-15",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "UTAH",
-            "nome": "Utah Jazz",
-            "apelido": "Jazz",
-            "cor": "#4e008e",
-            "corAlt": "#79a3dc",
-            "placar": 0,
-            "recorde": "7-20",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910124/jazz-bulls",
-          "destaques": null
-        },
-        {
-          "id": "401910125",
-          "inicio": 1797469200000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "MEM",
-            "nome": "Memphis Grizzlies",
-            "apelido": "Grizzlies",
-            "cor": "#5d76a9",
-            "corAlt": "#12173f",
-            "placar": 0,
-            "recorde": "18-9",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "MIA",
-            "nome": "Miami Heat",
-            "apelido": "Heat",
-            "cor": "#98002e",
-            "corAlt": "#000000",
-            "placar": 0,
-            "recorde": "17-8",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910125/heat-grizzlies",
-          "destaques": null
-        },
-        {
-          "id": "401910126",
-          "inicio": 1797469200000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "NO",
-            "nome": "New Orleans Pelicans",
-            "apelido": "Pelicans",
-            "cor": "#0a2240",
-            "corAlt": "#b4975a",
-            "placar": 0,
-            "recorde": "8-19",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "NY",
-            "nome": "New York Knicks",
-            "apelido": "Knicks",
-            "cor": "#1d428a",
-            "corAlt": "#f58426",
-            "placar": 0,
-            "recorde": "14-12",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910126/knicks-pelicans",
-          "destaques": null
-        },
-        {
-          "id": "401910127",
-          "inicio": 1797469200000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "OKC",
-            "nome": "Oklahoma City Thunder",
-            "apelido": "Thunder",
-            "cor": "#007ac1",
-            "corAlt": "#ef3b24",
-            "placar": 0,
-            "recorde": "13-12",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "SAC",
-            "nome": "Sacramento Kings",
-            "apelido": "Kings",
-            "cor": "#5a2d81",
-            "corAlt": "#6a7a82",
-            "placar": 0,
-            "recorde": "3-21",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910127/kings-thunder",
-          "destaques": null
-        },
-        {
-          "id": "401910128",
-          "inicio": 1797471000000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "HOU",
-            "nome": "Houston Rockets",
-            "apelido": "Rockets",
-            "cor": "#ce0e2d",
-            "corAlt": "#000000",
-            "placar": 0,
-            "recorde": "19-7",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "MIL",
-            "nome": "Milwaukee Bucks",
-            "apelido": "Bucks",
-            "cor": "#00471b",
-            "corAlt": "#eee1c6",
-            "placar": 0,
-            "recorde": "5-22",
-            "venceu": false,
-            "cestinha": null
-          },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910128/bucks-rockets",
-          "destaques": null
-        },
-        {
-          "id": "401910129",
-          "inicio": 1797474600000,
-          "estado": "pre",
-          "situacao": "agendado",
-          "periodo": 0,
-          "relogio": "0.0",
-          "casa": {
-            "sigla": "MIN",
-            "nome": "Minnesota Timberwolves",
-            "apelido": "Timberwolves",
-            "cor": "#266092",
-            "corAlt": "#79bc43",
-            "placar": 0,
-            "recorde": "20-7",
-            "venceu": false,
-            "cestinha": null
-          },
-          "fora": {
-            "sigla": "LAL",
-            "nome": "Los Angeles Lakers",
-            "apelido": "Lakers",
-            "cor": "#552583",
+            "sigla": "ATL",
+            "nome": "Atlanta Hawks",
+            "apelido": "Hawks",
+            "cor": "#c8102e",
             "corAlt": "#fdb927",
             "placar": 0,
-            "recorde": "19-6",
+            "recorde": "15-10",
             "venceu": false,
             "cestinha": null
           },
-          "link": "https://www.espn.com/nba/game/_/gameId/401910129/lakers-timberwolves",
+          "link": "https://www.espn.com/nba/game/_/gameId/401910132/hawks-nuggets",
           "destaques": null
         }
       ]
